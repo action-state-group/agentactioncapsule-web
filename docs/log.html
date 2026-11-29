@@ -191,7 +191,7 @@
       <p id="fbBody">This page loads recent records live from the public witness. If the live feed can't load here yet, the log is still public and running now — open it at <a href="https://witness.agentactioncapsule.org">witness.agentactioncapsule.org ↗</a>, or verify any receipt at <a href="https://verify.agentactioncapsule.org">verify.agentactioncapsule.org ↗</a>.</p>
     </div>
 
-    <p class="note">This view reads the witness's public, read-only endpoints (<span class="mono">/anchor/sth</span>, <span class="mono">/anchor/transparency-log</span>) directly in your browser and refreshes on its own. Nothing here is stored or fabricated — if the live feed can't load, it says so rather than showing placeholder data.</p>
+    <p class="note">This view reads witness.agentactioncapsule.org's public, read-only endpoints (<span class="mono">/anchor/sth</span>, <span class="mono">/anchor/transparency-log</span>) directly in your browser and refreshes on its own. Nothing here is stored or fabricated — if the live feed can't load, it says so rather than showing placeholder data.</p>
   </div>
 </section>
 
@@ -268,7 +268,7 @@
     document.getElementById("stats").style.display="none";document.getElementById("live").style.display="none";
     document.getElementById("fallback").style.display="block";document.getElementById("liveword").textContent="public log";
     document.getElementById("fbTitle").textContent="The log is live — open it on the transparency service";
-    document.getElementById("fbBody").innerHTML="The live feed couldn't load here yet (the witness doesn't permit cross-origin reads from this page). The log is public and running now — open it directly at <a href=\""+WITNESS+"\">witness.agentactioncapsule.org ↗</a>, or check any receipt at <a href=\"https://verify.agentactioncapsule.org\">verify.agentactioncapsule.org ↗</a>.";
+    document.getElementById("fbBody").innerHTML="The live feed couldn't load here yet (the witness service doesn't permit cross-origin reads from this page). The log is public and running now — open it directly at <a href=\""+WITNESS+"\">witness.agentactioncapsule.org ↗</a>, or check any receipt at <a href=\"https://verify.agentactioncapsule.org\">verify.agentactioncapsule.org ↗</a>.";
   }
 
   function renderFeed(entries){
