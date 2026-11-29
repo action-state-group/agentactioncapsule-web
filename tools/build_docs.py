@@ -1227,7 +1227,7 @@ STORY_CSS = """
   .run p:last-child{margin-bottom:0}
   table.legs th{white-space:nowrap}
   .src{font-size:13px;color:var(--muted);overflow-wrap:anywhere}
-  @media(max-width:640px){ .fig svg,.fig img{min-width:600px} .fig{padding:14px 12px 12px} }
+  @media(max-width:640px){ .fig svg,.fig img{min-width:720px} .fig{padding:14px 12px 12px} }
 """
 
 ARROW_DEFS = ('<defs><marker id="ah" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" '
