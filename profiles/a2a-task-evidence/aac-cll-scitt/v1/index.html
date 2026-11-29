@@ -157,7 +157,7 @@
   .side-d .side{position:static;max-height:none;overflow:visible;background:none;border:none;backdrop-filter:none;padding:0}
   .side h2{font-weight:700;line-height:inherit;padding:0;border:0;margin-top:0;font-family:var(--mono);font-size:11px;letter-spacing:1px;text-transform:uppercase;color:var(--muted-2);margin:20px 0 10px}
   .side h2:first-child{margin-top:0}
-  .side a{display:block;font-size:14px;color:var(--muted);text-decoration:none;padding:5px 0 5px 12px;border-left:2px solid var(--line);transition:all .12s}
+  .side a{display:block;font-size:14px;color:var(--muted);text-decoration:none;padding:5px 0 5px 12px;border-left:2px solid var(--line);transition:color 120ms cubic-bezier(.23,1,.32,1),border-color 120ms cubic-bezier(.23,1,.32,1)}
   .side a:hover{color:var(--ink);border-left-color:var(--muted-2)}
   .side a.active{color:var(--accent);border-left-color:var(--accent);font-weight:600}
   .next{display:flex;justify-content:space-between;gap:16px;margin-top:48px;padding-top:24px;border-top:1px solid var(--line);flex-wrap:wrap}
@@ -203,13 +203,12 @@
     <a class="brand" href="/"><span class="glyph"></span> Agent Action Capsule</a>
     <button class="nav-toggle" type="button" aria-expanded="false" aria-controls="nav-links"><span class="bars" aria-hidden="true"></span>Menu</button>
     <div class="nav-links" id="nav-links">
-      <a href="/">Standard</a>
-      <a href="https://witness.agentactioncapsule.org">Transparency Log</a>
-      <a href="https://verify.agentactioncapsule.org">Verifier</a>
-      <a class="active" href="/docs/">Docs</a>
-      <a href="/map/">Map</a>
-      <a class="nav-ghost" href="https://github.com/action-state-group">Source &#x2197;</a>
+      <a class="active" href="/docs/">Stories</a>
       <a href="/docs/specifications.html">Specifications</a>
+      <a href="/docs/verify-a-capsule.html">Verify</a>
+      <a href="/docs/implementations.html">Implementations</a>
+      <a href="/docs/governance.html">Governance</a>
+      <a class="nav-ghost" href="https://github.com/action-state-group">Source &#x2197;</a>
     </div>
   </div>
 </nav><!--/chrome:nav-->
@@ -240,12 +239,11 @@
       </div>
       <div class="foot-cols">
         <div class="foot-col">
-          <h2>Standard</h2>
-          <a href="/">Overview</a>
-          <a href="/#compose">Composition</a>
-          <a href="/docs/">Docs</a>
+          <h2>Read</h2>
+          <a href="/docs/">The four stories</a>
+          <a href="/docs/specifications.html">Specifications</a>
+          <a href="/docs/glossary.html">Glossary</a>
           <a href="https://canonicalpayloadbinding.org/">Canonical Payload Binding &#x2197;</a>
-          <a href="/talks/lf-aaif-scitt-aac-cll-cpb-2026-09-02.pdf">Talk slides (LF AAIF WG, Sep 2026) &#x2197;</a>
         </div>
         <div class="foot-col">
           <h2>Internet-Drafts</h2>
@@ -271,16 +269,17 @@
           <a href="https://verify.agentactioncapsule.org">Verifier</a>
         </div>
         <div class="foot-col">
-          <h2>Source</h2>
-          <a href="https://github.com/action-state-group">GitHub &#x2197;</a>
-          <a href="https://github.com/action-state-group/capsule-emit/blob/main/ADOPT.md">Adopters guide &#x2197;</a>
+          <h2>Build</h2>
+          <a href="/docs/implementations.html">Implementations</a>
           <a href="https://github.com/action-state-group/agent-action-capsule/tree/main/vectors">Capsule test vectors &#x2197;</a>
           <a href="https://github.com/ietf-wg-scitt/examples">SCITT receipt vectors (WG) &#x2197;</a>
+          <a href="https://github.com/action-state-group">Source on GitHub &#x2197;</a>
         </div>
         <div class="foot-col">
           <h2>Project</h2>
           <a href="/docs/governance.html">Governance</a>
           <a href="/ip">Patent posture</a>
+          <a href="/talks/lf-aaif-scitt-aac-cll-cpb-2026-09-02.pdf">Talk slides (Sep 2026) &#x2197;</a>
         </div>
       </div>
     </div>
