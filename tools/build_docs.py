@@ -580,7 +580,7 @@ FOOTER = f"""<footer>
           <h2>Build</h2>
           <a href="/docs/implementations.html">Implementations</a>
           <a href="https://github.com/action-state-group/agent-action-capsule/tree/main/vectors">Capsule test vectors &#x2197;</a>
-          <a href="https://github.com/ietf-wg-scitt/examples">SCITT receipt vectors (WG) &#x2197;</a>
+          <a href="https://github.com/ietf-wg-scitt/examples/tree/main/test-vectors/scitt-cose">SCITT receipt vectors (WG) &#x2197;</a>
           <a href="{ORG_URL}">Source on GitHub &#x2197;</a>
         </div>
         <div class="foot-col">
@@ -1755,7 +1755,7 @@ PAGES["implementations"] = dict(
 <h1>Implementations</h1>
 <p class="lede">Code that implements one of the drafts, runs their vectors, or interoperates with another implementation. Listed alphabetically by repository, all the same way. A row states only what its linked files show. It is not an endorsement by anyone.</p>
 
-<p>Start from a row's repository. Its README says what it is, how to install it and how to run it. The shared test vectors are the fastest way to check your own: <a class="ln" href="https://github.com/action-state-group/agent-action-capsule/tree/main/vectors">capsule vectors &#x2197;</a>, <a class="ln" href="https://github.com/action-state-group/checkpointed-local-log">CLL vectors &#x2197;</a>, <a class="ln" href="https://github.com/action-state-group/scitt-payload-binding">CPB vectors &#x2197;</a> and the SCITT working group's <a class="ln" href="https://github.com/ietf-wg-scitt/examples">receipt examples &#x2197;</a>.</p>
+<p>Start from a row's repository. Its README says what it is, how to install it and how to run it. The shared test vectors are the fastest way to check your own: <a class="ln" href="https://github.com/action-state-group/agent-action-capsule/tree/main/vectors">capsule vectors &#x2197;</a>, <a class="ln" href="https://github.com/action-state-group/checkpointed-local-log">CLL vectors &#x2197;</a>, <a class="ln" href="https://github.com/action-state-group/scitt-payload-binding">CPB vectors &#x2197;</a> and the SCITT working group's <a class="ln" href="https://github.com/ietf-wg-scitt/examples/tree/main/test-vectors/scitt-cose">receipt examples &#x2197;</a>.</p>
 
 <table class="t" id="impls">
   <thead><tr><th>Repository</th><th>Language</th><th>What it does</th><th>Drafts</th><th>Source</th></tr></thead>
