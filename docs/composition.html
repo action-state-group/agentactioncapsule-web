@@ -53,6 +53,9 @@
   article h2{font-size:23px;letter-spacing:-0.4px;font-weight:700;margin:38px 0 12px;padding-top:8px}
   article h3{font-size:17px;font-weight:600;margin:24px 0 8px}
   article p{margin-bottom:14px}
+  article p,article li,article .lede,.callout,.fig figcaption{max-width:66ch}
+  article p,article li,.fig figcaption{text-wrap:pretty}
+  article h1,article h2,article h3{text-wrap:balance}
   article ul,article ol{margin:0 0 16px 22px}
   article li{margin-bottom:7px}
   article a.ln{color:var(--accent);text-decoration:none}
@@ -65,13 +68,13 @@
   .tw{overflow-x:auto;-webkit-overflow-scrolling:touch;margin:6px 0 20px;border:1px solid var(--line);border-radius:10px}
   table.t{border-collapse:collapse;width:100%;font-size:13.5px}
   table.t th,table.t td{padding:11px 14px;text-align:left;vertical-align:top;border-bottom:1px solid var(--line)}
-  table.t thead th{font-family:var(--mono);font-size:10.5px;letter-spacing:.06em;text-transform:uppercase;color:var(--muted);background:var(--paper-2)}
+  table.t thead th{font-family:var(--mono);font-size:12px;letter-spacing:.06em;text-transform:uppercase;color:var(--muted);background:var(--paper-2)}
   table.t tbody th{font-weight:600;white-space:nowrap}
   table.t tbody td{color:var(--muted)}
   table.t tr:last-child th,table.t tr:last-child td{border-bottom:none}
-  .callout{background:var(--paper-2);border:1px solid var(--line);border-left:3px solid var(--accent);border-radius:8px;padding:14px 18px;font-size:14px;margin:6px 0 20px}
-  .callout.warn{border-left-color:var(--verify)}
-  .callout.deeper{border-left-color:var(--verify);background:var(--verify-soft)}
+  .callout{background:var(--paper-2);border:1px solid var(--line);border-radius:8px;padding:14px 18px;font-size:14px;margin:6px 0 20px}
+  .callout.warn{background:var(--verify-soft)}
+  .callout.deeper{background:var(--verify-soft)}
 
   /* DOCS INDEX CARDS */
   .idx-group{margin-bottom:34px}
@@ -91,7 +94,7 @@
   .fig svg{display:block;width:100%;height:auto}
   .fig figcaption{font-size:14px;color:var(--muted);margin-top:12px;max-width:65ch}
   .fig svg text{font-family:'Inter',system-ui,sans-serif;font-size:15px;fill:var(--ink)}
-  .fig svg .mono{font-family:var(--mono);font-size:13px}
+  .fig svg .mono{font-family:var(--mono);font-size:14px}
   .fig svg .mu{fill:var(--muted)}
   .fig svg .hd{font-weight:600}
   .fig svg .okt{fill:var(--verify);font-weight:600}

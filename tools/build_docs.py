@@ -338,6 +338,9 @@ CSS = """
   article h2{font-size:23px;letter-spacing:-0.4px;font-weight:700;margin:38px 0 12px;padding-top:8px}
   article h3{font-size:17px;font-weight:600;margin:24px 0 8px}
   article p{margin-bottom:14px}
+  article p,article li,article .lede,.callout,.fig figcaption{max-width:66ch}
+  article p,article li,.fig figcaption{text-wrap:pretty}
+  article h1,article h2,article h3{text-wrap:balance}
   article ul,article ol{margin:0 0 16px 22px}
   article li{margin-bottom:7px}
   article a.ln{color:var(--accent);text-decoration:none}
@@ -350,13 +353,13 @@ CSS = """
   .tw{overflow-x:auto;-webkit-overflow-scrolling:touch;margin:6px 0 20px;border:1px solid var(--line);border-radius:10px}
   table.t{border-collapse:collapse;width:100%;font-size:13.5px}
   table.t th,table.t td{padding:11px 14px;text-align:left;vertical-align:top;border-bottom:1px solid var(--line)}
-  table.t thead th{font-family:var(--mono);font-size:10.5px;letter-spacing:.06em;text-transform:uppercase;color:var(--muted);background:var(--paper-2)}
+  table.t thead th{font-family:var(--mono);font-size:12px;letter-spacing:.06em;text-transform:uppercase;color:var(--muted);background:var(--paper-2)}
   table.t tbody th{font-weight:600;white-space:nowrap}
   table.t tbody td{color:var(--muted)}
   table.t tr:last-child th,table.t tr:last-child td{border-bottom:none}
-  .callout{background:var(--paper-2);border:1px solid var(--line);border-left:3px solid var(--accent);border-radius:8px;padding:14px 18px;font-size:14px;margin:6px 0 20px}
-  .callout.warn{border-left-color:var(--verify)}
-  .callout.deeper{border-left-color:var(--verify);background:var(--verify-soft)}
+  .callout{background:var(--paper-2);border:1px solid var(--line);border-radius:8px;padding:14px 18px;font-size:14px;margin:6px 0 20px}
+  .callout.warn{background:var(--verify-soft)}
+  .callout.deeper{background:var(--verify-soft)}
 
   /* DOCS INDEX CARDS */
   .idx-group{margin-bottom:34px}
@@ -1196,7 +1199,7 @@ STORY_CSS = """
   .fig svg{display:block;width:100%;height:auto}
   .fig figcaption{font-size:14px;color:var(--muted);margin-top:12px;max-width:65ch}
   .fig svg text{font-family:'Inter',system-ui,sans-serif;font-size:15px;fill:var(--ink)}
-  .fig svg .mono{font-family:var(--mono);font-size:13px}
+  .fig svg .mono{font-family:var(--mono);font-size:14px}
   .fig svg .mu{fill:var(--muted)}
   .fig svg .hd{font-weight:600}
   .fig svg .okt{fill:var(--verify);font-weight:600}
@@ -1226,13 +1229,13 @@ def figure(svg: str, caption: str, label: str) -> str:
 
 # --- The problem --------------------------------------------------------------------------------
 FIG_PROBLEM = f"""<svg viewBox="0 0 720 270" role="img" aria-label="ARIA">{ARROW_DEFS}
-  <rect class="b" x="20" y="30" width="250" height="180" rx="10"/>
+  <rect class="b" x="20" y="30" width="276" height="180" rx="10"/>
   <text class="hd" x="40" y="60">The agent's operator</text>
-  <rect class="s" x="40" y="78" width="210" height="30" rx="5"/><text class="mono" x="52" y="98">log line: paid 1000</text>
-  <rect class="s" x="40" y="116" width="210" height="30" rx="5"/><text class="mono" x="52" y="136">log line: served model X</text>
-  <rect class="s" x="40" y="154" width="210" height="30" rx="5"/><text class="mono" x="52" y="174">log line: 23:04 UTC</text>
-  <path class="l" d="M276 120 H442" marker-end="url(#ah)"/>
-  <text x="290" y="108">"Here's what</text><text x="290" y="146">my agent did."</text>
+  <rect class="s" x="40" y="78" width="240" height="30" rx="5"/><text class="mono" x="52" y="98">log line: paid 1000</text>
+  <rect class="s" x="40" y="116" width="240" height="30" rx="5"/><text class="mono" x="52" y="136">log line: served model X</text>
+  <rect class="s" x="40" y="154" width="240" height="30" rx="5"/><text class="mono" x="52" y="174">log line: 23:04 UTC</text>
+  <path class="l" d="M302 120 H442" marker-end="url(#ah)"/>
+  <text x="312" y="108">"Here's what</text><text x="312" y="146">my agent did."</text>
   <rect class="a" x="450" y="30" width="250" height="180" rx="10"/>
   <text class="hd" x="470" y="60">Someone who wasn't there</text>
   <text class="mu" x="470" y="84">a counterparty, an auditor,</text>
@@ -1282,20 +1285,20 @@ FIG_CAPSULE = f"""<svg viewBox="0 0 720 290" role="img" aria-label="ARIA">{ARROW
   <rect class="s" x="20" y="30" width="150" height="46" rx="8"/><text x="36" y="59">request body</text>
   <rect class="s" x="20" y="110" width="150" height="46" rx="8"/><text x="36" y="139">completion body</text>
   <text class="mu" x="20" y="186">stay with the producer</text>
-  <path class="l" d="M172 53 H206" marker-end="url(#ah)"/><path class="l" d="M172 133 H206" marker-end="url(#ah)"/>
-  <rect class="b" x="212" y="30" width="134" height="46" rx="23"/><text class="mono" x="226" y="58">request_digest</text>
-  <rect class="b" x="212" y="110" width="134" height="46" rx="23"/><text class="mono" x="222" y="138">response_digest</text>
-  <text class="mono mu" x="212" y="186">SHA-256 over JCS</text>
-  <path class="l" d="M348 53 H382" marker-end="url(#ah)"/><path class="l" d="M348 133 H382" marker-end="url(#ah)"/>
-  <rect class="a" x="388" y="20" width="160" height="190" rx="10"/>
-  <text class="hd" x="404" y="46">Capsule</text>
-  <text class="mono" x="404" y="72">effect.type</text>
-  <text class="mono" x="404" y="94">status</text>
-  <text class="mono" x="404" y="116">request_digest</text>
-  <text class="mono" x="404" y="138">response_digest</text>
-  <text class="mono" x="404" y="160">operator, time</text>
-  <text class="mono act" x="404" y="192">capsule_id</text>
-  <path class="l" d="M550 115 H584" marker-end="url(#ah)"/>
+  <path class="l" d="M172 53 H194" marker-end="url(#ah)"/><path class="l" d="M172 133 H194" marker-end="url(#ah)"/>
+  <rect class="b" x="200" y="30" width="160" height="46" rx="23"/><text class="mono" x="216" y="58">request_digest</text>
+  <rect class="b" x="200" y="110" width="160" height="46" rx="23"/><text class="mono" x="212" y="138">response_digest</text>
+  <text class="mono mu" x="200" y="186">SHA-256 over JCS</text>
+  <path class="l" d="M362 53 H392" marker-end="url(#ah)"/><path class="l" d="M362 133 H392" marker-end="url(#ah)"/>
+  <rect class="a" x="398" y="20" width="164" height="190" rx="10"/>
+  <text class="hd" x="412" y="46">Capsule</text>
+  <text class="mono" x="412" y="72">effect.type</text>
+  <text class="mono" x="412" y="94">status</text>
+  <text class="mono" x="412" y="116">request_digest</text>
+  <text class="mono" x="412" y="138">response_digest</text>
+  <text class="mono" x="412" y="160">operator, time</text>
+  <text class="mono act" x="412" y="192">capsule_id</text>
+  <path class="l" d="M564 115 H586" marker-end="url(#ah)"/>
   <rect class="g" x="590" y="20" width="112" height="190" rx="10"/>
   <text class="hd" x="604" y="46">Verifier</text>
   <text class="okt" x="604" y="80">&#x2713; id</text><text class="mu" x="604" y="100">recomputed</text>
@@ -1419,21 +1422,21 @@ FIG_CLL = f"""<svg viewBox="0 0 720 320" role="img" aria-label="ARIA">{ARROW_DEF
   {_mmr_node(70, 156, 2)}{_mmr_node(170, 156, 5)}{_mmr_node(270, 156, 9, True)}{_mmr_node(120, 116, 6, True)}
   <text class="mu" x="20" y="240">7 entries, 11 nodes. Peaks 6, 9, 10.</text>
   <path class="lm d" d="M20 256 H370"/><text class="mu" x="20" y="280">The entries never leave the producer.</text>
-  <path class="l" d="M372 150 H398" marker-end="url(#ah)"/>
-  <rect class="a" x="404" y="44" width="170" height="200" rx="10"/>
-  <text class="hd" x="420" y="70">Signed checkpoint</text>
-  <text class="mono" x="420" y="98">log_size 11</text>
-  <text class="mono" x="420" y="120">leaf_count 7</text>
-  <text class="mono" x="420" y="142">commitment: peaks</text>
-  <text class="mono" x="420" y="164">prev_size 4</text>
-  <text class="mono" x="420" y="186">prev_commitment</text>
-  <text class="mono" x="420" y="208">consistency_proof</text>
-  <path class="l" d="M576 144 H600" marker-end="url(#ah)"/>
-  <rect class="g" x="606" y="44" width="100" height="200" rx="10"/>
-  <text class="hd" x="618" y="70">Witness</text>
-  <text class="mu" x="618" y="96">a Transparency</text><text class="mu" x="618" y="116">Service</text>
-  <text class="okt" x="618" y="150">&#x2713; extends</text><text class="okt" x="618" y="170">size 4</text>
-  <text x="618" y="204">returns a</text><text x="618" y="224">receipt</text>
+  <path class="l" d="M366 150 H388" marker-end="url(#ah)"/>
+  <rect class="a" x="394" y="44" width="174" height="200" rx="10"/>
+  <text class="hd" x="410" y="70">Signed checkpoint</text>
+  <text class="mono" x="410" y="98">log_size 11</text>
+  <text class="mono" x="410" y="120">leaf_count 7</text>
+  <text class="mono" x="410" y="142">commitment: peaks</text>
+  <text class="mono" x="410" y="164">prev_size 4</text>
+  <text class="mono" x="410" y="186">prev_commitment</text>
+  <text class="mono" x="410" y="208">consistency_proof</text>
+  <path class="l" d="M570 144 H584" marker-end="url(#ah)"/>
+  <rect class="g" x="590" y="44" width="126" height="200" rx="10"/>
+  <text class="hd" x="602" y="70">Witness</text>
+  <text class="mu" x="602" y="96">a Transparency</text><text class="mu" x="602" y="116">Service</text>
+  <text class="okt" x="602" y="150">&#x2713; extends</text><text class="okt" x="602" y="170">size 4</text>
+  <text x="602" y="204">returns a</text><text x="602" y="224">receipt</text>
 </svg>"""
 
 PAGES["local-log"] = dict(

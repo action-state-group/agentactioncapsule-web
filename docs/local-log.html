@@ -53,6 +53,9 @@
   article h2{font-size:23px;letter-spacing:-0.4px;font-weight:700;margin:38px 0 12px;padding-top:8px}
   article h3{font-size:17px;font-weight:600;margin:24px 0 8px}
   article p{margin-bottom:14px}
+  article p,article li,article .lede,.callout,.fig figcaption{max-width:66ch}
+  article p,article li,.fig figcaption{text-wrap:pretty}
+  article h1,article h2,article h3{text-wrap:balance}
   article ul,article ol{margin:0 0 16px 22px}
   article li{margin-bottom:7px}
   article a.ln{color:var(--accent);text-decoration:none}
@@ -65,13 +68,13 @@
   .tw{overflow-x:auto;-webkit-overflow-scrolling:touch;margin:6px 0 20px;border:1px solid var(--line);border-radius:10px}
   table.t{border-collapse:collapse;width:100%;font-size:13.5px}
   table.t th,table.t td{padding:11px 14px;text-align:left;vertical-align:top;border-bottom:1px solid var(--line)}
-  table.t thead th{font-family:var(--mono);font-size:10.5px;letter-spacing:.06em;text-transform:uppercase;color:var(--muted);background:var(--paper-2)}
+  table.t thead th{font-family:var(--mono);font-size:12px;letter-spacing:.06em;text-transform:uppercase;color:var(--muted);background:var(--paper-2)}
   table.t tbody th{font-weight:600;white-space:nowrap}
   table.t tbody td{color:var(--muted)}
   table.t tr:last-child th,table.t tr:last-child td{border-bottom:none}
-  .callout{background:var(--paper-2);border:1px solid var(--line);border-left:3px solid var(--accent);border-radius:8px;padding:14px 18px;font-size:14px;margin:6px 0 20px}
-  .callout.warn{border-left-color:var(--verify)}
-  .callout.deeper{border-left-color:var(--verify);background:var(--verify-soft)}
+  .callout{background:var(--paper-2);border:1px solid var(--line);border-radius:8px;padding:14px 18px;font-size:14px;margin:6px 0 20px}
+  .callout.warn{background:var(--verify-soft)}
+  .callout.deeper{background:var(--verify-soft)}
 
   /* DOCS INDEX CARDS */
   .idx-group{margin-bottom:34px}
@@ -91,7 +94,7 @@
   .fig svg{display:block;width:100%;height:auto}
   .fig figcaption{font-size:14px;color:var(--muted);margin-top:12px;max-width:65ch}
   .fig svg text{font-family:'Inter',system-ui,sans-serif;font-size:15px;fill:var(--ink)}
-  .fig svg .mono{font-family:var(--mono);font-size:13px}
+  .fig svg .mono{font-family:var(--mono);font-size:14px}
   .fig svg .mu{fill:var(--muted)}
   .fig svg .hd{font-weight:600}
   .fig svg .okt{fill:var(--verify);font-weight:600}
@@ -246,21 +249,21 @@
   <circle class="b" cx="70" cy="156" r="15"/><text class="mono" x="70" y="161" text-anchor="middle">2</text><circle class="b" cx="170" cy="156" r="15"/><text class="mono" x="170" y="161" text-anchor="middle">5</text><circle class="a" cx="270" cy="156" r="15"/><text class="mono" x="270" y="161" text-anchor="middle">9</text><circle class="a" cx="120" cy="116" r="15"/><text class="mono" x="120" y="121" text-anchor="middle">6</text>
   <text class="mu" x="20" y="240">7 entries, 11 nodes. Peaks 6, 9, 10.</text>
   <path class="lm d" d="M20 256 H370"/><text class="mu" x="20" y="280">The entries never leave the producer.</text>
-  <path class="l" d="M372 150 H398" marker-end="url(#ah)"/>
-  <rect class="a" x="404" y="44" width="170" height="200" rx="10"/>
-  <text class="hd" x="420" y="70">Signed checkpoint</text>
-  <text class="mono" x="420" y="98">log_size 11</text>
-  <text class="mono" x="420" y="120">leaf_count 7</text>
-  <text class="mono" x="420" y="142">commitment: peaks</text>
-  <text class="mono" x="420" y="164">prev_size 4</text>
-  <text class="mono" x="420" y="186">prev_commitment</text>
-  <text class="mono" x="420" y="208">consistency_proof</text>
-  <path class="l" d="M576 144 H600" marker-end="url(#ah)"/>
-  <rect class="g" x="606" y="44" width="100" height="200" rx="10"/>
-  <text class="hd" x="618" y="70">Witness</text>
-  <text class="mu" x="618" y="96">a Transparency</text><text class="mu" x="618" y="116">Service</text>
-  <text class="okt" x="618" y="150">&#x2713; extends</text><text class="okt" x="618" y="170">size 4</text>
-  <text x="618" y="204">returns a</text><text x="618" y="224">receipt</text>
+  <path class="l" d="M366 150 H388" marker-end="url(#ah)"/>
+  <rect class="a" x="394" y="44" width="174" height="200" rx="10"/>
+  <text class="hd" x="410" y="70">Signed checkpoint</text>
+  <text class="mono" x="410" y="98">log_size 11</text>
+  <text class="mono" x="410" y="120">leaf_count 7</text>
+  <text class="mono" x="410" y="142">commitment: peaks</text>
+  <text class="mono" x="410" y="164">prev_size 4</text>
+  <text class="mono" x="410" y="186">prev_commitment</text>
+  <text class="mono" x="410" y="208">consistency_proof</text>
+  <path class="l" d="M570 144 H584" marker-end="url(#ah)"/>
+  <rect class="g" x="590" y="44" width="126" height="200" rx="10"/>
+  <text class="hd" x="602" y="70">Witness</text>
+  <text class="mu" x="602" y="96">a Transparency</text><text class="mu" x="602" y="116">Service</text>
+  <text class="okt" x="602" y="150">&#x2713; extends</text><text class="okt" x="602" y="170">size 4</text>
+  <text x="602" y="204">returns a</text><text x="602" y="224">receipt</text>
 </svg></div><figcaption>Seven entries make an eleven-node tree with three peaks. The signed checkpoint commits to the peaks and names the checkpoint it extends. A witness sees only the checkpoint.</figcaption></figure>
 
 <h2>What it does not show</h2>
