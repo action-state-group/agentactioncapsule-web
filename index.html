@@ -43,7 +43,7 @@
   code{font-family:var(--mono);font-size:.88em;background:var(--paper-2);border:1px solid var(--line);border-radius:5px;padding:1px 6px;overflow-wrap:anywhere}
 
   .hero{padding:88px 0 72px;border-bottom:1px solid var(--line)}
-  .hero h1{font-size:clamp(34px,5.2vw,58px);line-height:1.06;letter-spacing:-1.6px;font-weight:700;max-width:16ch}
+  .hero h1{font-size:clamp(34px,5.2vw,58px);line-height:1.06;letter-spacing:-1.6px;font-weight:700;max-width:22ch}
   .hero p{font-size:clamp(17px,1.6vw,20px);color:var(--muted);max-width:46ch;margin:22px 0 32px}
   .ctas{display:flex;gap:12px;flex-wrap:wrap}
   .btn{display:inline-block;text-decoration:none;font-weight:600;font-size:15px;padding:12px 20px;border-radius:9px;border:1px solid var(--ink);transition:transform 160ms var(--ease),background-color 160ms var(--ease)}
@@ -78,6 +78,13 @@
   .spec-list code{background:none;border:none;padding:0}
   .spec-list .sp-st{color:var(--muted);font-size:13.5px}
 
+  a.ln{color:var(--accent);text-decoration:none}
+  a.ln:hover{text-decoration:underline}
+  .fig{margin:24px 0 24px;border:1px solid var(--line);border-radius:12px;background:#fff;padding:18px 18px 14px;max-width:760px}
+  .fig .sc{overflow-x:auto;-webkit-overflow-scrolling:touch}
+  .fig img{display:block;width:100%;height:auto}
+  .fig figcaption{font-size:14px;color:var(--muted);margin-top:12px;max-width:64ch}
+  @media(max-width:640px){ .fig img{min-width:600px} .fig{padding:14px 12px 12px} }
   .split{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:48px}
   .split h2{font-size:22px;letter-spacing:-0.3px}
   .split p{font-size:15.5px;color:var(--muted)}
@@ -187,6 +194,18 @@
   <div class="wrap">
     <h2>What a capsule is</h2>
     <p class="lead">An Agent Action Capsule is a small JSON record of one action an AI agent took and how it came out. It commits to the request and the response by SHA-256 digest, so the content stays private, and its id is the hash of its own canonical bytes, so a later change shows. A producer can sign it, keep it in an append-only log of its own, and register that log's checkpoints with a SCITT Transparency Service. Anyone holding the record can check it offline, without trusting the producer.</p>
+  </div>
+</section>
+
+<section id="halves">
+  <div class="wrap">
+    <!--chrome:halves--><h2 id="receipt-other-half-verify">The receipt, the other half, and verify</h2>
+<p>The <strong>capsule is the receipt</strong>: each side seals its own record of an agent order. The <strong>bilateral record is the other half</strong>: the counterparty's signed record of the same order, which each side keeps. <strong>Verify</strong> is the <a class="ln" href="https://verify.agentactioncapsule.org">public verifier</a> and the <a class="ln" href="https://github.com/action-state-group/agent-action-capsule/tree/main/vectors">test vectors</a>: anyone can check both halves offline. Nothing sits in the middle.</p>
+<figure class="fig"><div class="sc"><img src="/figures/receipt-other-half-verify.svg" width="720" height="400" alt="One agent order between a buyer's side and a seller's side. Each side keeps its own record, its receipt, and holds the other side's signed half. Nobody sits in the middle. Anyone verifies both halves offline."></div>
+<figcaption>One agent order. Each side keeps its half, the counterparty holds the other, anyone verifies, nobody in the middle.</figcaption></figure>
+<p><strong>What it settles.</strong> A record invented after the fact: both halves were sealed, and their checkpoints registered, before any dispute. A term denied later: the other side holds the signed half.</p>
+<p><strong>What it doesn't.</strong> A false statement made at the time is still false once it's signed. A signature shows who said it, not that it is true. Who is behind a key is the verifier's own policy, not something the record settles.</p>
+<!--/chrome:halves-->
   </div>
 </section>
 

@@ -1197,6 +1197,7 @@ STORY_CSS = """
   .fig{margin:10px 0 28px;border:1px solid var(--line);border-radius:12px;background:#fff;padding:18px 18px 14px}
   .fig .sc{overflow-x:auto;-webkit-overflow-scrolling:touch}
   .fig svg{display:block;width:100%;height:auto}
+  .fig img{display:block;width:100%;height:auto}
   .fig figcaption{font-size:14px;color:var(--muted);margin-top:12px;max-width:65ch}
   .fig svg text{font-family:'Inter',system-ui,sans-serif;font-size:15px;fill:var(--ink)}
   .fig svg .mono{font-family:var(--mono);font-size:14px}
@@ -1215,7 +1216,7 @@ STORY_CSS = """
   .run{border-left:2px solid var(--verify);padding:2px 0 2px 18px;margin:8px 0 20px}
   .run p:last-child{margin-bottom:0}
   .src{font-size:13px;color:var(--muted);overflow-wrap:anywhere}
-  @media(max-width:640px){ .fig svg{min-width:600px} .fig{padding:14px 12px 12px} }
+  @media(max-width:640px){ .fig svg,.fig img{min-width:600px} .fig{padding:14px 12px 12px} }
 """
 
 ARROW_DEFS = ('<defs><marker id="ah" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" '
@@ -1477,6 +1478,21 @@ PAGES["local-log"] = dict(
 )
 
 
+SHARED_FIG_ALT = ("One agent order between a buyer's side and a seller's side. Each side keeps its own record, its receipt, "
+                  "and holds the other side's signed half. Nobody sits in the middle. Anyone verifies both halves offline.")
+
+
+def receipt_half_verify_html(h: str = "h2") -> str:
+    """The receipt / other half / verify mechanism, its figure and its limits (one copy, used by the story)."""
+    return f"""<{h} id="receipt-other-half-verify">The receipt, the other half, and verify</{h}>
+<p>The <strong>capsule is the receipt</strong>: each side seals its own record of an agent order. The <strong>bilateral record is the other half</strong>: the counterparty's signed record of the same order, which each side keeps. <strong>Verify</strong> is the <a class="ln" href="{VERIFY_URL}">public verifier</a> and the <a class="ln" href="https://github.com/action-state-group/agent-action-capsule/tree/main/vectors">test vectors</a>: anyone can check both halves offline. Nothing sits in the middle.</p>
+<figure class="fig"><div class="sc"><img src="/figures/receipt-other-half-verify.svg" width="720" height="400" alt="{SHARED_FIG_ALT}"></div>
+<figcaption>One agent order. Each side keeps its half, the counterparty holds the other, anyone verifies, nobody in the middle.</figcaption></figure>
+<p><strong>What it settles.</strong> A record invented after the fact: both halves were sealed, and their checkpoints registered, before any dispute. A term denied later: the other side holds the signed half.</p>
+<p><strong>What it doesn't.</strong> A false statement made at the time is still false once it's signed. A signature shows who said it, not that it is true. Who is behind a key is the verifier's own policy, not something the record settles.</p>
+"""
+
+
 # --- 4. The evidence layer ----------------------------------------------------------------------
 FIG_EVIDENCE = f"""<svg viewBox="0 0 720 400" role="img" aria-label="ARIA">{ARROW_DEFS}
   <rect class="b" x="20" y="20" width="200" height="150" rx="10"/>
@@ -1532,6 +1548,7 @@ PAGES["evidence-layer"] = dict(
 <p class="src">Source: <code>action-state-group/agent-action-capsule</code>, <code>vectors/settlement/cases.json</code>, at commit <code>2ef8aeb49e2334e24c404bd62d3fdb161770873c</code>.</p>
 </div>
 
+{receipt_half_verify_html()}
 {figure(FIG_EVIDENCE, "The asker asks, the holder answers with a bundle or a signed refusal, and the asker verifies offline. Below: a payment settles from two legs, and the verifier derives the result.", "An asker sends an Evidence Request to a holder. The holder returns an Evidence Bundle or a signed refusal with one reason. The bundle holds records, proofs and the signed checkpoint, three completeness claims, and a disclosure overlay where each field is revealed or withheld. The asker verifies it offline under pinned keys. Below, a payer leg of 1000 and a payee leg of 995 plus a fee of 5 lead to the derived state agreed.")}
 
 <h2>What it does not show</h2>
@@ -1613,7 +1630,8 @@ def main():
     for rel, (active, key) in HAND_PAGES.items():
         rechrome(rel, active, key)
     home = OUT.parent / "index.html"
-    home.write_text(_splice(home.read_text(encoding="utf-8"), "specs", spec_home_html(), None), encoding="utf-8")
+    home_html = _splice(home.read_text(encoding="utf-8"), "specs", spec_home_html(), None)
+    home.write_text(_splice(home_html, "halves", receipt_half_verify_html(), None), encoding="utf-8")
     print(f"wrote {n} files to {OUT}; re-chromed {len(HAND_PAGES)} hand-written pages")
 
 
