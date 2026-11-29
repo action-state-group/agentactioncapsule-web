@@ -280,16 +280,24 @@ def cited_rows_html() -> str:
     return "\n    ".join(rows)
 
 
+# The home page and the footer name four drafts, one per story, and link to the full set (PM design pass,
+# 2026-11-28: thirteen rows on the home page read as a spec index).
+HOME_DRAFTS = ["draft-mih-scitt-agent-action-capsule", "draft-mih-sato-agent-accountability-composition",
+               "draft-mih-scitt-checkpointed-local-log", "draft-mih-agent-evidence-layer"]
+FAMILY_N = sum(1 for d in SPECS["drafts"] if d["role"] == "family" and _posted(d))
+
+
+def _home_drafts() -> list[dict]:
+    by_name = {d["name"]: d for d in SPECS["drafts"] if d.get("name")}
+    return [by_name[n] for n in HOME_DRAFTS if n in by_name and _posted(by_name[n])]
+
+
 def spec_home_html() -> str:
-    """The home page's drafts block: every draft with its revision and Datatracker status, generated."""
+    """The home page's drafts block: four drafts with revision and Datatracker status, and a link to all of them."""
     items = []
-    for d in SPECS["drafts"]:
+    for d in _home_drafts():
         dt = _posted(d)
-        dep = " (another author&rsquo;s draft this family builds on)" if d["role"] == "dependency" else ""
-        if dt is None:
-            items.append(f'<li><span class="sp-short">{d["short"]}</span><span class="sp-st">not yet posted</span></li>')
-            continue
-        items.append(f'<li><span class="sp-short">{d["short"]}{dep}</span>'
+        items.append(f'<li><span class="sp-short">{d["short"]}</span>'
                      f'<a href="{DT_DOC}{d["name"]}/">{d["name"]} <code>-{dt["rev"]}</code> &#x2197;</a>'
                      f'<span class="sp-st">{draft_status(dt)}</span></li>')
     return (
@@ -297,12 +305,12 @@ def spec_home_html() -> str:
         "    <p>Individual Internet-Drafts, submitted for discussion: not adopted by a working group, and not standards. "
         f'Revision and status are read from the IETF Datatracker when the site is built (last read {DT["fetched"]} UTC).</p>\n'
         '    <ul class="spec-list">\n      ' + "\n      ".join(items) + "\n    </ul>\n"
-        '    <p><a class="more" href="/docs/specifications.html">Test vectors for each draft, and who cites them &rarr;</a></p>')
+        f'    <p><a class="more" href="/docs/specifications.html">All {FAMILY_N} drafts, with their test vectors &rarr;</a></p>')
 
 
 def footer_drafts_html() -> str:
-    links = [f'<a href="{DT_DOC}{d["name"]}/">{d["short"]} &#x2197;</a>' for d in SPECS["drafts"] if _posted(d)]
-    return "\n          ".join(['<a href="/docs/specifications.html">All specifications</a>'] + links)
+    links = [f'<a href="{DT_DOC}{d["name"]}/">{d["short"]} &#x2197;</a>' for d in _home_drafts()]
+    return "\n          ".join(links + ['<a href="/docs/specifications.html">All specifications</a>'])
 
 
 # ---------------------------------------------------------------------------
