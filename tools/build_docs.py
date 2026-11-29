@@ -1488,6 +1488,72 @@ PAGES["local-log"] = dict(
 )
 
 
+# --- 4. The evidence layer ----------------------------------------------------------------------
+FIG_EVIDENCE = f"""<svg viewBox="0 0 720 400" role="img" aria-label="ARIA">{ARROW_DEFS}
+  <rect class="b" x="20" y="20" width="200" height="150" rx="10"/>
+  <text class="hd" x="38" y="48">Asker</text>
+  <text class="mu" x="38" y="72">a counterparty or</text><text class="mu" x="38" y="92">an auditor</text>
+  <text class="okt" x="38" y="132">&#x2713; verifies offline</text><text class="mu" x="38" y="152">under pinned keys</text>
+  <rect class="b" x="500" y="20" width="200" height="150" rx="10"/>
+  <text class="hd" x="518" y="48">Holder</text>
+  <text class="mu" x="518" y="72">its own capsules</text><text class="mu" x="518" y="92">in its own log</text>
+  <path class="l" d="M222 60 H496" marker-end="url(#ah)"/>
+  <text x="236" y="50">1 &#xB7; Evidence Request</text>
+  <path class="l" d="M496 130 H226" marker-end="url(#ah)"/>
+  <text x="236" y="120">2 &#xB7; Evidence Bundle, or a</text><text x="236" y="152">signed refusal with one reason</text>
+  <rect class="a" x="160" y="190" width="400" height="110" rx="10"/>
+  <text class="hd" x="178" y="216">Inside the bundle</text>
+  <text x="178" y="240">records, proofs, the signed checkpoint</text>
+  <text x="178" y="262">completeness: closure, coverage, membership</text>
+  <text x="178" y="284">disclosure: each field REVEALED or WITHHELD</text>
+  <rect class="s" x="20" y="320" width="200" height="60" rx="8"/><text class="mono" x="36" y="346">payer leg</text><text class="mono" x="36" y="368">1000</text>
+  <rect class="s" x="250" y="320" width="200" height="60" rx="8"/><text class="mono" x="266" y="346">payee leg</text><text class="mono" x="266" y="368">995 + fee 5</text>
+  <path class="l" d="M452 350 H486" marker-end="url(#ah)"/>
+  <rect class="g" x="492" y="320" width="208" height="60" rx="8"/><text class="okt" x="508" y="346">agreed</text><text class="mu" x="508" y="368">derived, never stated</text>
+</svg>"""
+
+PAGES["evidence-layer"] = dict(
+    title="The evidence layer",
+    desc="Ask for evidence, answer with a bundle that states what it left out, reveal only some fields, and settle a payment from both sides' records.",
+    crumb="Story 4 of 4",
+    css=STORY_CSS,
+    body=f"""
+<h1>The evidence layer: ask, answer, reveal, settle</h1>
+<p class="lede">The first three stories make records checkable. The evidence layer is how they're used between parties: one side asks for evidence, the other answers in a form anyone can check, reveals only what it chooses, and a payment settles from both sides' records.</p>
+
+<h2>The problem</h2>
+<p>Ask an operator for evidence today and you get what they choose to send, in whatever shape. You can't tell what was left out. Showing one fact often means handing over everything around it. A payment dispute is still my log against yours.</p>
+
+<h2>How the specifications answer it</h2>
+<p>Five verbs carry it: record, ask, show, verify, check.</p>
+<ul>
+  <li><strong>Record.</strong> Every act is sealed as a capsule into the holder's own checkpointed log (stories 1 and 3).</li>
+  <li><strong>Ask.</strong> An Evidence Request names a subject (one record, a range, a whole history), the coverage it needs and how fresh. A holder answers with an artifact, or with a signed refusal carrying exactly one registered reason. A refusal is an answer too.</li>
+  <li><strong>Show.</strong> The answer is an Evidence Bundle: the records unchanged, the records they cite, the proofs that place each one in the log, and the signed checkpoint. It states completeness as three separate claims (citation closure, interval coverage, per-record membership), and declares anything missing. A disclosure overlay reveals single fields. Every other field reads WITHHELD, and the signature over the record still checks.</li>
+  <li><strong>Verify.</strong> The asker checks the bundle offline under keys it pinned, and gets each claim reported on its own.</li>
+  <li><strong>Check.</strong> For a payment, each side seals only its own leg. The verifier derives whether they agree, to the unit, with the receive fee accounted for. No leg states the outcome.</li>
+</ul>
+
+<h2>On a real run</h2>
+<div class="run">
+<p>For this page we ran the guide examples of one implementation, EvidenceBook, from its main branch (commit <code>5e231e2acfeb9f02f85acd95e5c2119b7a7c0c14</code>, Go 1.27.4). Two books, <code>alice</code> and <code>bob</code>. Alice records an act and signs a checkpoint. Bob sends an Evidence Request for her full history. Alice answers him as a stranger, with no transport authentication. Bob checks the reply under Alice's pinned keys and records it. The outcome is <code>artifact</code>. Alice's own health check reports the checkpoint <code>present</code> and the witness <code>unwitnessed</code>: that run registered nothing, and the result says so.</p>
+<p>The same run sent 22 malformed requests from the request vectors. All 22 were refused with the reason the vector expects, and each refusal is signed over the digest of the request bytes as received.</p>
+<p class="src">Source: <a class="ln" href="https://github.com/action-state-group/evidencebook">action-state-group/evidencebook &#x2197;</a>, <code>example_guide_test.go</code> (<code>Example_joinTheLoop</code>, <code>ExampleBook_Respond</code>): <code>go test -run 'ExampleBook_Respond$|Example_joinTheLoop$' -v .</code> &rarr; both PASS, run 2026-11-29.</p>
+<p>Settlement, from the conformance vectors: a payer's leg says it sent 1000, and the payee's leg says it received 995 with a receive fee of 5. A verifier derives <code>agreed</code>. Change either amount and it derives a mismatch, naming the field.</p>
+<p class="src">Source: <code>action-state-group/agent-action-capsule</code>, <code>vectors/settlement/cases.json</code>, at commit <code>2ef8aeb49e2334e24c404bd62d3fdb161770873c</code>.</p>
+</div>
+
+{figure(FIG_EVIDENCE, "The asker asks, the holder answers with a bundle or a signed refusal, and the asker verifies offline. Below: a payment settles from two legs, and the verifier derives the result.", "An asker sends an Evidence Request to a holder. The holder returns an Evidence Bundle or a signed refusal with one reason. The bundle holds records, proofs and the signed checkpoint, three completeness claims, and a disclosure overlay where each field is revealed or withheld. The asker verifies it offline under pinned keys. Below, a payer leg of 1000 and a payee leg of 995 plus a fee of 5 lead to the derived state agreed.")}
+
+<h2>What it does not show</h2>
+<p>Anything beyond the depth a bundle declares, or what a withheld field contains. Coverage and membership checked against a checkpoint nobody registered are only relative to that checkpoint, and the bundle says so. Settlement agreement is about the payment: whether a fee was fair, or the delivered work good, is outside it.</p>
+
+<h2>Read the drafts</h2>
+<p>{dt_link("draft-mih-agent-evidence-request", "Evidence Request")} &middot; {dt_link("draft-mih-zhang-agent-disclosure-bundle", "Evidence Bundle")} &middot; {dt_link("draft-mih-agent-disclosure-envelope", "disclosure envelope")} &middot; {dt_link("draft-mih-agent-settlement-records", "settlement records")} &middot; {dt_link("draft-mih-agent-evidence-layer", "evidence layer")}</p>
+""",
+)
+
+
 # Docs index (overview)
 INDEX_BODY = f"""
 <h1>The problem, then four stories</h1>
