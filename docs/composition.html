@@ -236,7 +236,7 @@
 
 <h2>On a real run</h2>
 <div class="run">
-<p>Two nodes ran one live exchange on 2026-10-01. Each kept its own file. The requester's capsule and the provider's capsule carry the same <code>request_digest</code> (<code>3670c98d6f9d026e3902531c114b0b6f6369ca6bfdc2e6da57613d0bd61bb040</code>) and the same <code>response_digest</code> (<code>f96206ab6366acb7189a6ed2cb22f7d6ff071547ca631fd1529accb710a2ff70</code>), signed under two different keys (<code>801b5d574bb2bceca9f1fa4d7ce7f2149c0ba0212568b5242ced6b18205b7d47</code> and <code>75860843f3f857871dbdc5b2638d9bee7cb913041677379720b2187bd7e8220a</code>). Neither party can change its half without the halves no longer matching.</p>
+<p>Two nodes ran one live exchange on 2026-10-01, both running the same producer software. Each kept its own file. The requester's capsule and the provider's capsule carry the same <code>request_digest</code> (<code>3670c98d6f9d026e3902531c114b0b6f6369ca6bfdc2e6da57613d0bd61bb040</code>) and the same <code>response_digest</code> (<code>f96206ab6366acb7189a6ed2cb22f7d6ff071547ca631fd1529accb710a2ff70</code>), signed under two different keys (<code>801b5d574bb2bceca9f1fa4d7ce7f2149c0ba0212568b5242ced6b18205b7d47</code> and <code>75860843f3f857871dbdc5b2638d9bee7cb913041677379720b2187bd7e8220a</code>). Neither party can change its half without the halves no longer matching.</p>
 <p class="src">Source: <code>action-state-group/capsule-emit</code>, <code>test-vectors/evidence-file/two-node-requester.json</code> and <code>two-node-provider.json</code>, at commit <code>d51a934ebf9d3efa3c86e7f27aaafe2bc06ac05d</code>. Digests and keys read from both files for this page.</p>
 <p>Composition across slots has been run by others too. Two from-scratch adapters, one TypeScript and one Python, re-ran a cross-slot composition pack pinned to the composition draft <code>-00</code>, and all 27 cases reproduced their pinned expectations. The repository records it as a run, not a conformance verdict.</p>
 <p class="src">Source: <a class="ln" href="https://github.com/Agent-Authority-Conformance/aps-conformance-suite/blob/main/interop/mih-sato-composition-00/README.md">aps-conformance-suite, composition run &#x2197;</a>, on a pack published by <a class="ln" href="https://github.com/emiliaprotocol/emilia-protocol/tree/main/examples/composition/cross-slot-conformance-v1">emilia-protocol &#x2197;</a>.</p>
@@ -261,7 +261,7 @@
   <text class="hd" x="218" y="232">A verifier who trusts neither side</text>
   <text class="okt" x="218" y="258">&#x2713; same digests, two different keys</text>
   <text class="mu" x="20" y="314">Dashed: other layers' evidence, cited by digest in a capsule's references, never copied in.</text>
-</svg></div><figcaption>Two parties, two keys, one exchange. A verifier who trusts neither checks that both halves bind the same digests. Other layers are cited by digest.</figcaption></figure>
+</svg></div><figcaption>Two nodes, two keys, one exchange. A verifier who trusts neither checks that both halves bind the same digests. Other layers are cited by digest.</figcaption></figure>
 
 <h2>What it does not show</h2>
 <p>That either side's observation is true. Agreement on a digest is agreement about the digest. Whether a key belongs to the party it claims is the verifier's own key policy. And when the halves disagree, the records show the disagreement. They don't say who is right.</p>
