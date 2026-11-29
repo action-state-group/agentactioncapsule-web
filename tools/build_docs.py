@@ -1418,6 +1418,76 @@ PAGES["composition"] = dict(
 )
 
 
+# --- 3. The checkpointed local log --------------------------------------------------------------
+def _mmr_node(x, y, n, peak=False):
+    cls = "a" if peak else "b"
+    return (f'<circle class="{cls}" cx="{x}" cy="{y}" r="15"/>'
+            f'<text class="mono" x="{x}" y="{y + 5}" text-anchor="middle">{n}</text>')
+
+
+FIG_CLL = f"""<svg viewBox="0 0 720 320" role="img" aria-label="ARIA">{ARROW_DEFS}
+  <text class="hd" x="20" y="30">The producer's own log</text>
+  <path class="lm" d="M50 196 L70 156 L90 196 M150 196 L170 156 L190 196 M70 156 L120 116 L170 156 M250 196 L270 156 L290 196"/>
+  {_mmr_node(50, 196, 0)}{_mmr_node(90, 196, 1)}{_mmr_node(150, 196, 3)}{_mmr_node(190, 196, 4)}
+  {_mmr_node(250, 196, 7)}{_mmr_node(290, 196, 8)}{_mmr_node(340, 196, 10, True)}
+  {_mmr_node(70, 156, 2)}{_mmr_node(170, 156, 5)}{_mmr_node(270, 156, 9, True)}{_mmr_node(120, 116, 6, True)}
+  <text class="mu" x="20" y="240">7 entries, 11 nodes. Peaks 6, 9, 10.</text>
+  <path class="lm d" d="M20 256 H370"/><text class="mu" x="20" y="280">The entries never leave the producer.</text>
+  <path class="l" d="M372 150 H398" marker-end="url(#ah)"/>
+  <rect class="a" x="404" y="44" width="170" height="200" rx="10"/>
+  <text class="hd" x="420" y="70">Signed checkpoint</text>
+  <text class="mono" x="420" y="98">log_size 11</text>
+  <text class="mono" x="420" y="120">leaf_count 7</text>
+  <text class="mono" x="420" y="142">commitment: peaks</text>
+  <text class="mono" x="420" y="164">prev_size 4</text>
+  <text class="mono" x="420" y="186">prev_commitment</text>
+  <text class="mono" x="420" y="208">consistency_proof</text>
+  <path class="l" d="M576 144 H600" marker-end="url(#ah)"/>
+  <rect class="g" x="606" y="44" width="100" height="200" rx="10"/>
+  <text class="hd" x="618" y="70">Witness</text>
+  <text class="mu" x="618" y="96">a Transparency</text><text class="mu" x="618" y="116">Service</text>
+  <text class="okt" x="618" y="150">&#x2713; extends</text><text class="okt" x="618" y="170">size 4</text>
+  <text x="618" y="204">returns a</text><text x="618" y="224">receipt</text>
+</svg>"""
+
+PAGES["local-log"] = dict(
+    title="The checkpointed local log",
+    desc="Each producer keeps its own append-only Merkle Mountain Range log and registers small signed checkpoints, so its history can be checked without the entries leaving.",
+    crumb="Story 3 of 4",
+    css=STORY_CSS,
+    body=f"""
+<h1>The checkpointed local log: history that can't be quietly rewritten</h1>
+<p class="lede">A capsule shows one record wasn't edited. It doesn't show the history around it: whether a record was dropped, swapped or backdated. The Checkpointed Local Log (CLL) is an append-only log each producer keeps for itself. Small signed checkpoints are registered with a service the producer doesn't run.</p>
+
+<h2>The problem</h2>
+<p>A producer controls its own log. It could rewrite last month, or show one history to one party and another to someone else. The usual fix, sending every record to a central log as it's made, is costly at volume and publishes what should stay private.</p>
+
+<h2>How the specification answers it</h2>
+<ul>
+  <li><strong>An append-only tree.</strong> The log is a Merkle Mountain Range, exactly the MMR receipt profile's structure. An inclusion proof shows an entry sits at a position. A consistency proof shows a later state extends an earlier one without changing it.</li>
+  <li><strong>Small signed checkpoints.</strong> From time to time the producer signs a checkpoint: the log's size, its commitment (the peaks), and the previous checkpoint it extends, with the consistency proof inside the signed payload.</li>
+  <li><strong>Register the checkpoint, keep the entries.</strong> Only the checkpoint goes to a Transparency Service. A service that applies a consistency policy refuses a checkpoint that doesn't extend the last one it holds for that log, and returns a receipt for one that does.</li>
+  <li><strong>One log, one identity.</strong> The pair of issuer and subject names the log. Every continuity check keys on it, so a log can't reset itself by changing its name.</li>
+</ul>
+
+<h2>On a real run</h2>
+<div class="run">
+<p>The TRACE Registry, a public append-only registry run by its own project, uses CLL for its checkpoint layer. Its first checkpoint was registered with the public witness at <code>witness.agentactioncapsule.org</code>, and the receipt is published in the registry. With the registry's own verifier, <code>trace-verify</code> 0.4.2, at registry commit <code>4ae8c491ee1a2063b01780021dd31abe3f5560f9</code>, three commands each exit 0: a claim is in its batch under a valid signature, the checkpoint chain matches the raw entries, and the receipt covers checkpoint 1 under the two pinned public keys. A claim with one field changed fails the first. A receipt checked against a different witness key fails the third.</p>
+<p class="src">Source: <a class="ln" href="https://github.com/agentrust-io/trace-registry">agentrust-io/trace-registry &#x2197;</a>, its <a class="ln" href="https://github.com/agentrust-io/trace-registry/blob/main/docs/mmr-checkpoint.md">CLL conformance statement &#x2197;</a>. The commands and keys are in the registry's README.</p>
+<p>Another organisation wrote its own conformance cases for CLL <code>-02</code> checkpoint verification and the consistency policy, with a Python checker and a separate Go reader that has its own CBOR decoder: <a class="ln" href="https://github.com/probityai/agent-evidence-vectors">probityai/agent-evidence-vectors &#x2197;</a>.</p>
+</div>
+
+{figure(FIG_CLL, "Seven entries make an eleven-node tree with three peaks. The signed checkpoint commits to the peaks and names the checkpoint it extends. The witness sees only the checkpoint.", "A Merkle Mountain Range with seven entries and eleven nodes, peaks at positions 6, 9 and 10, stays on the producer's machine. A signed checkpoint carries log size 11, leaf count 7, the peaks as commitment, previous size 4, the previous commitment and a consistency proof. A witness checks that it extends size 4 and returns a receipt.")}
+
+<h2>What it does not show</h2>
+<p>That an entry's content is true, or that the producer logged everything it did. The time in a checkpoint is the producer's word. The bound comes from when it was registered. A fork shown to someone else is caught only by comparing checkpoints, or by registering them with services that keep state.</p>
+
+<h2>Read the drafts</h2>
+<p>{dt_link("draft-mih-scitt-checkpointed-local-log", "checkpointed local log")} &middot; {dt_link("draft-bryce-cose-receipts-mmr-profile", "MMR receipt profile")} (another author's draft this one builds on) &middot; <a class="ln" href="/docs/witnesses.html">witness directory</a></p>
+""",
+)
+
+
 # Docs index (overview)
 INDEX_BODY = f"""
 <h1>The problem, then four stories</h1>
