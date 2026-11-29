@@ -1,6 +1,6 @@
 <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 720 400" width="720" height="400" role="img" aria-labelledby="fig-t fig-d">
 <title id="fig-t">One agent order: each side keeps its half, anyone verifies, nobody in the middle</title>
-<desc id="fig-d">One agent order between a buyer's side and a seller's side. Each side seals its own record of the order, its receipt, and hands its signed half to the other side, so each side also holds the other half. No service sits in the middle. Anyone can verify the two halves offline.</desc>
+<desc id="fig-d">One agent order between a buyer's side and a seller's side. Each side seals its own record of the order, its receipt, and hands its signed half to the other side, so each side also holds the other half. Both halves commit to a digest of the same terms, which must match. No service sits in the middle. Anyone can verify the two halves offline.</desc>
 <style>
   text{font-family:Inter,system-ui,-apple-system,'Segoe UI',Roboto,sans-serif;font-size:15px;fill:#0B0E14}
   .hd{font-weight:600}
@@ -10,6 +10,7 @@
   .mine{fill:#EAEEFC;stroke:#3A5BD9;stroke-width:1.5}
   .theirs{fill:#FFFFFF;stroke:#3A5BD9;stroke-width:1.5;stroke-dasharray:5 4}
   .ver{fill:#E6F2EC;stroke:#127A52;stroke-width:1.5}
+  .match{fill:#FFFFFF;stroke:#3A5BD9;stroke-width:1.5}
   .none{fill:none;stroke:#6B7280;stroke-width:1.5;stroke-dasharray:4 4}
   .ln{fill:none;stroke:#0B0E14;stroke-width:1.5}
   .lv{fill:none;stroke:#127A52;stroke-width:1.5}
@@ -49,6 +50,10 @@
 <path class="ln" d="M468 169 C 370 169, 350 233, 254 233" marker-end="url(#fig-a)"/>
 <text class="mu" x="360" y="140" text-anchor="middle">each hands over</text>
 <text class="mu" x="360" y="158" text-anchor="middle">its signed half</text>
+
+<rect class="match" x="300" y="184" width="120" height="32" rx="16"/>
+<text class="hd" x="360" y="205" text-anchor="middle">= must match</text>
+<text class="mu" x="360" y="264" text-anchor="middle">one terms digest</text>
 
 <rect class="none" x="270" y="282" width="180" height="34" rx="6"/>
 <text class="mu" x="360" y="304" text-anchor="middle">nobody in the middle</text>
