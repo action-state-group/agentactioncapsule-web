@@ -394,6 +394,16 @@ TOC = [
         ("evidence-layer", "/docs/evidence-layer.html", "The evidence layer", "The evidence layer",
          "Ask for evidence, get a bundle that says what it left out, reveal only what you choose, and settle with both sides' records."),
     ]),
+    ("Walkthroughs", "Walkthroughs: real examples, slot by slot", [
+        ("how-it-works", "/docs/how-it-works.html", "How it works", "How it works",
+         "Record at the moment of the action; later, someone who wasn't there asks and checks."),
+        ("how-it-composes", "/docs/how-it-composes.html", "How it composes", "How it composes",
+         "The capsule answers WHAT. CAN, WHO and AUDIT are their own profiles, joined by digest."),
+        ("a2a-ap2-example", "/docs/a2a-ap2-example.html", "A2A + AP2 example", "A2A + AP2 example",
+         "The mandate is the may, the capsule is the did, and a refusal is sealed too."),
+        ("case-study-mesh-llm", "/docs/case-study-mesh-llm.html", "Mesh-LLM", "Mesh-LLM",
+         "Strangers' machines serving inference: every exchange sealed on the node that served it."),
+    ]),
     ("Check", "Check it yourself", [
         ("verify-a-capsule", "/docs/verify-a-capsule.html", "Verify a capsule", "Verify a capsule",
          "In the browser, on the command line, or as a library. Same checks everywhere."),
@@ -1215,6 +1225,7 @@ STORY_CSS = """
   .fig svg .ah{fill:var(--ink)}
   .run{border-left:2px solid var(--verify);padding:2px 0 2px 18px;margin:8px 0 20px}
   .run p:last-child{margin-bottom:0}
+  table.legs th{white-space:nowrap}
   .src{font-size:13px;color:var(--muted);overflow-wrap:anywhere}
   @media(max-width:640px){ .fig svg,.fig img{min-width:600px} .fig{padding:14px 12px 12px} }
 """
@@ -1556,6 +1567,171 @@ PAGES["evidence-layer"] = dict(
 
 <h2>Read the drafts</h2>
 <p>{dt_link("draft-mih-agent-evidence-request", "Evidence Request")} &middot; {dt_link("draft-mih-zhang-agent-disclosure-bundle", "Evidence Bundle")} &middot; {dt_link("draft-mih-agent-disclosure-envelope", "disclosure envelope")} &middot; {dt_link("draft-mih-agent-settlement-records", "settlement records")} &middot; {dt_link("draft-mih-agent-evidence-layer", "evidence layer")}</p>
+""",
+)
+
+
+# --- Walkthroughs -------------------------------------------------------------------------------
+# Real examples, each read through the composition draft's four slots (CAN, WHO, WHAT, AUDIT;
+# draft-mih-sato-agent-accountability-composition-02 §6) and the five verbs of the evidence layer.
+# A slot the example does not fill is said to be empty, not filled in by guess.
+COMP_DRAFT = "draft-mih-sato-agent-accountability-composition"
+
+
+def legs_html(rows: list[tuple[str, str, str]]) -> str:
+    """rows: (slot, the question, what answers it in this example)."""
+    body = "\n    ".join(f"<tr><th>{s}</th><td>{q}</td><td>{a}</td></tr>" for s, q, a in rows)
+    return ('<table class="t legs">\n  <thead><tr><th>Slot</th><th>The question</th><th>In this example</th></tr></thead>\n'
+            f"  <tbody>\n    {body}\n  </tbody>\n</table>")
+
+
+Q_CAN = "Was the agent permitted to act?"
+Q_WHO = "Which accountable human authorized this exact action?"
+Q_WHAT = "What outcome was recorded at the effect boundary?"
+Q_AUDIT = "Did the runtime enforce correctly, in order?"
+
+WALK_NOTE = (f'<p class="src">The four slots are the composition draft&rsquo;s ({dt_link(COMP_DRAFT)}, section 6). Each slot is '
+             "answered by its own profile and joins the others on a shared digest of the action. A digest match is a join "
+             "key. It does not by itself show that anything recorded is true.</p>")
+
+PAGES["how-it-works"] = dict(
+    css=STORY_CSS,
+    title="How it works",
+    desc="Both sides of a capsule: the organisation records at the moment of the action, and later someone who wasn't there asks and checks.",
+    crumb="Walkthrough",
+    body=f"""
+<h1>How it works: record now, check later</h1>
+<p class="lede">A capsule has two sides. The organisation whose agent acts records at the moment of the action. Later, someone who wasn't there asks for part of it and checks the answer on their own machine.</p>
+
+<h2>Creating capsules</h2>
+<ol>
+  <li><strong>Record at the boundary.</strong> Each consequential action is sealed where it leaves the agent. The capsule carries digests of the inputs and outputs; the content stays with the organisation.</li>
+  <li><strong>Keep the other side's half.</strong> When a counterparty sends its own signed record, the organisation keeps those exact bytes. It never re-signs them, so the record stays theirs.</li>
+  <li><strong>Checkpoint and register.</strong> The local log chains every entry. A small signed checkpoint goes to a Transparency Service, whose receipt bounds the date. Nothing else leaves.</li>
+</ol>
+
+<h2>Using capsules</h2>
+<ol>
+  <li><strong>Ask.</strong> Someone entitled to the truth sends an Evidence Request for one record, a range or a history.</li>
+  <li><strong>Show.</strong> The organisation answers with an Evidence Bundle, or a signed refusal with one reason. Fields it doesn't reveal read WITHHELD.</li>
+  <li><strong>Verify and check.</strong> The asker recomputes every id, signature and proof offline, then judges the result against whatever rules apply.</li>
+</ol>
+<p>A real run of exactly this loop, between two independent books, is on the <a class="ln" href="/docs/evidence-layer.html">evidence layer</a> page.</p>
+
+<h2>The four slots</h2>
+{legs_html([
+    ("CAN", Q_CAN, "The policy or obligation the action ran under. The capsule cites it by digest in its references; it isn't copied in."),
+    ("WHO", Q_WHO, "A named person's approval, where there is one, recorded by its own profile and cited by digest. Many agent actions have none, and the record says so."),
+    ("WHAT", Q_WHAT, "The capsule: request and response digests, effect type and status, sealed when the action left the agent."),
+    ("AUDIT", Q_AUDIT, "The gate's own decision, sealed as an ordinary record before the effect, and the checkpoint chain that fixes the order."),
+])}
+{WALK_NOTE}
+
+<h2>What it does not show</h2>
+<p>That an action was right, or that the organisation recorded everything it did. The record shows what was recorded, when, by which key, and that it wasn't changed afterwards.</p>
+""",
+)
+
+PAGES["how-it-composes"] = dict(
+    css=STORY_CSS,
+    title="How it composes",
+    desc="The capsule answers one slot, WHAT. Authorization, named-human approval and runtime audit are answered by their own profiles and joined by digest.",
+    crumb="Walkthrough",
+    body=f"""
+<h1>How it composes with your stack</h1>
+<p class="lede">The capsule answers one question: what the agent did. Identity, authorization and runtime enforcement already have their own layers. Each one keeps its own record, and they join on a digest of the action.</p>
+
+<h2>The four slots</h2>
+{legs_html([
+    ("CAN", Q_CAN, "An authorization or policy profile (a mandate, a grant, a policy decision)."),
+    ("WHO", Q_WHO, "A named-human authorization profile, separate from the agent that acted."),
+    ("WHAT", Q_WHAT, "The Agent Action Capsule."),
+    ("AUDIT", Q_AUDIT, "A runtime or gate profile: what the runtime enforced, in causal order."),
+])}
+{WALK_NOTE}
+
+<h2>How the capsule joins the others</h2>
+<p>A capsule's <code>references</code> carry the digest of another layer's artifact and say why it is cited. A verifier recomputes the digest from the artifact it is shown and checks the binding. The artifact itself stays where it lives. The Canonical Payload Binding ({dt_link("draft-mih-sokolov-scitt-payload-binding", "CPB")}) fixes how a payload is canonicalized and digested, so independent records commit to the same bytes.</p>
+
+<h2>On a real run</h2>
+<div class="run">
+<p>Another project published a composition pack pinned to the capsule draft <code>-02</code> and Composition <code>-00</code>: a vector that walks one action through four records, ending in a capsule, with an independent verifier of the capsule rules, plus a cross-slot conformance pack. Two from-scratch adapters by a third organisation, one TypeScript and one Python, re-ran the cross-slot pack, and all 27 cases reproduced their pinned expectations.</p>
+<p class="src">Sources: <a class="ln" href="https://github.com/emiliaprotocol/emilia-protocol/tree/main/examples/composition/cross-slot-conformance-v1">emilia-protocol, cross-slot pack &#x2197;</a> &middot; <a class="ln" href="https://github.com/Agent-Authority-Conformance/aps-conformance-suite/blob/main/interop/mih-sato-composition-00/README.md">aps-conformance-suite, composition run &#x2197;</a></p>
+</div>
+<p>The <a class="ln" href="/docs/composition.html">composition story</a> shows the other kind of join: two parties' halves of one exchange.</p>
+""",
+)
+
+PAGES["a2a-ap2-example"] = dict(
+    css=STORY_CSS,
+    title="A2A + AP2 example",
+    desc="An A2A callee seals a capsule on every AP2 payment action: the mandate is the may, the capsule is the did, and a refusal is sealed too.",
+    crumb="Walkthrough",
+    body=f"""
+<h1>A2A + AP2: the mandate is the may, the capsule is the did</h1>
+<p class="lede">An agent called over A2A is asked to pay under an AP2 CartMandate. The mandate says what the caller permitted. The capsule the callee seals says what it actually did, including when it refused.</p>
+
+<h2>The four slots</h2>
+{legs_html([
+    ("CAN", Q_CAN, "The AP2 CartMandate: the caller permitted this payment, up to an amount, to a payee. The capsule carries its digest as <code>agent_input_digest</code>."),
+    ("WHO", Q_WHO, "Empty in this example. The approver is a policy (<code>approver: policy</code>), not a named person."),
+    ("WHAT", Q_WHAT, "The callee's capsule: <code>effect.type</code> <code>send_payment</code>, status <code>dispatched</code> then <code>confirmed</code>, with the payment result's digest as <code>response_digest</code>."),
+    ("AUDIT", Q_AUDIT, "The spend-limit gate: an over-limit request is sealed as <code>verdict_class: blocked</code> with <code>effect.status: planned</code>. It never reached the payment network, and the capsule is the sealed evidence that it was tried."),
+])}
+{WALK_NOTE}
+
+<h2>As the evidence layer</h2>
+<ul>
+  <li><strong>Record.</strong> Two capsules on the approved path, one at dispatch and one at confirmation, chained with <code>relation: confirms</code>. One capsule on the refused path.</li>
+  <li><strong>Ask and show.</strong> The caller, or an auditor, asks for the payment's records and gets them as a bundle. The mandate and payment details travel only as digests unless the callee reveals them.</li>
+  <li><strong>Verify.</strong> Anyone recomputes the ids and signatures, and checks the mandate digest against a mandate they hold.</li>
+</ul>
+
+<h2>Run it</h2>
+<p>The runnable example is one implementation&rsquo;s, in <a class="ln" href="https://github.com/action-state-group/capsule-emit/tree/main/examples/a2a-ap2">capsule-emit/examples/a2a-ap2 &#x2197;</a>. It runs in sandbox mode with no API keys.</p>
+<pre class="code"><code>pip install "capsule-emit"
+git clone https://github.com/action-state-group/capsule-emit
+cd capsule-emit
+export CAPSULE_WITNESS_URL=https://witness.agentactioncapsule.org   <span class="c"># name a witness; without it nothing leaves your process</span>
+python examples/a2a-ap2/run_example.py</code></pre>
+
+<h2>What it does not show</h2>
+<p>That the mandate was valid under AP2's own rules. AP2 checks that. The capsule shows which mandate the callee acted on, and what it did.</p>
+""",
+)
+
+PAGES["case-study-mesh-llm"] = dict(
+    css=STORY_CSS,
+    title="Mesh-LLM walkthrough",
+    desc="A network of strangers' machines serving inference: each node seals every exchange it serves or asks for, and both sides seal their settlement legs.",
+    crumb="Walkthrough",
+    body=f"""
+<h1>Mesh-LLM: records for strangers' machines</h1>
+<p class="lede">Mesh-LLM joins ordinary machines, mostly strangers' computers, into a shared inference network. A requester sends a prompt and a provider serves it on its own hardware. No central operator runs the mesh, and by design nobody keeps a central ledger.</p>
+
+<h2>The gap</h2>
+<p>Everything a node says about itself is a claim: which model, at what precision, on what hardware. Without a record, a dispute is one party's logs against the other's, and the design rules out a platform that keeps the ledger.</p>
+
+<h2>The four slots</h2>
+{legs_html([
+    ("CAN", Q_CAN, "The requester's request and, for a paid exchange, the terms of the invoice it pays."),
+    ("WHO", Q_WHO, "Empty. Nodes run unattended, and no named person approves each exchange."),
+    ("WHAT", Q_WHAT, "A capsule per exchange, on each node's own disk, for every exchange it serves or asks for. From plugin <code>v0.1.16</code> a failed exchange is sealed too, labelled FAILED, with no price."),
+    ("AUDIT", Q_AUDIT, "Each node's hash-chained local record, and both sides' settlement-record legs beside the payment trail, so a verifier can derive whether they agree."),
+])}
+{WALK_NOTE}
+
+<h2>As the evidence layer</h2>
+<ul>
+  <li><strong>Record.</strong> The <a class="ln" href="https://github.com/Mesh-LLM/capsules-plugin">capsules plugin &#x2197;</a> seals on the node, at the moment of serving, on an unmodified mesh-llm 0.77 or newer. An exchange confirmed by the other side needs 0.78 or later.</li>
+  <li><strong>Show.</strong> The node's console gets an Evidence page: each paid exchange's charge and who paid, read from the records the node sealed. It saves the receipt as a page that checks itself with no network.</li>
+  <li><strong>Check.</strong> From plugin <code>v0.1.4</code>, for two answers to one request at temperature 0, which a client marks as a pair, the plugin compares them word by word. A difference is grounds to look, not a verdict: different hardware can differ honestly. A matching pair doesn't show which model ran.</li>
+</ul>
+<p class="src">Source: <a class="ln" href="https://github.com/Mesh-LLM/capsules-plugin/blob/v0.1.16/CHANGELOG.md">capsules-plugin CHANGELOG at v0.1.16 &#x2197;</a>. The <a class="ln" href="/docs/problem.html">problem page</a> shows one sealed record from a demo node, and the <a class="ln" href="/docs/composition.html">composition story</a> shows both halves of one live exchange.</p>
+
+<h2>What it does not show</h2>
+<p>That a node served the model it named, or that an answer was right. The record says which key said what, and when. Settling a content dispute takes a second answer or a referee.</p>
+<p class="src">A technology walkthrough of how the record layer applies to one decentralized network's stated problem. Not an endorsement or a commercial relationship.</p>
 """,
 )
 

@@ -11,6 +11,12 @@
 - [The checkpointed local log](https://agentactioncapsule.org/docs/local-log.html): append-only history, signed checkpoints, registered with a Transparency Service
 - [The evidence layer](https://agentactioncapsule.org/docs/evidence-layer.html): Evidence Request, Evidence Bundle, selective disclosure, settlement records
 
+## Walkthroughs (real examples, read through the four composition slots)
+- [How it works](https://agentactioncapsule.org/docs/how-it-works.html): record at the moment of the action, check later
+- [How it composes](https://agentactioncapsule.org/docs/how-it-composes.html): CAN, WHO, WHAT, AUDIT joined by digest
+- [A2A + AP2 example](https://agentactioncapsule.org/docs/a2a-ap2-example.html): the mandate is the may, the capsule is the did
+- [Mesh-LLM](https://agentactioncapsule.org/docs/case-study-mesh-llm.html): every exchange sealed on the node that served it
+
 ## Check and build
 - [Verify a capsule](https://agentactioncapsule.org/docs/verify-a-capsule.html): in the browser, on the command line, or as a library
 - [Implementations](https://agentactioncapsule.org/docs/implementations.html): every known implementation, listed the same way, each linked to its source
