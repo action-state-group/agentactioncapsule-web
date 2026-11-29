@@ -225,7 +225,7 @@
   </tbody>
 </table></div>
 <p>The grade is a label the service puts in its own Receipt, and a verifier reads it only from a Receipt that verifies. It says what that one service checked. Some Receipts carry no grade: the reference witness, <code>capsule-anchor</code>, grades only checkpoints from logs enrolled with it, <code>mmr-verified</code> for a native CLL log and <code>countersigned-observed</code> for a foreign one whose accumulator it cannot check, and never checks a consistency proof for a foreign log.</p>
-<p>A grade is not a refusal. Under the <a class="ln" href="https://github.com/action-state-group/capsule-anchor/blob/main/OPERATOR_GUIDE.md#registration-policy">published policy</a>, a checkpoint from a log the service has never seen registers without a consistency check, because there is nothing yet to be consistent with. A later checkpoint that carries no consistency proof can also register, at a lower grade than one whose proof was checked, unless the service is set to refuse it. A checkpoint whose proof does not verify is refused.</p>
+<p>A grade is not a refusal. Under the <a class="ln" href="https://github.com/action-state-group/capsule-anchor/blob/main/OPERATOR_GUIDE.md#registration-policy">published policy</a>, a checkpoint from a log the service has never seen registers without a consistency check, because there is nothing yet to be consistent with. A later checkpoint that carries no consistency proof can also register, at a lower grade than one whose proof was checked, unless the service is set to refuse it. That is this service&rsquo;s own policy, and it is looser than CLL -02 &sect;4.5, under which such a checkpoint is refused. A checkpoint whose proof does not verify is refused.</p>
 <p>A Rekor entry is always <code>countersigned-observed</code>: Rekor records that the bytes existed, signed by the log&rsquo;s key, at Rekor&rsquo;s integrated time, and never checks the log&rsquo;s consistency.</p>
 
 <h2>Using more than one</h2>
@@ -253,7 +253,7 @@
           <a href="/docs/">The four stories</a>
           <a href="/docs/specifications.html">Specifications</a>
           <a href="/docs/glossary.html">Glossary</a>
-          <a href="https://canonicalpayloadbinding.org/">Canonical Payload Binding &#x2197;</a>
+          <a href="https://canonicalpayloadbinding.org/">CPB: Canonicalization Declaration &#x2197;</a>
         </div>
         <div class="foot-col">
           <h2>Internet-Drafts</h2>

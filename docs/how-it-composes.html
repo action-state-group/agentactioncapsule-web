@@ -240,10 +240,10 @@
     <tr><th>AUDIT</th><td>Did the runtime enforce correctly, in order?</td><td>A runtime or gate profile: what the runtime enforced, in causal order.</td></tr>
   </tbody>
 </table>
-<p class="src">The four slots are the composition draft&rsquo;s (<a class="ln" href="https://datatracker.ietf.org/doc/draft-mih-sato-agent-accountability-composition/">draft-mih-sato-agent-accountability-composition</a>, section 6). Each slot is answered by its own profile and joins the others on a shared digest of the action. A digest match is a join key. It does not by itself show that anything recorded is true.</p>
+<p class="src">The four slots are the composition draft&rsquo;s (<a class="ln" href="https://datatracker.ietf.org/doc/draft-mih-sato-agent-accountability-composition/">draft-mih-sato-agent-accountability-composition</a>, section 6). Each slot is answered by its own profile and joins the others on a shared subject digest of the action, or through a signed cross-reference between their own digests. A digest match is a join key. It does not by itself show that anything recorded is true.</p>
 
 <h2>How the capsule joins the others</h2>
-<p>A capsule's <code>references</code> carry the digest of another layer's artifact and say why it is cited. A verifier recomputes the digest from the artifact it is shown and checks the binding. The artifact itself stays where it lives. The Canonical Payload Binding (<a class="ln" href="https://datatracker.ietf.org/doc/draft-mih-sokolov-scitt-payload-binding/">CPB</a>) fixes how a payload is canonicalized and digested, so independent records commit to the same bytes.</p>
+<p>A capsule's <code>references</code> carry the digest of another layer's artifact and say why it is cited. A verifier recomputes the digest from the artifact it is shown and checks the binding. The artifact itself stays where it lives. The Canonical Payload Binding (<a class="ln" href="https://datatracker.ietf.org/doc/draft-mih-sokolov-scitt-payload-binding/">CPB</a>) has each payload profile declare its canonicalization by a registered identifier, so independent records can show they committed to the same bytes.</p>
 
 <h2>On a real run</h2>
 <div class="run">
@@ -269,7 +269,7 @@
           <a href="/docs/">The four stories</a>
           <a href="/docs/specifications.html">Specifications</a>
           <a href="/docs/glossary.html">Glossary</a>
-          <a href="https://canonicalpayloadbinding.org/">Canonical Payload Binding &#x2197;</a>
+          <a href="https://canonicalpayloadbinding.org/">CPB: Canonicalization Declaration &#x2197;</a>
         </div>
         <div class="foot-col">
           <h2>Internet-Drafts</h2>

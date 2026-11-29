@@ -240,7 +240,7 @@
     <tr><th>AUDIT</th><td>Did the runtime enforce correctly, in order?</td><td>The spend-limit gate: an over-limit request is sealed as <code>verdict_class: blocked</code> with <code>effect.status: planned</code>. It never reached the payment network, and the capsule is the sealed evidence that it was tried.</td></tr>
   </tbody>
 </table>
-<p class="src">The four slots are the composition draft&rsquo;s (<a class="ln" href="https://datatracker.ietf.org/doc/draft-mih-sato-agent-accountability-composition/">draft-mih-sato-agent-accountability-composition</a>, section 6). Each slot is answered by its own profile and joins the others on a shared digest of the action. A digest match is a join key. It does not by itself show that anything recorded is true.</p>
+<p class="src">The four slots are the composition draft&rsquo;s (<a class="ln" href="https://datatracker.ietf.org/doc/draft-mih-sato-agent-accountability-composition/">draft-mih-sato-agent-accountability-composition</a>, section 6). Each slot is answered by its own profile and joins the others on a shared subject digest of the action, or through a signed cross-reference between their own digests. A digest match is a join key. It does not by itself show that anything recorded is true.</p>
 
 <h2>As the evidence layer</h2>
 <ul>
@@ -272,7 +272,7 @@
           <a href="/docs/">The four stories</a>
           <a href="/docs/specifications.html">Specifications</a>
           <a href="/docs/glossary.html">Glossary</a>
-          <a href="https://canonicalpayloadbinding.org/">Canonical Payload Binding &#x2197;</a>
+          <a href="https://canonicalpayloadbinding.org/">CPB: Canonicalization Declaration &#x2197;</a>
         </div>
         <div class="foot-col">
           <h2>Internet-Drafts</h2>

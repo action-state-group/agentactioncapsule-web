@@ -234,7 +234,7 @@
 <ol>
   <li><strong>Record at the boundary.</strong> Each consequential action is sealed where it leaves the agent. The capsule carries digests of the inputs and outputs; the content stays with the organisation.</li>
   <li><strong>Keep the other side's half.</strong> When a counterparty sends its own signed record, the organisation keeps those exact bytes. It never re-signs them, so the record stays theirs.</li>
-  <li><strong>Checkpoint and register.</strong> The local log chains every entry. A small signed checkpoint goes to a Transparency Service, whose receipt bounds the date. Nothing else leaves.</li>
+  <li><strong>Checkpoint and register.</strong> The local log chains every entry. A small signed checkpoint goes to a Transparency Service, whose receipt, when it carries a signed time, bounds the date. Nothing else leaves.</li>
 </ol>
 
 <h2>Using capsules</h2>
@@ -255,7 +255,7 @@
     <tr><th>AUDIT</th><td>Did the runtime enforce correctly, in order?</td><td>The gate's own decision, sealed as an ordinary record before the effect, and the checkpoint chain that fixes the order.</td></tr>
   </tbody>
 </table>
-<p class="src">The four slots are the composition draft&rsquo;s (<a class="ln" href="https://datatracker.ietf.org/doc/draft-mih-sato-agent-accountability-composition/">draft-mih-sato-agent-accountability-composition</a>, section 6). Each slot is answered by its own profile and joins the others on a shared digest of the action. A digest match is a join key. It does not by itself show that anything recorded is true.</p>
+<p class="src">The four slots are the composition draft&rsquo;s (<a class="ln" href="https://datatracker.ietf.org/doc/draft-mih-sato-agent-accountability-composition/">draft-mih-sato-agent-accountability-composition</a>, section 6). Each slot is answered by its own profile and joins the others on a shared subject digest of the action, or through a signed cross-reference between their own digests. A digest match is a join key. It does not by itself show that anything recorded is true.</p>
 
 <h2>What it does not show</h2>
 <p>That an action was right, or that the organisation recorded everything it did. The record shows what was recorded, when, by which key, and that it wasn't changed afterwards.</p>
@@ -277,7 +277,7 @@
           <a href="/docs/">The four stories</a>
           <a href="/docs/specifications.html">Specifications</a>
           <a href="/docs/glossary.html">Glossary</a>
-          <a href="https://canonicalpayloadbinding.org/">Canonical Payload Binding &#x2197;</a>
+          <a href="https://canonicalpayloadbinding.org/">CPB: Canonicalization Declaration &#x2197;</a>
         </div>
         <div class="foot-col">
           <h2>Internet-Drafts</h2>

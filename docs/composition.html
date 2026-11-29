@@ -236,9 +236,9 @@
 <h2>How the specifications answer it</h2>
 <ul>
   <li><strong>Each side seals its own half.</strong> Under bilateral attestation, the requester records what it asked for and the performer records what it did, each under its own key. Neither record says whether they agree.</li>
-  <li><strong>A verifier derives agreement.</strong> It compares bound fields across the records and reports one of three states: both halves present and agreeing, one half unavailable, or both present and disagreeing. A missing half is not a finding against the other.</li>
+  <li><strong>A verifier derives agreement.</strong> It compares the bound fields across the two records. For a payment, the settlement-records draft gives <code>agreed</code>, a <code>mismatch</code> naming the field that differs, or <code>unjoined</code> when the two can&rsquo;t be compared. Under bilateral attestation, a half with no counterpart is an orphan: a defined state, not an error.</li>
   <li><strong>Other layers are cited, not absorbed.</strong> A capsule's <code>references</code> commit to another artifact's digest (an authorization grant, a policy decision, a credential) and say why it's cited. The artifact stays where it lives.</li>
-  <li><strong>One digest everyone can compute.</strong> The Canonical Payload Binding fixes how a payload is canonicalized and digested, so independent records commit to the same bytes. The composition draft sets out how records in different roles join on that digest.</li>
+  <li><strong>One digest everyone can compute.</strong> The Canonical Payload Binding (CPB) has each payload profile declare its canonicalization by a registered identifier, so independent records can show they committed to the same bytes. The composition draft names three digest roles and requires each profile to state which bytes each one covers.</li>
 </ul>
 
 <h2>On a real run</h2>
@@ -274,7 +274,7 @@
 <p>That either side's observation is true. Agreement on a digest is agreement about the digest. Whether a key belongs to the party it claims is the verifier's own key policy. And when the halves disagree, the records show the disagreement. They don't say who is right.</p>
 
 <h2>Read the drafts</h2>
-<p><a class="ln" href="https://datatracker.ietf.org/doc/draft-mih-agent-bilateral-attestation/">bilateral attestation</a> &middot; <a class="ln" href="https://datatracker.ietf.org/doc/draft-mih-sato-agent-accountability-composition/">composition</a> &middot; <a class="ln" href="https://datatracker.ietf.org/doc/draft-mih-sokolov-scitt-payload-binding/">Canonical Payload Binding</a> (<a class="ln" href="https://canonicalpayloadbinding.org/">its own site &#x2197;</a>)</p>
+<p><a class="ln" href="https://datatracker.ietf.org/doc/draft-mih-agent-bilateral-attestation/">bilateral attestation</a> &middot; <a class="ln" href="https://datatracker.ietf.org/doc/draft-mih-sato-agent-accountability-composition/">composition</a> &middot; <a class="ln" href="https://datatracker.ietf.org/doc/draft-mih-sokolov-scitt-payload-binding/">CPB (canonicalization declaration)</a> (<a class="ln" href="https://canonicalpayloadbinding.org/">its own site &#x2197;</a>)</p>
 
       <!--chrome:next--><div class="next"><a class="p" href="/docs/capsule.html"><div class="dir">&#8592; Previous</div><div class="ttl">The capsule</div></a><a class="n" href="/docs/local-log.html"><div class="dir">Next &#8594;</div><div class="ttl">The checkpointed local log</div></a></div><!--/chrome:next-->
     </article>
@@ -293,7 +293,7 @@
           <a href="/docs/">The four stories</a>
           <a href="/docs/specifications.html">Specifications</a>
           <a href="/docs/glossary.html">Glossary</a>
-          <a href="https://canonicalpayloadbinding.org/">Canonical Payload Binding &#x2197;</a>
+          <a href="https://canonicalpayloadbinding.org/">CPB: Canonicalization Declaration &#x2197;</a>
         </div>
         <div class="foot-col">
           <h2>Internet-Drafts</h2>

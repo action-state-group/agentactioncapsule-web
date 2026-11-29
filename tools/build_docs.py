@@ -65,7 +65,7 @@ STATUS_NOTE = (
     f'(<a class="ln" href="{DRAFT_URL}">draft-mih-scitt-agent-action-capsule</a>, latest revision on the Datatracker) '
     "is an individual IETF Internet-Draft — submitted for discussion, <em>not</em> "
     "adopted by a working group, and not a standard. A companion draft, the "
-    "<strong>Canonical Payload Binding</strong> "
+    "<strong>Canonical Payload Binding</strong> (CPB; titled <em>Canonicalization Declaration for SCITT Signed Statements</em> since -05) "
     f'(<a class="ln" href="{CPB_DRAFT_URL}">draft-mih-sokolov-scitt-payload-binding</a>, '
     "latest revision on the Datatracker; "
     f'<a class="ln" href="{CPB_SITE_URL}">site</a>), '
@@ -573,7 +573,7 @@ FOOTER = f"""<footer>
           <a href="/docs/">The four stories</a>
           <a href="/docs/specifications.html">Specifications</a>
           <a href="/docs/glossary.html">Glossary</a>
-          <a href="{CPB_SITE_URL}">Canonical Payload Binding &#x2197;</a>
+          <a href="{CPB_SITE_URL}">CPB: Canonicalization Declaration &#x2197;</a>
         </div>
         <div class="foot-col">
           <h2>Internet-Drafts</h2>
@@ -1076,8 +1076,8 @@ PAGES["glossary"] = dict(
     <tr><th>SCITT profile</th><td>A specialization of the general SCITT signed-statement format for a domain. The Agent Action Capsule is the profile for <em>agent actions</em> &mdash; it builds on SCITT/COSE and interoperates with any SCITT transparency service, rather than being a separate standard.</td></tr>
     <tr><th>COSE</th><td>CBOR Object Signing and Encryption &mdash; the signature format used for statements and receipts.</td></tr>
     <tr><th>COSE_Sign1</th><td>A single-signer COSE structure: one signature over a protected header and payload. The envelope an Agent Action Capsule uses.</td></tr>
-    <tr><th>Signed Statement</th><td>A COSE_Sign1 claim about something &mdash; here, an agent action. The capsule is a profiled Signed Statement.</td></tr>
-    <tr><th>Agent Action Capsule</th><td>The profile in this project: a Signed Statement over <code>application/agent-action-capsule+json</code> committing to an action and its input/output digests.</td></tr>
+    <tr><th>Signed Statement</th><td>A COSE_Sign1 claim about something &mdash; here, an agent action. Here, the registration statement that carries a capsule&rsquo;s id.</td></tr>
+    <tr><th>Agent Action Capsule</th><td>The profile in this project: a JSON record (<code>application/agent-action-capsule+json</code>) of one action and its input and output digests. Its 32-byte id is what a producer signs in a Producer Envelope and what is registered, as an <code>application/agent-action-capsule-id</code> Signed Statement.</td></tr>
     <tr><th>Transparency Service</th><td>A service that registers Signed Statements into an append-only log, issues receipts, and publishes tree heads and proofs.</td></tr>
     <tr><th>Transparency log</th><td>The public, append-only log a Transparency Service maintains. It is publicly readable &mdash; anyone can fetch its entries and verify any one of them; nothing is taken on trust.</td></tr>
     <tr><th>Ledger</th><td>Your <em>local</em> append-only trail of capsules (e.g. the <code>./capsule-ledger/</code> store directory <code>seal()</code> writes by default) &mdash; distinct from the public transparency log. The ledger is yours; the transparency log is the shared, witnessed record.</td></tr>
@@ -1090,7 +1090,7 @@ PAGES["glossary"] = dict(
     <tr><th>RFC 9162</th><td>Certificate Transparency 2.0 &mdash; the published RFC whose SHA-256 Merkle proofs back <code>vds=1</code>.</td></tr>
     <tr><th>CCF</th><td>Confidential Consortium Framework &mdash; an open-source confidential ledger framework whose receipts back <code>vds=2</code>.</td></tr>
     <tr id="disposition"><th>Disposition</th><td>How an action was disposed, recorded in every capsule &mdash; refusals included. Its <code>verdict_class</code> is one of the spec's registered values: <code>executed</code>, <code>blocked</code>, <code>hitl_dispatched</code>, <code>denied</code>, <code>timeout</code>, <code>errored</code>, <code>engine_failure</code>, <code>deferred</code>, <code>needs_decision</code>, <code>expired</code>, <code>escalated</code>, <code>resolved</code>, <code>epoch_boundary</code>. Its <code>decision</code> is <code>accept</code>, <code>reject</code>, <code>needs_input</code> or <code>deferred</code>, and its <code>approver</code> is <code>human</code>, <code>policy</code> or <code>counterparty</code>. <em>Confirmed</em> is not a verdict: it is an effect status (the result was observed), and <code>confirms</code> is a chain relation. This is the one list the site uses.</td></tr>
-    <tr><th>Witness vs <code>anchored</code></th><td>On this site a <strong>witness</strong> is a SCITT Transparency Service that registers checkpoints under a <a class="ln" href="https://github.com/action-state-group/capsule-anchor/blob/main/OPERATOR_GUIDE.md#registration-policy">published consistency policy</a>: when a new checkpoint carries a consistency proof, it registers it only if the proof shows it extends the last checkpoint it registered for the same log, and it returns a Receipt. The Receipt proves the checkpoint is in the service's log. It does not mean the service agrees with the records. RFC 9943 has no role called &ldquo;witness&rdquo;; the word is this site's name for the service, and &ldquo;witnessed&rdquo; means registered with one. <code>anchored</code> is the specification's name for an assurance tier: a record whose chain has been registered with a transparency log, backed by a receipt a verifier has checked. Same event, two vocabularies. The site avoids &ldquo;anchor&rdquo; as a verb because it collides with &ldquo;trust anchor&rdquo;. The service's source is still named <code>capsule-anchor</code>.</td></tr>
+    <tr><th>Witness vs <code>anchored</code></th><td>On this site a <strong>witness</strong> is a SCITT Transparency Service that registers checkpoints under a <a class="ln" href="https://github.com/action-state-group/capsule-anchor/blob/main/OPERATOR_GUIDE.md#registration-policy">published consistency policy</a>: it registers a checkpoint only if it extends the last checkpoint it registered for the same log (CLL -02 &sect;4.5), and it returns a Receipt. The Receipt proves the checkpoint is in the service's log. It does not mean the service agrees with the records. RFC 9943 has no role called &ldquo;witness&rdquo;; the word is this site's name for the service, and &ldquo;witnessed&rdquo; means registered with one. <code>anchored</code> is the specification's name for an assurance tier: a record whose chain has been registered with a transparency log, backed by a receipt a verifier has checked. Same event, two vocabularies. The site avoids &ldquo;anchor&rdquo; as a verb because it collides with &ldquo;trust anchor&rdquo;. The service's source is still named <code>capsule-anchor</code>.</td></tr>
   </tbody>
 </table>
 """,
@@ -1146,7 +1146,7 @@ PAGES["witnesses"] = dict(
   </tbody>
 </table>
 <p>The grade is a label the service puts in its own Receipt, and a verifier reads it only from a Receipt that verifies. It says what that one service checked. Some Receipts carry no grade: the reference witness, <code>capsule-anchor</code>, grades only checkpoints from logs enrolled with it, <code>mmr-verified</code> for a native CLL log and <code>countersigned-observed</code> for a foreign one whose accumulator it cannot check, and never checks a consistency proof for a foreign log.</p>
-<p>A grade is not a refusal. Under the <a class="ln" href="https://github.com/action-state-group/capsule-anchor/blob/main/OPERATOR_GUIDE.md#registration-policy">published policy</a>, a checkpoint from a log the service has never seen registers without a consistency check, because there is nothing yet to be consistent with. A later checkpoint that carries no consistency proof can also register, at a lower grade than one whose proof was checked, unless the service is set to refuse it. A checkpoint whose proof does not verify is refused.</p>
+<p>A grade is not a refusal. Under the <a class="ln" href="https://github.com/action-state-group/capsule-anchor/blob/main/OPERATOR_GUIDE.md#registration-policy">published policy</a>, a checkpoint from a log the service has never seen registers without a consistency check, because there is nothing yet to be consistent with. A later checkpoint that carries no consistency proof can also register, at a lower grade than one whose proof was checked, unless the service is set to refuse it. That is this service&rsquo;s own policy, and it is looser than CLL -02 &sect;4.5, under which such a checkpoint is refused. A checkpoint whose proof does not verify is refused.</p>
 <p>A Rekor entry is always <code>countersigned-observed</code>: Rekor records that the bytes existed, signed by the log&rsquo;s key, at Rekor&rsquo;s integrated time, and never checks the log&rsquo;s consistency.</p>
 
 <h2>Using more than one</h2>
@@ -1404,9 +1404,9 @@ PAGES["composition"] = dict(
 <h2>How the specifications answer it</h2>
 <ul>
   <li><strong>Each side seals its own half.</strong> Under bilateral attestation, the requester records what it asked for and the performer records what it did, each under its own key. Neither record says whether they agree.</li>
-  <li><strong>A verifier derives agreement.</strong> It compares bound fields across the records and reports one of three states: both halves present and agreeing, one half unavailable, or both present and disagreeing. A missing half is not a finding against the other.</li>
+  <li><strong>A verifier derives agreement.</strong> It compares the bound fields across the two records. For a payment, the settlement-records draft gives <code>agreed</code>, a <code>mismatch</code> naming the field that differs, or <code>unjoined</code> when the two can&rsquo;t be compared. Under bilateral attestation, a half with no counterpart is an orphan: a defined state, not an error.</li>
   <li><strong>Other layers are cited, not absorbed.</strong> A capsule's <code>references</code> commit to another artifact's digest (an authorization grant, a policy decision, a credential) and say why it's cited. The artifact stays where it lives.</li>
-  <li><strong>One digest everyone can compute.</strong> The Canonical Payload Binding fixes how a payload is canonicalized and digested, so independent records commit to the same bytes. The composition draft sets out how records in different roles join on that digest.</li>
+  <li><strong>One digest everyone can compute.</strong> The Canonical Payload Binding (CPB) has each payload profile declare its canonicalization by a registered identifier, so independent records can show they committed to the same bytes. The composition draft names three digest roles and requires each profile to state which bytes each one covers.</li>
 </ul>
 
 <h2>On a real run</h2>
@@ -1423,7 +1423,7 @@ PAGES["composition"] = dict(
 <p>That either side's observation is true. Agreement on a digest is agreement about the digest. Whether a key belongs to the party it claims is the verifier's own key policy. And when the halves disagree, the records show the disagreement. They don't say who is right.</p>
 
 <h2>Read the drafts</h2>
-<p>{dt_link("draft-mih-agent-bilateral-attestation", "bilateral attestation")} &middot; {dt_link("draft-mih-sato-agent-accountability-composition", "composition")} &middot; {dt_link("draft-mih-sokolov-scitt-payload-binding", "Canonical Payload Binding")} (<a class="ln" href="{CPB_SITE_URL}">its own site &#x2197;</a>)</p>
+<p>{dt_link("draft-mih-agent-bilateral-attestation", "bilateral attestation")} &middot; {dt_link("draft-mih-sato-agent-accountability-composition", "composition")} &middot; {dt_link("draft-mih-sokolov-scitt-payload-binding", "CPB (canonicalization declaration)")} (<a class="ln" href="{CPB_SITE_URL}">its own site &#x2197;</a>)</p>
 """,
 )
 
@@ -1490,7 +1490,7 @@ PAGES["local-log"] = dict(
 {figure(FIG_CLL, "Seven entries make an eleven-node tree with three peaks. The signed checkpoint commits to the peaks and names the checkpoint it extends. A witness sees only the checkpoint.", "A Merkle Mountain Range with seven entries and eleven nodes, peaks at positions 6, 9 and 10, stays on the producer's machine. A signed checkpoint carries log size 11, leaf count 7, the peaks as commitment, previous size 4, the previous commitment and a consistency proof. A witness checks that it extends size 4 and returns a receipt.")}
 
 <h2>What it does not show</h2>
-<p>That an entry's content is true, or that the producer logged everything it did. The time in a checkpoint is the producer's word. The bound comes from when it was registered. A fork shown to someone else is caught only by comparing checkpoints, or by registering them with services that keep state.</p>
+<p>That an entry's content is true, or that the producer logged everything it did. The time in a checkpoint is the producer's word. The bound comes from a receipt that carries a signed registration time. A fork shown to someone else is caught only by comparing checkpoints, or by registering them with services that keep state.</p>
 
 <h2>Read the drafts</h2>
 <p>{dt_link("draft-mih-scitt-checkpointed-local-log", "checkpointed local log")} &middot; {dt_link("draft-bryce-cose-receipts-mmr-profile", "MMR receipt profile")} (another author's draft this one builds on) &middot; <a class="ln" href="/docs/witnesses.html">witness directory</a></p>
@@ -1564,7 +1564,7 @@ PAGES["evidence-layer"] = dict(
 <p>For this page we ran the guide examples of one implementation, EvidenceBook, from its main branch (commit <code>5e231e2acfeb9f02f85acd95e5c2119b7a7c0c14</code>, Go 1.27.4). Two books, <code>alice</code> and <code>bob</code>. Alice records an act and signs a checkpoint. Bob sends an Evidence Request for her full history. Alice answers him as a stranger, with no transport authentication. Bob checks the reply under Alice's pinned keys and records it. The outcome is <code>artifact</code>. Alice's own health check reports the checkpoint <code>present</code> and its witness status <code>unwitnessed</code>: that run registered nothing, and the result says so.</p>
 <p>The same run sent 22 malformed requests from the request vectors. All 22 were refused with the reason the vector expects, and each refusal is signed over the digest of the request bytes as received.</p>
 <p class="src">Source: <a class="ln" href="https://github.com/action-state-group/evidencebook">action-state-group/evidencebook &#x2197;</a>, <code>example_guide_test.go</code> (<code>Example_joinTheLoop</code>, <code>ExampleBook_Respond</code>): <code>go test -run 'ExampleBook_Respond$|Example_joinTheLoop$' -v .</code> &rarr; both PASS, run 2026-11-29.</p>
-<p>Settlement, from the conformance vectors: a payer's leg says it sent 1000, and the payee's leg says it received 995 with a receive fee of 5. A verifier derives <code>agreed</code>. In the sibling vector the payee's leg states no receive fee, and the verifier derives <code>mismatch</code> with <code>amount</code> named as the field that differs.</p>
+<p>Settlement, from the conformance vectors: a payer's leg says it sent 1000, and the payee's leg says it received 995 with a receive fee of 5. A verifier derives <code>agreed</code>. In the sibling vector the payee's leg states a receive fee of 0, and the verifier derives <code>mismatch</code> with <code>amount</code> named as the field that differs. With no fee stated at all, the pair is <code>unjoined</code>.</p>
 <p class="src">Source: <code>action-state-group/agent-action-capsule</code>, <code>vectors/settlement/cases.json</code>, at commit <code>2ef8aeb49e2334e24c404bd62d3fdb161770873c</code>.</p>
 </div>
 
@@ -1600,7 +1600,8 @@ Q_WHAT = "What outcome was recorded at the effect boundary?"
 Q_AUDIT = "Did the runtime enforce correctly, in order?"
 
 WALK_NOTE = (f'<p class="src">The four slots are the composition draft&rsquo;s ({dt_link(COMP_DRAFT)}, section 6). Each slot is '
-             "answered by its own profile and joins the others on a shared digest of the action. A digest match is a join "
+             "answered by its own profile and joins the others on a shared subject digest of the action, or through a signed "
+             "cross-reference between their own digests. A digest match is a join "
              "key. It does not by itself show that anything recorded is true.</p>")
 
 PAGES["how-it-works"] = dict(
@@ -1616,7 +1617,7 @@ PAGES["how-it-works"] = dict(
 <ol>
   <li><strong>Record at the boundary.</strong> Each consequential action is sealed where it leaves the agent. The capsule carries digests of the inputs and outputs; the content stays with the organisation.</li>
   <li><strong>Keep the other side's half.</strong> When a counterparty sends its own signed record, the organisation keeps those exact bytes. It never re-signs them, so the record stays theirs.</li>
-  <li><strong>Checkpoint and register.</strong> The local log chains every entry. A small signed checkpoint goes to a Transparency Service, whose receipt bounds the date. Nothing else leaves.</li>
+  <li><strong>Checkpoint and register.</strong> The local log chains every entry. A small signed checkpoint goes to a Transparency Service, whose receipt, when it carries a signed time, bounds the date. Nothing else leaves.</li>
 </ol>
 
 <h2>Using capsules</h2>
@@ -1660,7 +1661,7 @@ PAGES["how-it-composes"] = dict(
 {WALK_NOTE}
 
 <h2>How the capsule joins the others</h2>
-<p>A capsule's <code>references</code> carry the digest of another layer's artifact and say why it is cited. A verifier recomputes the digest from the artifact it is shown and checks the binding. The artifact itself stays where it lives. The Canonical Payload Binding ({dt_link("draft-mih-sokolov-scitt-payload-binding", "CPB")}) fixes how a payload is canonicalized and digested, so independent records commit to the same bytes.</p>
+<p>A capsule's <code>references</code> carry the digest of another layer's artifact and say why it is cited. A verifier recomputes the digest from the artifact it is shown and checks the binding. The artifact itself stays where it lives. The Canonical Payload Binding ({dt_link("draft-mih-sokolov-scitt-payload-binding", "CPB")}) has each payload profile declare its canonicalization by a registered identifier, so independent records can show they committed to the same bytes.</p>
 
 <h2>On a real run</h2>
 <div class="run">
