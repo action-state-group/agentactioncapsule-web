@@ -354,7 +354,7 @@ CSS = """
   article a.ln{color:var(--accent);text-decoration:none}
   article a.ln:hover{text-decoration:underline}
   code{font-family:var(--mono);font-size:.88em;background:var(--paper-2);border:1px solid var(--line);border-radius:5px;padding:1px 6px;overflow-wrap:anywhere}
-  pre.code{background:var(--ink);color:#E8ECF4;border-radius:12px;padding:20px;overflow-x:auto;font-family:var(--mono);font-size:13px;line-height:1.7;border:1px solid var(--line-2);margin:6px 0 18px}
+  pre.code{background:var(--ink);color:#E8ECF4;border-radius:12px;padding:20px;overflow-x:auto;white-space:pre-wrap;overflow-wrap:anywhere;font-family:var(--mono);font-size:13px;line-height:1.7;border:1px solid var(--line-2);margin:6px 0 18px}
   pre.code code{background:none;border:none;padding:0;font-size:inherit;color:inherit}
   pre.code .c{color:#7E8AA0} pre.code .s{color:#9DE2B8} pre.code .k{color:#C58AF9}
   pre.code .fn{color:#7FB4FF} pre.code .ok{color:#54D08A;font-weight:600}
@@ -1700,8 +1700,9 @@ PAGES["a2a-ap2-example"] = dict(
 <pre class="code"><code>pip install "capsule-emit"
 git clone https://github.com/action-state-group/capsule-emit
 cd capsule-emit
-export CAPSULE_WITNESS_URL=https://witness.agentactioncapsule.org   <span class="c"># name a witness; without it nothing leaves your process</span>
+export CAPSULE_WITNESS_URL=https://witness.agentactioncapsule.org
 python examples/a2a-ap2/run_example.py</code></pre>
+<p>The <code>CAPSULE_WITNESS_URL</code> line names a witness. Without it, nothing leaves your process.</p>
 
 <h2>What it does not show</h2>
 <p>That the mandate was valid under AP2's own rules. AP2 checks that. The capsule shows which mandate the callee acted on, and what it did.</p>
