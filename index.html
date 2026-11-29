@@ -68,7 +68,6 @@
   .stories .t{display:block;font-size:20px;font-weight:600;letter-spacing:-0.3px;margin:4px 0 6px;transition:color 160ms var(--ease)}
   .stories a:hover .t{color:var(--accent)}
   .stories .d{color:var(--muted);font-size:15.5px;max-width:48ch;display:block}
-  .problem{margin-top:8px}
 
   .spec-list{list-style:none;margin:22px 0 18px;border-top:1px solid var(--line)}
   .spec-list li{display:grid;grid-template-columns:minmax(150px,1fr) minmax(0,1.6fr) minmax(0,1.6fr);gap:6px 20px;padding:12px 0;border-bottom:1px solid var(--line);font-size:14.5px;align-items:baseline}
@@ -190,6 +189,13 @@
   </div>
 </div>
 
+<section id="problem">
+  <div class="wrap">
+    <h2>The problem</h2>
+    <p class="lead">Today an agent's own log is the only record of what it did, and nobody else can check it. <a class="more" href="/docs/problem.html">The problem &rarr;</a></p>
+  </div>
+</section>
+
 <section id="capsule">
   <div class="wrap">
     <h2>What a capsule is</h2>
@@ -211,8 +217,8 @@
 
 <section id="stories">
   <div class="wrap">
-    <h2>The problem, then four stories</h2>
-    <p class="problem">Today an agent's own log is the only record of what it did, and nobody else can check it. <a class="more" href="/docs/problem.html">The problem &rarr;</a></p>
+    <h2>Four stories</h2>
+    <p>Each one starts from a problem, shows how the specification answers it, shows it on a real run, and ends on a figure.</p>
     <ol class="stories">
       <li><a href="/docs/capsule.html"><span class="n">1</span><span class="t">The capsule</span><span class="d">One record per action: content by digest, an id anyone can recompute, a signature that is optional and separate.</span></a></li>
       <li><a href="/docs/composition.html"><span class="n">2</span><span class="t">Composition</span><span class="d">Each party seals its own half. Records join on a shared digest, and a verifier derives whether they agree.</span></a></li>
