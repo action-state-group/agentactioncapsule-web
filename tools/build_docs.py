@@ -1357,6 +1357,67 @@ PAGES["capsule"] = dict(
 )
 
 
+# --- 2. Composition -----------------------------------------------------------------------------
+FIG_COMPOSITION = f"""<svg viewBox="0 0 720 330" role="img" aria-label="ARIA">{ARROW_DEFS}
+  <rect class="a" x="20" y="20" width="250" height="124" rx="10"/>
+  <text class="hd" x="38" y="46">Requester's capsule</text>
+  <text class="mono mu" x="38" y="70">key 801b5d57&#x2026;</text>
+  <text class="mono" x="38" y="98">request_digest 3670c98d&#x2026;</text>
+  <text class="mono" x="38" y="122">response_digest f96206ab&#x2026;</text>
+  <rect class="a" x="450" y="20" width="250" height="124" rx="10"/>
+  <text class="hd" x="468" y="46">Provider's capsule</text>
+  <text class="mono mu" x="468" y="70">key 75860843&#x2026;</text>
+  <text class="mono" x="468" y="98">request_digest 3670c98d&#x2026;</text>
+  <text class="mono" x="468" y="122">response_digest f96206ab&#x2026;</text>
+  <rect class="s" x="290" y="34" width="140" height="40" rx="8"/><text x="303" y="59">authorization</text>
+  <rect class="s" x="290" y="88" width="140" height="40" rx="8"/><text x="303" y="113">identity</text>
+  <path class="lm d" d="M290 54 H272" marker-end="url(#ah)"/><path class="lm d" d="M430 108 H448" marker-end="url(#ah)"/>
+  <path class="l" d="M145 146 V196 H340" marker-end="url(#ah)"/><path class="l" d="M575 146 V196 H380" marker-end="url(#ah)"/>
+  <rect class="g" x="200" y="206" width="320" height="76" rx="10"/>
+  <text class="hd" x="218" y="232">A verifier who trusts neither side</text>
+  <text class="okt" x="218" y="258">&#x2713; same digests, two different keys</text>
+  <text class="mu" x="20" y="314">Dashed: other layers' evidence, cited by digest in a capsule's references, never copied in.</text>
+</svg>"""
+
+PAGES["composition"] = dict(
+    title="Composition",
+    desc="Records from several parties compose on a shared digest: each side seals only its own half, and a verifier derives whether they agree.",
+    crumb="Story 2 of 4",
+    css=STORY_CSS,
+    body=f"""
+<h1>Composition: records from several parties, joined by digest</h1>
+<p class="lede">One capsule is one party's record. Most exchanges have two or more parties, plus the layers around them: identity, authorization, payment. Composition is how their records join without any one of them speaking for the others.</p>
+
+<h2>The problem</h2>
+<p>If one side records both halves of an exchange, it's still one side's account. And the layers that decide who an agent is, or whether it may act, already exist. Copying their evidence into one record would duplicate it and make it that record's claim.</p>
+
+<h2>How the specifications answer it</h2>
+<ul>
+  <li><strong>Each side seals its own half.</strong> Under bilateral attestation, the requester records what it asked for and the performer records what it did, each under its own key. Neither record says whether they agree.</li>
+  <li><strong>A verifier derives agreement.</strong> It compares bound fields across the records and reports one of three states: both halves present and agreeing, one half unavailable, or both present and disagreeing. A missing half is not a finding against the other.</li>
+  <li><strong>Other layers are cited, not absorbed.</strong> A capsule's <code>references</code> commit to another artifact's digest (an authorization grant, a policy decision, a credential) and say why it's cited. The artifact stays where it lives.</li>
+  <li><strong>One digest everyone can compute.</strong> The Canonical Payload Binding fixes how a payload is canonicalized and digested, so independent records commit to the same bytes. The composition draft sets out how records in different roles join on that digest.</li>
+</ul>
+
+<h2>On a real run</h2>
+<div class="run">
+<p>Two nodes ran one live exchange on 2026-10-01. Each kept its own file. The requester's capsule and the provider's capsule carry the same <code>request_digest</code> (<code>3670c98d6f9d026e3902531c114b0b6f6369ca6bfdc2e6da57613d0bd61bb040</code>) and the same <code>response_digest</code> (<code>f96206ab6366acb7189a6ed2cb22f7d6ff071547ca631fd1529accb710a2ff70</code>), signed under two different keys (<code>801b5d574bb2bceca9f1fa4d7ce7f2149c0ba0212568b5242ced6b18205b7d47</code> and <code>75860843f3f857871dbdc5b2638d9bee7cb913041677379720b2187bd7e8220a</code>). Neither party can change its half without the halves no longer matching.</p>
+<p class="src">Source: <code>action-state-group/capsule-emit</code>, <code>test-vectors/evidence-file/two-node-requester.json</code> and <code>two-node-provider.json</code>, at commit <code>d51a934ebf9d3efa3c86e7f27aaafe2bc06ac05d</code>. Digests and keys read from both files for this page.</p>
+<p>Composition across slots has been run by others too. Two from-scratch adapters, one TypeScript and one Python, re-ran a cross-slot composition pack pinned to the composition draft <code>-00</code>, and all 27 cases reproduced their pinned expectations. The repository records it as a run, not a conformance verdict.</p>
+<p class="src">Source: <a class="ln" href="https://github.com/Agent-Authority-Conformance/aps-conformance-suite/blob/main/interop/mih-sato-composition-00/README.md">aps-conformance-suite, composition run &#x2197;</a>, on a pack published by <a class="ln" href="https://github.com/emiliaprotocol/emilia-protocol/tree/main/examples/composition/cross-slot-conformance-v1">emilia-protocol &#x2197;</a>.</p>
+</div>
+
+{figure(FIG_COMPOSITION, "Two parties, two keys, one exchange. A verifier who trusts neither checks that both halves bind the same digests. Other layers are cited by digest.", "The requester's capsule and the provider's capsule each carry the same request digest and response digest under different keys. Authorization and identity evidence is cited by digest. Both capsules feed a verifier who trusts neither side, which finds the same digests under two different keys.")}
+
+<h2>What it does not show</h2>
+<p>That either side's observation is true. Agreement on a digest is agreement about the digest. Whether a key belongs to the party it claims is the verifier's own key policy. And when the halves disagree, the records show the disagreement. They don't say who is right.</p>
+
+<h2>Read the drafts</h2>
+<p>{dt_link("draft-mih-agent-bilateral-attestation", "bilateral attestation")} &middot; {dt_link("draft-mih-sato-agent-accountability-composition", "composition")} &middot; {dt_link("draft-mih-sokolov-scitt-payload-binding", "Canonical Payload Binding")} (<a class="ln" href="{CPB_SITE_URL}">its own site &#x2197;</a>)</p>
+""",
+)
+
+
 # Docs index (overview)
 INDEX_BODY = f"""
 <h1>The problem, then four stories</h1>
