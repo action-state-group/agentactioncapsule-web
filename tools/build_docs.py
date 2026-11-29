@@ -281,28 +281,23 @@ def cited_rows_html() -> str:
 
 
 def spec_home_html() -> str:
-    """The home page's Specifications block: the same generated set, compact."""
+    """The home page's drafts block: every draft with its revision and Datatracker status, generated."""
     items = []
     for d in SPECS["drafts"]:
         dt = _posted(d)
+        dep = " (another author&rsquo;s draft this family builds on)" if d["role"] == "dependency" else ""
         if dt is None:
-            items.append(f'<li><span class="sp-short">{d["short"]}</span> &mdash; not yet posted</li>')
+            items.append(f'<li><span class="sp-short">{d["short"]}</span><span class="sp-st">not yet posted</span></li>')
             continue
-        dep = " (dependency)" if d["role"] == "dependency" else ""
-        items.append(f'<li><span class="sp-short">{d["short"]}{dep}</span> '
-                     f'<a href="{DT_DOC}{d["name"]}/">{d["name"]} <code>-{dt["rev"]}</code> &#x2197;</a></li>')
+        items.append(f'<li><span class="sp-short">{d["short"]}{dep}</span>'
+                     f'<a href="{DT_DOC}{d["name"]}/">{d["name"]} <code>-{dt["rev"]}</code> &#x2197;</a>'
+                     f'<span class="sp-st">{draft_status(dt)}</span></li>')
     return (
-        '<div class="sec-head" id="specifications" style="margin-top:44px;margin-bottom:20px">\n'
-        '      <span class="eyebrow">Specifications</span>\n'
-        '      <h2 style="font-size:clamp(18px,2vw,24px);letter-spacing:-0.4px;margin:8px 0 8px">The Internet-Drafts, their vectors, and the code that implements them.</h2>\n'
-        "      <p>Each is an individual Internet-Draft submitted for discussion &mdash; not adopted by a working group, and not a standard. "
-        f'Revisions are read from the IETF Datatracker when the site is built (last read {DT["fetched"]} UTC).</p>\n'
-        "    </div>\n"
+        '<h2 id="drafts">The drafts</h2>\n'
+        "    <p>Individual Internet-Drafts, submitted for discussion: not adopted by a working group, and not standards. "
+        f'Revision and status are read from the IETF Datatracker when the site is built (last read {DT["fetched"]} UTC).</p>\n'
         '    <ul class="spec-list">\n      ' + "\n      ".join(items) + "\n    </ul>\n"
-        '    <p class="fit-note"><a href="/docs/specifications.html" style="color:var(--accent);text-decoration:none">'
-        "Vectors and implementations for each draft &rarr;</a></p>\n"
-        f'    <p class="fit-note"><a href="/docs/specifications.html#cited-by" style="color:var(--accent);text-decoration:none">'
-        f"{cited_by_lead()} &rarr;</a></p>")
+        '    <p><a class="more" href="/docs/specifications.html">Test vectors for each draft, and who cites them &rarr;</a></p>')
 
 
 def footer_drafts_html() -> str:

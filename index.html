@@ -3,18 +3,18 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>Agent Action Capsule — a verifiable record of what an AI agent did</title>
-<meta name="description" content="As AI agents start taking consequential actions, the only proof one happened as intended is the operator's word. An Agent Action Capsule is a tamper-evident, content-private record anyone can verify — without trusting the operator. Open SCITT profile, Apache-2.0, early-stage.">
+<title>Agent Action Capsule: a record of what an agent did, that anyone can check</title>
+<meta name="description" content="Open Internet-Drafts for recording what an AI agent did, so a party who trusts no one can verify it offline. The problem, four stories, the drafts, verifiers and implementations.">
 <link rel="canonical" href="https://agentactioncapsule.org/">
 <meta property="og:type" content="website">
 <meta property="og:site_name" content="Agent Action Capsule">
-<meta property="og:title" content="Agent Action Capsule — a verifiable record of what an AI agent did">
-<meta property="og:description" content="A tamper-evident, content-private record of what an AI agent did — checkable by anyone, without trusting the operator. Open SCITT profile, Apache-2.0.">
+<meta property="og:title" content="Agent Action Capsule: a record of what an agent did, that anyone can check">
+<meta property="og:description" content="Open Internet-Drafts for recording what an AI agent did, so a party who trusts no one can verify it offline.">
 <meta property="og:url" content="https://agentactioncapsule.org/">
 <meta property="og:image" content="https://agentactioncapsule.org/og-image.png">
 <meta name="twitter:card" content="summary_large_image">
-<meta name="twitter:title" content="Agent Action Capsule — a verifiable record of what an AI agent did">
-<meta name="twitter:description" content="A tamper-evident, content-private record of what an AI agent did — checkable by anyone, without trusting the operator.">
+<meta name="twitter:title" content="Agent Action Capsule: a record of what an agent did, that anyone can check">
+<meta name="twitter:description" content="Open Internet-Drafts for recording what an AI agent did, so a party who trusts no one can verify it offline.">
 <meta name="twitter:image" content="https://agentactioncapsule.org/og-image.png">
 <meta name="theme-color" content="#0B0E14">
 <link rel="icon" href="/favicon.ico" sizes="any">
@@ -31,170 +31,66 @@
     --accent:#3A5BD9; --accent-soft:#EAEEFC;
     --verify:#127A52; --verify-soft:#E6F2EC;
     --mono:'IBM Plex Mono',ui-monospace,SFMono-Regular,Menlo,monospace;
+    --ease:cubic-bezier(.23,1,.32,1);
   }
   *{margin:0;padding:0;box-sizing:border-box}
   html{scroll-behavior:smooth}
-  .sr-only{position:absolute;width:1px;height:1px;padding:0;margin:-1px;overflow:hidden;clip:rect(0,0,0,0);border:0}
-  .skip{position:absolute;left:8px;top:-48px;z-index:100;background:var(--ink);color:var(--paper);padding:9px 16px;border-radius:8px;text-decoration:none;transition:top .15s}
-  .skip:focus{top:8px}
-  .sw-tabs{display:flex;gap:6px;flex-wrap:wrap;margin-bottom:14px}
-  .sw-tab{font-family:var(--mono);font-size:13px;padding:7px 14px;border:1px solid var(--line);border-radius:100px;background:#fff;color:var(--muted);cursor:pointer;white-space:nowrap}
-  .sw-tab:hover{border-color:var(--ink);color:var(--ink)}
-  .sw-tab.active{border-color:var(--ink);color:var(--ink);font-weight:600}
-  .sw-panel{margin-bottom:16px}
-  .sw.js .sw-panel{display:none}
-  .sw.js .sw-panel.active{display:block}
-  .sw-fw{font-family:var(--mono);font-size:12px;color:var(--muted);margin-bottom:8px}
-  .sw-fw b{color:var(--ink)}
-  .sw-box{position:relative}
-  .sw-box pre{background:var(--ink);color:#E8ECF4;border-radius:12px;padding:18px 20px;overflow-x:auto;font-family:var(--mono);font-size:12.5px;line-height:1.65;border:1px solid var(--line-2);margin:0}
-  .sw-copy{position:absolute;top:10px;right:10px;font-family:var(--mono);font-size:11px;color:#cfd6e4;background:rgba(255,255,255,0.07);border:1px solid rgba(255,255,255,0.14);border-radius:6px;padding:4px 9px;cursor:pointer}
-  .sw-copy:hover{background:rgba(255,255,255,0.13)}
-  .sw-link{display:inline-block;margin-top:8px;font-family:var(--mono);font-size:13px;color:var(--accent);text-decoration:none}
-  .sw-note{margin-top:16px;font-size:14px;color:var(--muted)}
-  body{font-family:'Inter',system-ui,sans-serif;background:var(--paper);color:var(--ink);line-height:1.6;-webkit-font-smoothing:antialiased}
+  body{font-family:'Inter',system-ui,sans-serif;background:var(--paper);color:var(--ink);line-height:1.65;-webkit-font-smoothing:antialiased}
   a{color:inherit}
-  .wrap{max-width:1080px;margin:0 auto;padding:0 32px}
-  .mono{font-family:var(--mono)}
-  .eyebrow{font-family:var(--mono);font-size:12px;font-weight:500;letter-spacing:1.5px;text-transform:uppercase;color:var(--accent)}
+  .skip{position:absolute;left:8px;top:-48px;z-index:100;background:var(--ink);color:var(--paper);padding:9px 16px;border-radius:8px;text-decoration:none;transition:top 160ms var(--ease)}
+  .skip:focus{top:8px}
+  .wrap{max-width:1140px;margin:0 auto;padding:0 32px}
+  code{font-family:var(--mono);font-size:.88em;background:var(--paper-2);border:1px solid var(--line);border-radius:5px;padding:1px 6px;overflow-wrap:anywhere}
 
-  /* NAV */
-  nav{position:sticky;top:0;z-index:50;background:rgba(252,252,250,0.9);backdrop-filter:blur(10px);border-bottom:1px solid var(--line)}
-  .nav-in{max-width:1080px;margin:0 auto;padding:14px 32px;display:flex;align-items:center;justify-content:space-between}
-  .brand{display:flex;align-items:center;gap:10px;font-weight:600;font-size:15px;letter-spacing:-0.2px;text-decoration:none;color:var(--ink)}
-  .brand .glyph{width:22px;height:22px;border:1.5px solid var(--ink);border-radius:5px;position:relative;flex-shrink:0}
-  .brand .glyph::after{content:'';position:absolute;inset:4px;border-left:1.5px solid var(--accent);border-bottom:1.5px solid var(--accent);transform:rotate(-45deg) translate(1px,-1px)}
-  .brand .svc{font-family:var(--mono);font-size:11px;font-weight:500;letter-spacing:1px;text-transform:uppercase;color:var(--muted);border-left:1px solid var(--line);padding-left:10px;margin-left:2px}
-  .nav-links{display:flex;gap:22px;align-items:center}
-  .nav-links a{font-size:13.5px;color:var(--muted);text-decoration:none;transition:color .15s;white-space:nowrap}
-  .nav-links a:hover{color:var(--ink)}
-  .nav-links a.active{color:var(--ink);font-weight:600}
-  .nav-ghost{font-family:var(--mono);font-size:13px;border:1px solid var(--line);padding:7px 14px;border-radius:7px;color:var(--ink)!important}
-  .nav-ghost:hover{border-color:var(--ink)}
+  .hero{padding:88px 0 72px;border-bottom:1px solid var(--line)}
+  .hero h1{font-size:clamp(34px,5.2vw,58px);line-height:1.06;letter-spacing:-1.6px;font-weight:700;max-width:16ch}
+  .hero p{font-size:clamp(17px,1.6vw,20px);color:var(--muted);max-width:46ch;margin:22px 0 32px}
+  .ctas{display:flex;gap:12px;flex-wrap:wrap}
+  .btn{display:inline-block;text-decoration:none;font-weight:600;font-size:15px;padding:12px 20px;border-radius:9px;border:1px solid var(--ink);transition:transform 160ms var(--ease),background-color 160ms var(--ease)}
+  .btn:active{transform:scale(.97)}
+  .btn.p{background:var(--ink);color:var(--paper)}
+  .btn.p:hover{background:var(--ink-2)}
+  .btn.s{background:transparent;color:var(--ink)}
+  .btn.s:hover{background:var(--paper-2)}
 
-  /* HERO */
-  .hero{padding:84px 0 64px;border-bottom:1px solid var(--line);background:
-     radial-gradient(900px 380px at 78% -8%, var(--accent-soft) 0%, transparent 60%)}
-  .hero h1{font-size:clamp(34px,5vw,56px);line-height:1.06;letter-spacing:-1.6px;font-weight:700;max-width:16ch;margin:18px 0 22px}
-  .hero h1 .hl{color:var(--accent)}
-  .hero p.lede{font-size:clamp(17px,2vw,20px);color:var(--muted);max-width:60ch;font-weight:400}
-  .hero-cta{display:flex;gap:12px;flex-wrap:wrap;margin-top:34px}
-  .btn{display:inline-flex;align-items:center;gap:9px;font-size:14.5px;font-weight:500;text-decoration:none;padding:12px 20px;border-radius:9px;transition:all .15s}
-  .btn-primary{background:var(--ink);color:var(--paper)}
-  .btn-primary:hover{background:var(--accent)}
-  .btn-ghost{border:1px solid var(--line);color:var(--ink)}
-  .btn-ghost:hover{border-color:var(--ink)}
-  .btn .arrow{font-family:var(--mono)}
-  .hero-meta{margin-top:30px;display:flex;gap:22px;flex-wrap:wrap;font-family:var(--mono);font-size:12.5px;color:var(--muted)}
-  .hero-meta span{display:inline-flex;align-items:center;gap:7px}
-  .dot{width:6px;height:6px;border-radius:50%;background:var(--verify)}
+  section{padding:72px 0;border-bottom:1px solid var(--line)}
+  section h2{font-size:clamp(24px,2.6vw,32px);letter-spacing:-0.6px;line-height:1.2;font-weight:700;margin-bottom:16px}
+  section p{max-width:68ch;margin-bottom:14px}
+  .lead{font-size:18px;max-width:64ch}
+  a.more{color:var(--accent);text-decoration:none;font-weight:500}
+  a.more:hover{text-decoration:underline}
 
-  /* SECTION SHARED */
-  section.band{padding:72px 0;border-bottom:1px solid var(--line)}
-  .sec-head{max-width:64ch;margin-bottom:40px}
-  .sec-head h2{font-size:clamp(26px,3vw,36px);letter-spacing:-0.8px;font-weight:700;margin:12px 0 12px;line-height:1.15}
-  .sec-head p{color:var(--muted);font-size:17px}
+  .stories{list-style:none;margin-top:28px;display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:0 48px}
+  .stories li{border-top:1px solid var(--line)}
+  .stories a{display:block;padding:22px 0 24px;text-decoration:none}
+  .stories .n{font-family:var(--mono);font-size:13px;color:var(--muted)}
+  .stories .t{display:block;font-size:20px;font-weight:600;letter-spacing:-0.3px;margin:4px 0 6px;transition:color 160ms var(--ease)}
+  .stories a:hover .t{color:var(--accent)}
+  .stories .d{color:var(--muted);font-size:15.5px;max-width:48ch;display:block}
+  .problem{margin-top:8px}
 
-  /* WHAT / 3-up */
-  .grid3{display:grid;grid-template-columns:repeat(3,1fr);gap:18px}
-  .grid2{display:grid;grid-template-columns:repeat(2,1fr);gap:18px}
-  .card{border:1px solid var(--line);border-radius:14px;padding:26px 24px;background:#fff}
-  .card .k{font-family:var(--mono);font-size:12px;color:var(--accent);letter-spacing:1px;text-transform:uppercase;margin-bottom:12px}
-  .card h3{font-size:17px;font-weight:600;letter-spacing:-0.3px;margin-bottom:8px}
-  .card p{font-size:14.5px;color:var(--muted)}
+  .spec-list{list-style:none;margin:22px 0 18px;border-top:1px solid var(--line)}
+  .spec-list li{display:grid;grid-template-columns:minmax(150px,1fr) minmax(0,1.6fr) minmax(0,1.6fr);gap:6px 20px;padding:12px 0;border-bottom:1px solid var(--line);font-size:14.5px;align-items:baseline}
+  .spec-list .sp-short{font-weight:600}
+  .spec-list a{color:var(--accent);text-decoration:none;font-family:var(--mono);font-size:13px;overflow-wrap:anywhere}
+  .spec-list a:hover{text-decoration:underline}
+  .spec-list code{background:none;border:none;padding:0}
+  .spec-list .sp-st{color:var(--muted);font-size:13.5px}
 
-  /* HOW IT FITS — compose table */
-  .fit{width:100%;border-collapse:collapse;font-size:14.5px;margin-top:4px}
-  .fit th,.fit td{text-align:left;padding:13px 16px;border-bottom:1px solid var(--line);vertical-align:top}
-  .fit thead th{font-family:var(--mono);font-size:11.5px;letter-spacing:.6px;text-transform:uppercase;color:var(--muted);font-weight:600}
-  .fit tbody th{font-weight:600;color:var(--ink)}
-  .fit td{color:var(--muted)}
-  .fit tr.cap th,.fit tr.cap td{background:var(--paper-2);color:var(--ink);font-weight:600;border-bottom:none}
-  .fit .ex{display:block;font-family:var(--mono);font-size:11px;color:var(--accent);font-weight:400;margin-top:3px;letter-spacing:.2px}
-  .fit-note{color:var(--muted);font-size:15px;margin-top:18px}
-  @media(max-width:640px){.fit th,.fit td{padding:10px 9px;font-size:12.5px}}
-
-  /* STACK DIAGRAM */
-  .stack{background:var(--ink);color:var(--paper);border-color:var(--line-2)}
-  .stack .sec-head h2{color:var(--paper)}
-  .stack .sec-head p{color:var(--muted-2)}
-  .stack .card h3{color:var(--ink)}
-  .stack-rows{display:flex;flex-direction:column;gap:10px;max-width:760px}
-  .srow{display:grid;grid-template-columns:150px 1fr;gap:18px;align-items:center;border:1px solid var(--line-2);border-radius:12px;padding:18px 20px;background:var(--ink-2)}
-  .srow .lbl{font-family:var(--mono);font-size:12.5px;color:var(--muted-2)}
-  .srow .lbl b{display:block;color:var(--paper);font-size:13.5px;font-weight:600;margin-top:3px}
-  .srow .desc{font-size:14px;color:#C7CDD8}
-  .srow .desc code{font-family:var(--mono);font-size:12.5px;background:rgba(255,255,255,0.07);padding:2px 6px;border-radius:5px;color:#fff}
-  .srow.accent .lbl b{color:#A9BCFF}
-  .srow-tag{font-family:var(--mono);font-size:10px;letter-spacing:.5px;text-transform:uppercase;color:#A9BCFF;border:1px solid var(--accent);border-radius:100px;padding:2px 9px;margin-right:9px;vertical-align:middle}
-  .flowtag{font-family:var(--mono);font-size:11px;color:var(--muted-2);text-align:center;letter-spacing:1px;padding:2px 0}
-
-  /* VERIFY CODE */
-  .verify-grid{display:grid;grid-template-columns:0.9fr 1.1fr;gap:36px;align-items:center}
-  pre.code{background:var(--ink);color:#E8ECF4;border-radius:14px;padding:24px;overflow-x:auto;font-family:var(--mono);font-size:13px;line-height:1.7;border:1px solid var(--line-2)}
-  pre.code .c{color:#7E8AA0}
-  pre.code .s{color:#9DE2B8}
-  pre.code .ok{color:#54D08A;font-weight:600}
-  .verify-points{display:flex;flex-direction:column;gap:16px}
-  .vp{display:flex;gap:13px;align-items:flex-start}
-  .vp .ic{flex-shrink:0;width:24px;height:24px;border-radius:7px;background:var(--verify-soft);color:var(--verify);display:flex;align-items:center;justify-content:center;font-family:var(--mono);font-size:13px;font-weight:600}
-  .vp h3{font-size:15px;font-weight:600;margin-bottom:3px;letter-spacing:normal}
-  .vp p{font-size:14px;color:var(--muted)}
-
-  /* INTEROP */
-  .interop-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:18px}
-  .ic-card{border:1px solid var(--line);border-radius:14px;padding:24px;background:#fff}
-  .ic-card .badge{font-family:var(--mono);font-size:11px;font-weight:600;letter-spacing:.5px;color:var(--verify);background:var(--verify-soft);padding:4px 10px;border-radius:100px;display:inline-block;margin-bottom:14px}
-  .ic-card h3{font-size:16px;font-weight:600;margin-bottom:7px;letter-spacing:-0.2px}
-  .ic-card p{font-size:14px;color:var(--muted)}
-  .ic-card a{color:var(--accent);text-decoration:none;font-size:13.5px;font-family:var(--mono);display:inline-block;margin-top:12px}
-  .ic-card a:hover{text-decoration:underline}
-  .ic-card ul{list-style:none;margin-top:6px}
-  .ic-card li{font-size:14px;color:var(--muted);margin-top:8px}
-  .ic-card li a{margin-top:0}
-  /* SPECIFICATIONS (generated list, tools/build_docs.py) */
-  .spec-list{list-style:none;display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px 28px;font-size:14px}
-  .spec-list li{color:var(--muted-2);overflow-wrap:anywhere}
-  .spec-list .sp-short{color:var(--paper);font-weight:600;margin-right:6px}
-  .spec-list a{color:var(--accent);text-decoration:none;font-family:var(--mono);font-size:12.5px}
-  .spec-list code{font-family:var(--mono)}
-  @media(max-width:760px){ .spec-list{grid-template-columns:1fr} }
-
-  /* ONRAMP */
-  .onramp{display:grid;grid-template-columns:1fr 1fr;gap:36px;align-items:center}
-  .onramp pre.code{font-size:12.5px}
-  .onramp .tk{color:#C58AF9}
-  .onramp .fn{color:#7FB4FF}
-
-  /* REPOS */
-  .repos{display:grid;grid-template-columns:repeat(2,1fr);gap:14px}
-  .repo{display:flex;align-items:flex-start;gap:14px;border:1px solid var(--line);border-radius:12px;padding:20px 22px;text-decoration:none;background:#fff;transition:border-color .15s,transform .15s}
-  .repo:hover{border-color:var(--ink);transform:translateY(-2px)}
-  .repo .rn{font-family:var(--mono);font-size:14px;font-weight:600;color:var(--ink)}
-  .repo .rd{font-size:13.5px;color:var(--muted);margin-top:4px}
-  .repo .tag{font-family:var(--mono);font-size:10.5px;letter-spacing:.5px;text-transform:uppercase;color:var(--verify);border:1px solid var(--verify);border-radius:5px;padding:2px 7px;margin-top:10px;display:inline-block}
-
-  /* FOOTER */
-  footer{padding:48px 0 56px}
-  .foot-in{display:flex;justify-content:space-between;gap:24px;flex-wrap:wrap;align-items:flex-start}
-  .foot-brand{max-width:38ch}
-  .foot-brand p{font-size:13px;color:var(--muted);margin-top:12px}
-  .foot-cols{display:flex;gap:56px;flex-wrap:wrap}
-  .foot-col h2{font-weight:700;line-height:inherit;padding:0;border:0;margin-top:0;font-family:var(--mono);font-size:11px;letter-spacing:1px;text-transform:uppercase;color:var(--muted);margin-bottom:14px}
-  .foot-col a{display:block;font-size:13.5px;color:var(--muted);text-decoration:none;margin-bottom:9px}
-  .foot-col a:hover{color:var(--ink)}
-  .foot-note{margin-top:40px;padding-top:24px;border-top:1px solid var(--line);font-size:12.5px;color:var(--muted);font-family:var(--mono)}
+  .split{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:48px}
+  .split h2{font-size:22px;letter-spacing:-0.3px}
+  .split p{font-size:15.5px;color:var(--muted)}
+  .split .links a{display:block;margin-bottom:8px}
 
   @media(max-width:860px){
-    .wrap,.nav-in{padding-left:22px;padding-right:22px}
-    .nav-in{gap:12px}
-    .nav-links{gap:16px;overflow-x:auto;-webkit-overflow-scrolling:touch;scrollbar-width:none}
-    .nav-links::-webkit-scrollbar{display:none}
-    .grid3,.grid2,.interop-grid{grid-template-columns:1fr}
-    .verify-grid,.onramp{grid-template-columns:1fr;gap:24px}
-    .srow{grid-template-columns:1fr;gap:8px}
-    .repos{grid-template-columns:1fr}
+    .wrap{padding:0 20px}
+    .hero{padding:56px 0 48px}
+    section{padding:52px 0}
+    .stories,.split{grid-template-columns:1fr}
+    .split{gap:36px}
+    .spec-list li{grid-template-columns:1fr}
   }
+  @media(prefers-reduced-motion:reduce){ *{transition:none!important;scroll-behavior:auto!important} }
 </style>
 <!--chrome:head--><script>document.documentElement.className+=' js';</script>
 <style>
@@ -259,7 +155,6 @@
 </head>
 <body>
 <a class="skip" href="#main">Skip to content</a>
-
 <!--chrome:nav--><nav aria-label="Site">
   <div class="nav-in">
     <a class="brand" href="/"><span class="glyph"></span> Agent Action Capsule</a>
@@ -274,696 +169,93 @@
     </div>
   </div>
 </nav><!--/chrome:nav-->
-
 <main id="main">
 
-<!-- HERO -->
-<header class="hero">
+<div class="hero">
   <div class="wrap">
-    <span class="eyebrow">Open SCITT profile · early-stage draft (IETF Internet-Draft) · open source</span>
-    <h1>Show what your agent did &mdash;<br><span class="hl">to someone who doesn&rsquo;t trust you.</span></h1>
-    <p class="lede">AI agents are just starting to take consequential actions — placing orders, moving money, changing records. When one does, the only evidence it happened as intended is the operator's own word. An Agent Action Capsule fixes that: a tamper-evident, content-private record of the action that <em>anyone can verify from the record itself — without trusting the operator</em>.</p>
-    <p class="lede" style="font-size:15px;margin-top:10px;color:var(--muted)">It's early — for the technology and for this profile. The aim is to get the <em>record</em> of what agents do right while it's still being figured out: in the open, verifiable by anyone, and built to be donated so it ends up owned by no one. (Roughly the role TLS plays for a connection, applied to an agent's actions.)</p>
-    <div class="hero-cta">
-      <a class="btn btn-primary" href="/docs/quickstart.html">Add capsules to my agent <span class="arrow">→</span></a>
-      <a class="btn btn-ghost" href="#verify">Check what happened <span class="arrow">→</span></a>
-      <a class="btn btn-ghost" href="https://datatracker.ietf.org/doc/draft-mih-scitt-agent-action-capsule/">Read the draft <span class="arrow">↗</span></a>
-    </div>
-    <p style="margin-top:18px;font-size:15px;color:var(--muted)"><code class="mono" style="background:var(--ink-2);color:#E8ECF4;padding:2px 8px;border-radius:6px">pip install capsule-emit</code> &rarr; <code class="mono" style="background:var(--ink-2);color:#E8ECF4;padding:2px 8px;border-radius:6px">receipt = seal(payload)</code> — a signed record a stranger can verify offline. No config, keys, or account required; one setting adds a witness. <a href="/docs/quickstart.html" style="color:var(--accent);text-decoration:none">See it as real, runnable code &rarr;</a></p>
-    <div class="hero-meta">
-      <span><span class="dot"></span> Built on IETF SCITT (RFC&nbsp;9943)</span>
-      <span><span class="dot"></span> Verifier + producer, open source</span>
-      <span><span class="dot"></span> Cross-implementation tested (RFC9162 · CCF)</span>
-      <span><a href="/docs/log.html" style="color:inherit;text-decoration:none;border-bottom:1px dotted var(--muted)">Watch the log live →</a></span>
+    <h1>A record of what an agent did, that anyone can check.</h1>
+    <p>Open Internet-Drafts for recording agent actions so a party who trusts no one can verify them offline.</p>
+    <div class="ctas">
+      <a class="btn p" href="/docs/problem.html">Read the four stories</a>
+      <a class="btn s" href="/docs/verify-a-capsule.html">Verify a capsule</a>
     </div>
   </div>
-</header>
+</div>
 
-<!-- IN PLAIN TERMS -->
-<section class="band" id="plain" style="background:var(--paper-2)">
-  <div class="wrap" style="max-width:780px">
-    <div class="sec-head">
-      <span class="eyebrow">In plain terms</span>
-      <h2 style="font-size:clamp(22px,2.4vw,28px)">A tamper-evident record of what your AI agent did.</h2>
-    </div>
-    <p style="color:var(--muted);font-size:17px">Say your agent pays an invoice. Six months later an auditor asks: did it really only pay approved vendors, for the right amounts? Today your only answer is your own logs — your word for it. An Agent Action Capsule is a signed, privacy-preserving capsule of each consequential action, witnessed by an independent log, so you can hand the auditor proof they can check for themselves — without giving them access to your systems, and without asking them to trust you.</p>
-    <p style="color:var(--muted);font-size:15px;margin-top:14px"><strong>Who it's for today:</strong> agent developers who want verifiable records, and standards / security folks. It's early and built in the open — not yet a turnkey compliance product. <a href="/docs/what-is-a-capsule.html" style="color:var(--accent);text-decoration:none">What exactly is a capsule? →</a></p>
+<section id="capsule">
+  <div class="wrap">
+    <h2>What a capsule is</h2>
+    <p class="lead">An Agent Action Capsule is a small JSON record of one action an AI agent took and how it came out. It commits to the request and the response by SHA-256 digest, so the content stays private, and its id is the hash of its own canonical bytes, so a later change shows. A producer can sign it, keep it in an append-only log of its own, and register that log's checkpoints with a SCITT Transparency Service. Anyone holding the record can check it offline, without trusting the producer.</p>
   </div>
 </section>
 
-<!-- WHAT IT IS -->
-<section class="band" id="what">
+<section id="stories">
   <div class="wrap">
-    <div class="sec-head">
-      <span class="eyebrow">The problem</span>
-      <h2>Agents take actions. Right now, you have to trust the operator that they happened as claimed.</h2>
-      <p>The Agent Action Capsule closes that gap with three properties — the same shape <strong>SCITT</strong> defines for software supply chains, profiled for agent actions. SCITT is the IETF effort standardizing transparency for signed statements: its Architecture is <a href="https://www.rfc-editor.org/rfc/rfc9943" style="color:var(--accent);text-decoration:none">RFC&nbsp;9943</a> and its COSE Receipts are <a href="https://www.rfc-editor.org/rfc/rfc9942" style="color:var(--accent);text-decoration:none">RFC&nbsp;9942</a>, both published.</p>
-    </div>
-    <div class="grid3">
-      <div class="card">
-        <div class="k">Signed</div>
-        <h3>Sealed at the moment of action</h3>
-        <p>A capsule is a statement committing to the action, its inputs and outputs (by digest), and the model/runtime that produced it — always content-addressed, and signed with COSE (the standard format for signing records like this). The specification makes the signature optional; the reference producer signs every capsule by default. Tamper any byte and verification fails.</p>
-      </div>
-      <div class="card">
-        <div class="k">Transparent</div>
-        <h3>Witnessed by an independent log</h3>
-        <p>The statement is registered to a SCITT Transparency Service, which returns a receipt proving inclusion. The log is tamper-evident: a rewrite would be detectable.</p>
-      </div>
-      <div class="card">
-        <div class="k">Third-party verifiable</div>
-        <h3>Anyone can check, offline</h3>
-        <p>An auditor, reviewer, or regulator verifies the signature and the inclusion proof from the bytes alone — no access to the operator's systems. You trust the log's key, not the operator.</p>
-      </div>
-    </div>
+    <h2>The problem, then four stories</h2>
+    <p class="problem">Today an agent's own log is the only record of what it did, and nobody else can check it. <a class="more" href="/docs/problem.html">The problem &rarr;</a></p>
+    <ol class="stories">
+      <li><a href="/docs/capsule.html"><span class="n">1</span><span class="t">The capsule</span><span class="d">One record per action: content by digest, an id anyone can recompute, a signature that is optional and separate.</span></a></li>
+      <li><a href="/docs/composition.html"><span class="n">2</span><span class="t">Composition</span><span class="d">Each party seals its own half. Records join on a shared digest, and a verifier derives whether they agree.</span></a></li>
+      <li><a href="/docs/local-log.html"><span class="n">3</span><span class="t">The checkpointed local log</span><span class="d">An append-only log each producer keeps. Only small signed checkpoints leave, so history can't be quietly rewritten.</span></a></li>
+      <li><a href="/docs/evidence-layer.html"><span class="n">4</span><span class="t">The evidence layer</span><span class="d">Ask for evidence, answer with a bundle that says what it left out, reveal only some fields, settle from both sides' records.</span></a></li>
+    </ol>
   </div>
 </section>
 
-<!-- HOW IT WORKS -->
-<section class="band" id="how">
+<section id="specifications">
   <div class="wrap">
-    <div class="sec-head">
-      <span class="eyebrow">How it works</span>
-      <h2>A log is enough, until someone else has to believe it.</h2>
-      <p>An ordinary log is the operator's diary: editable, deletable, and written by the system it describes. That is fine for debugging. It stops being enough when money moves, when a duty applies, or when someone else was harmed, because each of those has a party who was not in the room and does not take your word for it.</p>
-    </div>
-    <div class="grid2">
-      <div class="card">
-        <div class="k">1 of 2 &middot; Creating capsules</div>
-        <h3>Sealed at the boundary, dated by a witness</h3>
-        <p>Each action is sealed where it leaves the agent, by a key the model never holds. The record carries digests, and the content stays with the organisation. A signed checkpoint of the whole log goes to a witness, a SCITT Transparency Service that sees no content and returns a Receipt. Nothing else has left, and the date is already fixed.</p>
-      </div>
-      <div class="card">
-        <div class="k">2 of 2 &middot; Using capsules</div>
-        <h3>Asked for later, recomputed by the asker</h3>
-        <p>Months later, a party entitled to ask requests a slice. The answer is the records with their inclusion proofs, or a signed refusal with a reason. The asker checks the signatures, the inclusion and the witness receipt offline. The date was fixed before anyone asked.</p>
-      </div>
-    </div>
-    <p style="margin-top:22px"><a href="/docs/how-it-works.html" style="color:var(--accent);text-decoration:none">See both sides, step by step &rarr;</a></p>
-  </div>
-</section>
-
-<!-- ADD IT TO YOUR STACK -->
-<section class="band" id="adapters" style="background:var(--paper-2)">
-  <div class="wrap">
-    <div class="sec-head">
-      <span class="eyebrow">Add it to your stack</span>
-      <h2>Seal from the framework you already use.</h2>
-      <p>One capsule, one witness, one verify — an adapter only changes <em>where</em> you hook in, over a ~30-line base. No protocol change; input and output are sealed automatically. Adapters seal <em>consequential</em> actions (writes + sensitive reads), not every call — <a href="/docs/whats-consequential.html" style="color:var(--accent);text-decoration:none">what counts? →</a> Pick your runtime and copy the code:</p>
-    </div>
-    <div class="sw" id="sw">
-      <div class="sw-tabs" role="tablist">
-        <button class="sw-tab" data-fw="goose">Goose</button>
-        <button class="sw-tab" data-fw="mcp">MCP</button>
-        <button class="sw-tab" data-fw="langchain">LangChain</button>
-        <button class="sw-tab" data-fw="crewai">CrewAI</button>
-        <button class="sw-tab" data-fw="hermes">Hermes</button>
-        <button class="sw-tab" data-fw="agentgateway">agentgateway</button>
-        <button class="sw-tab" data-fw="adk">ADK</button>
-        <button class="sw-tab" data-fw="agno">Agno</button>
-        <button class="sw-tab" data-fw="dapr-agents">Dapr Agents</button>
-        <button class="sw-tab" data-fw="litellm">LiteLLM</button>
-        <button class="sw-tab" data-fw="llamaindex">LlamaIndex</button>
-        <button class="sw-tab" data-fw="msft-agent-framework">Microsoft Agent Framework</button>
-        <button class="sw-tab" data-fw="openai-agents">OpenAI Agents</button>
-        <button class="sw-tab" data-fw="strands">Strands</button>
-      </div>
-
-      <div class="sw-panel" data-fw="goose">
-        <div class="sw-fw"><b>Goose</b> — pip install "capsule-emit[mcp]" · MCP server extension</div>
-        <div class="sw-box"><button class="sw-copy">copy</button><pre><code>from mcp.server.mcpserver import MCPServer   # mcp &lt; 2: from mcp.server.fastmcp import FastMCP
-from capsule_emit.adapters.mcp import MCPCapsuleEmitter
-
-server  = MCPServer("po-agent")              # FastMCP("po-agent") on mcp &lt; 2
-emitter = MCPCapsuleEmitter(operator="acme-co", developer="goose-agent@v1")
-
-@server.tool()                            # Goose connects over MCP
-@emitter.tool(effect_type="write_order")  # capsule-emit seals each consequential call
-def submit_order(vendor, amount, po_number):
-    return place(vendor, amount, po_number)
-
-server.run()   # stdio — add to Goose as an extension</code></pre></div>
-        <a class="sw-link" href="https://github.com/action-state-group/capsule-emit/blob/main/docs/adapters/goose.md">Goose adapter docs ↗</a> <span style="color:var(--muted);font-size:13px">· <a href="https://github.com/action-state-group/capsule-emit/tree/main/examples/goose-capsule/evidence" style="color:var(--muted);text-decoration:underline">verified end-to-end against Goose v1.39.0 ↗</a></span>
-      </div>
-
-      <div class="sw-panel" data-fw="mcp">
-        <div class="sw-fw"><b>MCP / any callable</b> — pip install "capsule-emit[mcp]"</div>
-        <div class="sw-box"><button class="sw-copy">copy</button><pre><code>from capsule_emit.adapters.mcp import MCPCapsuleEmitter
-
-emitter = MCPCapsuleEmitter(operator="acme-co", developer="po-agent@v1")
-
-@emitter.tool("submit_order")     # one line — each consequential call sealed
-def submit_order(vendor, amount, po_number):
-    return place(vendor, amount, po_number)</code></pre></div>
-        <a class="sw-link" href="https://github.com/action-state-group/capsule-emit/blob/main/docs/adapters/mcp.md">MCP adapter docs ↗</a>
-      </div>
-
-      <div class="sw-panel" data-fw="langchain">
-        <div class="sw-fw"><b>LangChain / LangGraph</b> — pip install "capsule-emit[langchain]"</div>
-        <div class="sw-box"><button class="sw-copy">copy</button><pre><code>from capsule_emit.adapters.langchain_listener import LangChainCapsuleListener
-
-listener = LangChainCapsuleListener(operator="acme-co", developer="research-agent@v1")
-
-# attach as a callback — planned then confirmed, one chained pair per consequential tool call
-agent.invoke(payload, config={"callbacks": [listener]})</code></pre></div>
-        <a class="sw-link" href="https://github.com/action-state-group/capsule-emit/blob/main/docs/adapters/langchain.md">LangChain adapter docs ↗</a> <span style="color:var(--muted);font-size:13px">· <a href="https://github.com/langchain-ai/docs/blob/20543fdf51304bdc8b4808711b4f9d9aca131c0c/scripts/data/integration_external_docs.yaml#L1863-L1865" style="color:var(--muted);text-decoration:underline">listed in LangChain’s integrations docs ↗</a></span>
-      </div>
-
-      <div class="sw-panel" data-fw="crewai">
-        <div class="sw-fw"><b>CrewAI</b> — pip install "capsule-emit[crewai]"</div>
-        <div class="sw-box"><button class="sw-copy">copy</button><pre><code>from capsule_emit.adapters.crewai import CrewAICapsuleEmitter
-
-emitter = CrewAICapsuleEmitter(operator="acme-co", developer="ops-agent@v1")
-
-safe_tool = emitter.wrap(my_tool)        # one capsule per consequential call
-agent = Agent(role="AP clerk", tools=[safe_tool])</code></pre></div>
-        <a class="sw-link" href="https://github.com/action-state-group/capsule-emit/blob/main/docs/adapters/crewai.md">CrewAI adapter docs ↗</a>
-      </div>
-
-      <div class="sw-panel" data-fw="hermes">
-        <div class="sw-fw"><b>Hermes / any custom loop</b> — pip install capsule-emit</div>
-        <div class="sw-box"><button class="sw-copy">copy</button><pre><code>from capsule_emit.adapters.hermes import HermesCapsuleEmitter
-
-emitter = HermesCapsuleEmitter(operator="acme-co", developer="hermes-agent@v1")
-
-result = execute_tool(name, inputs)
-emitter.after_tool(name, inputs, result)   # one line at the tool boundary</code></pre></div>
-        <a class="sw-link" href="https://github.com/action-state-group/capsule-emit/blob/main/docs/adapters/hermes.md">Hermes adapter docs ↗</a>
-      </div>
-
-      <div class="sw-panel" data-fw="agentgateway">
-        <div class="sw-fw"><b>agentgateway</b> — seal at the gateway chokepoint (one policy point, not N integrations)</div>
-        <div class="sw-box"><button class="sw-copy">copy</button><pre><code># 1. run the capsule-emit policy service (gRPC ExtMcp hook)
-pip install "capsule-emit[agentgateway]"
-capsule-emit-agentgateway          # listens on :50051
-
-# 2. point agentgateway at it — seal tools/call only (in config.yaml)
-mcpGuardrails:
-  processors:
-    - kind: remote
-      host: "localhost:50051"
-      methods: { "tools/call": full }   # reads pass through
-      failureMode: failOpen             # an outage lets calls through UNSEALED;
-                                        # use failClosed where a record is required</code></pre></div>
-        <a class="sw-link" href="https://github.com/action-state-group/capsule-emit/blob/main/docs/adapters/agentgateway.md">agentgateway adapter docs ↗</a> <span style="color:var(--muted);font-size:13px">· <a href="https://github.com/action-state-group/capsule-emit/tree/main/examples/agentgateway-capsule/evidence" style="color:var(--muted);text-decoration:underline">verified at ExtMcp gRPC protocol boundary ↗</a></span>
-      </div>
-
-      <div class="sw-panel" data-fw="adk">
-        <div class="sw-fw"><b>Google ADK</b> — pip install "capsule-emit[adk]"</div>
-        <div class="sw-box"><button class="sw-copy">copy</button><pre><code>from google.adk.agents import LlmAgent
-from capsule_emit.adapters.adk import ADKCapsuleEmitter
-
-emitter = ADKCapsuleEmitter(operator="acme-co", developer="po-agent@v1")
-
-agent = LlmAgent(
-    name="writer", tools=[write_order],
-    after_tool_callback=emitter.after_tool_callback,   # one capsule per consequential call
-)</code></pre></div>
-        <a class="sw-link" href="https://github.com/action-state-group/capsule-emit/blob/main/docs/adapters/adk.md">ADK adapter docs ↗</a> <span style="color:var(--muted);font-size:13px">· <a href="https://github.com/action-state-group/capsule-emit/blob/main/docs/adapters/adk.md#reference" style="color:var(--muted);text-decoration:underline">verified against google-adk 2.3.x–2.9.1 ↗</a></span>
-      </div>
-
-      <div class="sw-panel" data-fw="agno">
-        <div class="sw-fw"><b>Agno</b> — pip install "capsule-emit[agno]"</div>
-        <div class="sw-box"><button class="sw-copy">copy</button><pre><code>from agno.agent import Agent
-from capsule_emit.adapters.agno_listener import AgnoCapsuleListener
-
-listener = AgnoCapsuleListener(operator="acme-co", developer="my-agent@v1")
-agent = Agent(model=None, tools=[], tool_hooks=[listener.hook])  # your model and tools here</code></pre></div>
-        <a class="sw-link" href="https://github.com/action-state-group/capsule-emit/blob/main/docs/adapters/agno.md">Agno adapter docs ↗</a> <span style="color:var(--muted);font-size:13px">· <a href="https://github.com/action-state-group/capsule-emit/blob/main/docs/adapters/agno.md#version" style="color:var(--muted);text-decoration:underline">verified against agno 3.0.0–3.0.10 ↗</a></span>
-      </div>
-
-      <div class="sw-panel" data-fw="dapr-agents">
-        <div class="sw-fw"><b>Dapr Agents</b> — pip install "capsule-emit[dapr-agents]"</div>
-        <div class="sw-box"><button class="sw-copy">copy</button><pre><code>from capsule_emit.adapters.dapr_agents import DaprAgentsCapsuleEmitter
-
-emitter = DaprAgentsCapsuleEmitter(
-    operator="acme-co", developer="invoice-agent@v1",
-    agent_name="invoice-checker", app_id="invoice-app",
-    workflow_instance_id="wf-abc123",   # set per workflow run
-)
-
-@emitter.tool("check_invoice")            # one capsule per consequential call
-def check_invoice(invoice_id: str, amount: str) -> dict:
-    return {"invoice_id": invoice_id, "ok": True}</code></pre></div>
-        <a class="sw-link" href="https://github.com/action-state-group/capsule-emit/blob/main/docs/adapters/dapr_agents.md">Dapr Agents adapter docs ↗</a> <span style="color:var(--muted);font-size:13px">· <a href="https://github.com/action-state-group/capsule-emit/blob/main/docs/adapters/dapr_agents.md#drift-note-2026-07-30-rerun" style="color:var(--muted);text-decoration:underline">re-verified against dapr-agents 1.0.5–1.0.6 ↗</a></span>
-      </div>
-
-      <div class="sw-panel" data-fw="litellm">
-        <div class="sw-fw"><b>LiteLLM proxy</b> — pip install "capsule-emit[litellm]"</div>
-        <div class="sw-box"><button class="sw-copy">copy</button><pre><code># config.yaml — one line is the whole integration
-litellm_settings:
-  callbacks: ["capsule_emit.adapters.litellm_listener.proxy_handler_instance"]
-
-# then, at the shell:
-export CAPSULE_EMIT_OPERATOR=acme-co
-export CAPSULE_EMIT_DEVELOPER=support-gateway@v1
-litellm --config config.yaml</code></pre></div>
-        <a class="sw-link" href="https://github.com/action-state-group/capsule-emit/blob/main/docs/adapters/litellm.md">LiteLLM adapter docs ↗</a> <span style="color:var(--muted);font-size:13px">· <a href="https://github.com/action-state-group/capsule-emit/blob/main/docs/adapters/litellm.md#version" style="color:var(--muted);text-decoration:underline">verified against litellm 1.99.0–1.101.0 ↗</a></span>
-      </div>
-
-      <div class="sw-panel" data-fw="llamaindex">
-        <div class="sw-fw"><b>LlamaIndex</b> — pip install "capsule-emit[llamaindex]"</div>
-        <div class="sw-box"><button class="sw-copy">copy</button><pre><code>from llama_index.core.agent.workflow import FunctionAgent
-from capsule_emit.adapters.llamaindex_listener import LlamaIndexCapsuleListener
-
-listener = LlamaIndexCapsuleListener(operator="acme-co", developer="my-agent@v1")
-listener.install()   # registers on LlamaIndex's process-wide dispatcher — no agent/tool changes needed</code></pre></div>
-        <a class="sw-link" href="https://github.com/action-state-group/capsule-emit/blob/main/docs/adapters/llamaindex.md">LlamaIndex adapter docs ↗</a> <span style="color:var(--muted);font-size:13px">· <a href="https://github.com/action-state-group/capsule-emit/issues/182" style="color:var(--muted);text-decoration:underline">pin llama-index-workflows&lt;2.24 — 2.24.0 breaks FunctionAgent.run(), tracked in #182 ↗</a></span>
-      </div>
-
-      <div class="sw-panel" data-fw="msft-agent-framework">
-        <div class="sw-fw"><b>Microsoft Agent Framework</b> — pip install "capsule-emit[msft-agent-framework]"</div>
-        <div class="sw-box"><button class="sw-copy">copy</button><pre><code>from agent_framework import Agent
-from capsule_emit.adapters.msft_agent_framework import capsule_middleware
-
-agent = Agent(
-    chat_client, "you are a procurement assistant",
-    tools=[get_price, submit_order],
-    middleware=capsule_middleware(operator="acme-co", developer="my-agent@v1"),
-)</code></pre></div>
-        <a class="sw-link" href="https://github.com/action-state-group/capsule-emit/blob/main/docs/adapters/msft-agent-framework.md">Microsoft Agent Framework adapter docs ↗</a> <span style="color:var(--muted);font-size:13px">· <a href="https://github.com/action-state-group/capsule-emit/blob/main/docs/adapters/msft-agent-framework.md#install" style="color:var(--muted);text-decoration:underline">verified against agent-framework-core 1.16.0–1.18.0 ↗</a></span>
-      </div>
-
-      <div class="sw-panel" data-fw="openai-agents">
-        <div class="sw-fw"><b>OpenAI Agents SDK</b> — pip install "capsule-emit[openai-agents]"   # openai-agents 0.22+, Python 3.10+</div>
-        <div class="sw-box"><button class="sw-copy">copy</button><pre><code>from agents import Agent, Runner
-from agents.tracing import add_trace_processor
-from capsule_emit.adapters.openai_agents_listener import OpenAIAgentsCapsuleProcessor
-
-processor = OpenAIAgentsCapsuleProcessor(operator="acme-co", developer="my-agent@v1")
-add_trace_processor(processor)   # keeps the SDK's own exporter; one capsule per tool-call span</code></pre></div>
-        <a class="sw-link" href="https://github.com/action-state-group/capsule-emit/blob/main/docs/adapters/openai-agents.md">OpenAI Agents adapter docs ↗</a> <span style="color:var(--muted);font-size:13px">· <a href="https://github.com/action-state-group/capsule-emit/blob/main/docs/adapters/openai-agents.md#version" style="color:var(--muted);text-decoration:underline">verified against openai-agents 0.22.0–0.22.2 ↗</a></span>
-      </div>
-
-      <div class="sw-panel" data-fw="strands">
-        <div class="sw-fw"><b>Strands Agents</b> — pip install "capsule-emit[strands]"   # strands-agents 1.54+</div>
-        <div class="sw-box"><button class="sw-copy">copy</button><pre><code>from strands import Agent
-from capsule_emit.adapters.strands_listener import StrandsCapsuleListener
-
-listener = StrandsCapsuleListener(operator="acme-co", developer="my-agent@v1")
-agent = Agent(model=None, tools=[], hooks=[listener])  # your model and tools here</code></pre></div>
-        <a class="sw-link" href="https://github.com/action-state-group/capsule-emit/blob/main/docs/adapters/strands.md">Strands Agents adapter docs ↗</a> <span style="color:var(--muted);font-size:13px">· <a href="https://github.com/action-state-group/capsule-emit/blob/main/docs/adapters/strands.md#version" style="color:var(--muted);text-decoration:underline">verified against capsule-emit 0.8.1 · strands-agents 1.54.0–1.56.0 ↗</a></span>
-      </div>
-
-      <p class="sw-note">Don't see your framework? The base is ~30 lines — <a href="https://github.com/action-state-group/capsule-emit" style="color:var(--accent);text-decoration:none">add an adapter or open a request ↗</a>. Full guides live in <a href="https://github.com/action-state-group/capsule-emit/tree/main/docs/adapters" style="color:var(--accent);text-decoration:none">capsule-emit/docs/adapters</a>.</p>
-    </div>
-  </div>
-</section>
-
-<!-- WHAT'S IN A CAPSULE -->
-<section class="band" id="anatomy">
-  <div class="wrap">
-    <div class="sec-head">
-      <span class="eyebrow">What's sealed</span>
-      <h2>Purpose-built for agent actions — not generic attestation.</h2>
-      <p>Its tamper-evident seal is the <code class="mono">capsule_id</code> — a SHA-256 of the statement's canonical form (RFC 8785 JCS); recompute it and it must match. And it's <em>content-private by construction</em>: a capsule carries <strong>digests</strong> of your inputs and outputs, never the raw prompts, vendors, or amounts. Around that seal it commits exactly what an agent action needs to be accountable:</p>
-    </div>
-    <div class="grid3">
-      <div class="card">
-        <div class="k">Decision</div>
-        <h3>The may/did, bound to its effect</h3>
-        <p>What the agent decided and whether it executed, was confirmed, denied, or blocked — with a confirmed-effect binding, so the claim can be checked against the outcome that was recorded.</p>
-      </div>
-      <div class="card">
-        <div class="k">Attestation</div>
-        <h3>Which model decided, by digest</h3>
-        <p>The model that decided, with the full input it saw — system prompt, context, tools, and the action's arguments — and the output, each committed as a SHA-256 digest. The proof travels; the raw values stay with you.</p>
-      </div>
-      <div class="card">
-        <div class="k">Chain</div>
-        <h3>Trails for human-in-the-loop</h3>
-        <p>Confirm, supersede, and escalate links turn <span class="mono">approved → executed → confirmed</span> into one verifiable chain — the basis for review and selective disclosure.</p>
-      </div>
-    </div>
-    <div style="margin-top:24px;display:flex;gap:18px;align-items:center;justify-content:space-between;flex-wrap:wrap;border:1px solid var(--line);border-radius:14px;background:#fff;padding:18px 22px">
-      <div style="min-width:0">
-        <div style="font-family:var(--mono);font-size:12px;color:var(--muted)">capsule_id <span style="color:var(--muted-2)">(the seal)</span> · <span style="color:var(--verify)">sealed ✓</span></div>
-        <div style="font-family:var(--mono);font-size:12.5px;margin-top:7px;color:var(--ink);line-height:1.7">operator <span style="color:var(--muted)">4515…10de</span> · developer <span style="color:var(--muted)">po-agent@v1</span> · decide → <b>executed</b> · input <span style="color:var(--muted)">18e7…ba81</span> · output <span style="color:var(--muted)">406f…9c54</span></div>
-      </div>
-      <a class="btn btn-primary" href="/docs/explore.html">Explore a capsule <span class="arrow">→</span></a>
-    </div>
-    <p style="margin-top:18px;color:var(--muted);font-size:15.5px">That's the shape a build-artifact attestation doesn't give you — and the reason to standardize <em>one</em> agent-action profile together rather than reinvent it. <a href="/docs/what-is-a-capsule.html" style="color:var(--accent);text-decoration:none">What's in a capsule →</a> · <a href="/docs/explore.html" style="color:var(--accent);text-decoration:none">tamper one, watch the seal break →</a></p>
-  </div>
-</section>
-
-<!-- STACK -->
-<section class="band stack" id="stack">
-  <div class="wrap">
-    <div class="sec-head">
-      <span class="eyebrow">The stack</span>
-      <h2>One statement layer. Any transparency service. Neutral, donatable substrate.</h2>
-      <p>The capsule is a <em>statement-layer</em> profile — it makes no claim about which verifiable-data-structure the log uses. Each layer is a separate open-source library.</p>
-    </div>
-    <div class="stack-rows">
-      <div class="srow accent">
-        <div class="lbl">layer 1<b>The profile</b></div>
-        <div class="desc"><span class="srow-tag">the standard</span><code>agent-action-capsule</code> — the Signed Statement format (COSE_Sign1 over <code>application/agent-action-capsule+json</code>) + the reference verifier.</div>
-      </div>
-      <div class="flowtag">↓ produced by</div>
-      <div class="srow">
-        <div class="lbl">layer 2<b>The producer</b></div>
-        <div class="desc"><code>capsule-emit</code> — seal an action in one call, or wrap an existing tool with one decorator. The agent-developer on-ramp.</div>
-      </div>
-      <div class="flowtag">↓ registered to · receipt verified by</div>
-      <div class="srow">
-        <div class="lbl">layer 3<b>The verifier</b></div>
-        <div class="desc"><code>scitt-cose</code> — verifies SCITT receipts across verifiable-data-structures (<code>vds</code> = the log's proof format): RFC9162_SHA256 (vds=1) and CCF ccf.v1 (vds=2).</div>
-      </div>
-      <div class="flowtag">↓ witnessed by</div>
-      <div class="srow">
-        <div class="lbl">layer 4<b>The log</b></div>
-        <div class="desc"><code>capsule-anchor</code> — a neutral, product-free SCITT Transparency Service. Live at <code>witness.agentactioncapsule.org</code>.</div>
-      </div>
-      <div class="flowtag">↓ optionally checkpointed by</div>
-      <div class="srow">
-        <div class="lbl">layer 5<b>Your local log</b></div>
-        <div class="desc"><code>checkpointed-local-log</code> (CLL) — the append-only local log a client keeps between witnessings. Its signed checkpoints are what <code>POST /checkpoints</code> registers, covering any number of records in one flat-cost round trip.</div>
-      </div>
-    </div>
-  </div>
-</section>
-
-<!-- HOW IT FITS / COMPOSE -->
-<section class="band" id="fit" style="background:var(--paper-2)">
-  <div class="wrap">
-    <div class="sec-head">
-      <span class="eyebrow">How it fits your stack</span>
-      <h2>Composes with what you already run — it doesn't replace it.</h2>
-      <p>Identity, authorization, payments, runtime gates — each covers its own slice, and each is self-attested about it. The capsule composes with all of them by digest-reference, and adds the one thing none can self-provide: a record checkable by someone who trusts neither the operator nor any single layer.</p>
-    </div>
-    <table class="fit">
-      <thead><tr><th>Leg</th><th>Answers</th><th>Doesn't answer</th></tr></thead>
-      <tbody>
-        <tr><th>Identity <span class="ex">e.g. SPIFFE/WIMSE, agent IDs</span></th><td><em>which agent</em> is acting</td><td>which human authorized the action (WHO), or what it did</td></tr>
-        <tr><th>CAN — Authorization <span class="ex">e.g. OAuth/AAuth, GNAP, policy</span></th><td>what it <em>may</em> do</td><td>what it actually did, and the outcome</td></tr>
-        <tr><th>Payments / settlement <span class="ex">e.g. AP2</span></th><td>whether a human authorized the spend</td><td>what was actually done, end-to-end</td></tr>
-        <tr><th>AUDIT — Runtime gate / observability <span class="ex">e.g. a policy gateway, your logs</span></th><td>what <em>you say</em> happened</td><td>nothing to a party who doesn't trust you — it's self-attested</td></tr>
-        <tr class="cap"><th>WHAT — Agent Action Capsule</th><td>what it verifiably <em>did</em></td><td>composes with all of the above</td></tr>
-      </tbody>
-    </table>
-    <p class="fit-note">Each layer is self-attested about its own slice; the capsule is the independent record of what was actually done that they all commit into. Adopting it doesn't fork your stack — it references the others' evidence by digest. <a href="/docs/how-it-composes.html" style="color:var(--accent);text-decoration:none">How it composes →</a> · <a href="/docs/whats-consequential.html" style="color:var(--accent);text-decoration:none">what's worth sealing →</a></p>
-  </div>
-</section>
-
-
-<!-- COMPOSITION — how records join into one accountable record -->
-<section class="band" id="compose" style="background:var(--paper-2)">
-  <div class="wrap">
-    <div class="sec-head">
-      <span class="eyebrow">Composition</span>
-      <h2>Independently-verifiable records, joined by a shared action digest.</h2>
-      <p>An accountable record often needs to answer more than one question — was the action permitted, which human authorized it, what the agent actually did, did the runtime enforce correctly. The Agent Action Capsule answers <em>what it did</em>. It composes with records that answer the others: each is produced and verified on its own, and they join by <strong>reference to a shared digest over the action</strong> — the join key every record refers to.</p>
-    </div>
-    <table class="fit">
-      <thead><tr><th>Slot</th><th>Answers</th><th>Filled by</th></tr></thead>
-      <tbody>
-        <tr><th>CAN — Authorization <span class="ex">e.g. OAuth/AAuth, GNAP, policy</span></th><td>was the agent permitted to act?</td><td>an authorization record</td></tr>
-        <tr><th>WHO — Named-human authorization <span class="ex">e.g. a device-bound authorization receipt</span></th><td>which accountable human authorized this exact action, before it ran?</td><td>an offline-verifiable authorization receipt</td></tr>
-        <tr class="cap"><th>WHAT — Agent Action Capsule</th><td>what did the agent actually do? (verdict-complete, byte-stable)</td><td>the Agent Action Capsule</td></tr>
-        <tr><th>AUDIT — Runtime gate <span class="ex">e.g. a policy gateway, observability log</span></th><td>did the runtime enforce correctly, in causal order, tamper-evidently?</td><td>a gateway or observability record</td></tr>
-      </tbody>
-    </table>
-    <p class="fit-note">Any conforming record may fill a slot; the set is open by design. Each slot may root in a different trust anchor, and the join holds even if one party is compromised or under review — no slot is a required root of trust for another. Digest equality is a join key, not proof of truth, authorization, or sufficiency: each record's native verification, digest recomputation, and receipt verification stay separate results that a verifier must never collapse into one boolean. <a href="/docs/how-it-composes.html" style="color:var(--accent);text-decoration:none">How it composes with your stack →</a></p>
-    <div style="margin-top:20px;background:#fff;border:1px solid var(--line);border-left:3px solid var(--accent);border-radius:8px;padding:14px 18px;font-size:14px;color:var(--muted)">A record can be produced at different assurance levels. <strong style="color:var(--ink)">Self-attested</strong> (signed by the agent or operator) is a valid baseline. <strong style="color:var(--ink)">Anchored / third-party-verifiable</strong> (the spec's <code>anchored</code> tier) means the record, or a digest of it, is registered to a SCITT transparency service, so a party who trusts neither the agent nor the operator can verify its existence and non-equivocation. Composition doesn't mandate the anchored tier — it specifies how any conforming record can reach it.</div>
-
-    <h3 style="font-size:19px;font-weight:700;letter-spacing:-0.3px;margin:36px 0 10px">The binding underneath</h3>
-    <p style="color:var(--muted);font-size:16px;max-width:64ch">For records to join on the same digest they need one shared way to compute it. The Agent Action Capsule declares its canonical form through the <strong>Canonical Payload Binding</strong> (CPB), a separate IETF draft with its own open, cross-organization registry; AAC is one registered artifact type there among peers.</p>
-    <p style="margin-top:20px">
-      <a class="btn btn-ghost" href="https://canonicalpayloadbinding.org/">canonicalpayloadbinding.org ↗</a>
-    </p>
-  </div>
-</section>
-
-<!-- VERIFY -->
-<section class="band" id="verify">
-  <div class="wrap">
-    <div class="sec-head">
-      <span class="eyebrow">Verify</span>
-      <h2>From the bytes. Offline. Trust the log's key — not the operator.</h2>
-      <p>This is what an auditor runs against a ledger of capsules. Tamper any field, or the signature, and the record turns <code class="mono">INVALID</code>.</p>
-    </div>
-    <div class="verify-grid">
-<pre class="code"><span class="c"># install capsule-emit (the reference verifier ships with it)</span>
-pip install capsule-emit
-
-<span class="c"># verify the ledger store seal() writes (./capsule-ledger/ by default), offline</span>
-capsule-emit verify --store ./capsule-ledger
-
-  <span class="ok">VALID</span>
-  <span class="ok">VALID</span>
-
-2/2 VALID
-
-<span class="c"># per-record inclusion under a signed checkpoint is checked</span>
-<span class="c"># from an evidence file: capsule-emit verify --bundle FILE.json</span>
-<span class="c"># (add --witness-directory to check the witness receipt too)</span></pre>
-      <div class="verify-points">
-        <div class="vp"><div class="ic">1</div><div><h3>Inputs &amp; outputs committed by digest</h3><p>The capsule seals SHA-256 digests of what went in and came out. Raw values stay local; the proof travels.</p></div></div>
-        <div class="vp"><div class="ic">2</div><div><h3>Signature + inclusion, independently</h3><p>The signature shows which key sealed it (who holds that key is a separate claim); the receipt proves the log included it. Both check from the bytes.</p></div></div>
-        <div class="vp"><div class="ic">3</div><div><h3>VDS-agnostic</h3><p>The same statement verifies whether the log uses RFC 9162 Merkle proofs or CCF (Confidential Consortium Framework). The action layer never changes.</p></div></div>
-      </div>
-    </div>
-  </div>
-</section>
-
-<!-- SHARE / DISCLOSURE -->
-<section class="band" id="share" style="background:var(--paper-2)">
-  <div class="wrap">
-    <div class="sec-head">
-      <span class="eyebrow">Disclosure</span>
-      <h2>Hand someone the record — not your word for it.</h2>
-      <p>Because a capsule verifies from the bytes, you can give an auditor, a reviewer, or a regulator the capsules for what your agent did and say: <em>here's what happened — don't trust me, check it yourself.</em> They confirm each seal and the chain links with no access to your systems, and the contents stay private — digests, not raw data.</p>
-    </div>
-    <div class="hero-cta">
-      <a class="btn btn-primary" href="/docs/explore.html#share">Verify a bundle yourself <span class="arrow">→</span></a>
-      <a class="btn btn-ghost" href="https://verify.agentactioncapsule.org">Open the verifier <span class="arrow">↗</span></a>
-    </div>
-  </div>
-</section>
-
-
-<!-- ADOPTION LADDER -->
-<section class="band" id="adopt-ladder">
-  <div class="wrap">
-    <div class="sec-head">
-      <span class="eyebrow">Adoption path</span>
-      <h2>One config change per rung — start in ten minutes, scale as you need.</h2>
-    </div>
-    <div class="grid3" style="align-items:start">
-      <div class="card">
-        <div class="k" style="color:var(--verify)">Rung 1 · Stub</div>
-        <h3>Structured records, offline verify</h3>
-        <p>Set <code>CAPSULE_WITNESS=off</code>. Signed structured records, local ledger store, offline verification. Zero services. The ten-minute first touch — no network, no account.</p>
-        <p style="margin-top:10px;font-size:13px;color:var(--muted)">Page renders: <em>self-attested / not witnessed</em></p>
-      </div>
-      <div class="card">
-        <div class="k" style="color:var(--verify)">Rung 2 · Self-hosted witness</div>
-        <h3>Real receipts, your trust domain</h3>
-        <p>Deploy your own <code>capsule-anchor</code> instance. Real inclusion receipts within your org — tamper-evident across teams, honest internal separation of duties.</p>
-        <p style="margin-top:10px;font-size:13px;color:var(--muted)">Policy descriptor tier: <em>self-operated</em></p>
-      </div>
-      <div class="card">
-        <div class="k" style="color:var(--verify)">Rung 3 · Public witness</div>
-        <h3>Third-party verifiable</h3>
-        <p>One config change: point at the public witness. Records become third-party-verifiable; permalinks are shareable. No signup, no key, no cost.</p>
-        <p style="margin-top:10px;font-size:13px;color:var(--muted)">Policy descriptor tier: <em>public</em></p>
-      </div>
-    </div>
-    <p style="margin-top:24px;font-size:14px;color:var(--muted)">Full adoption guide: <a href="https://github.com/action-state-group/capsule-emit/blob/main/ADOPT.md" style="color:var(--accent);text-decoration:none;font-family:var(--mono)">ADOPT.md ↗</a></p>
-  </div>
-</section>
-
-<!-- WHAT LEAVES YOUR WALLS -->
-<section class="band" id="leaves">
-  <div class="wrap">
-    <div class="sec-head">
-      <span class="eyebrow">What leaves your walls</span>
-      <h2>Only a hash leaves. Witness anywhere — including your own VPC.</h2>
-      <p>A capsule is content-private by construction. When you witness it, the only thing that travels to the log is a <em>digest and a timestamp</em> — never prompts, payloads, reasoning, or PII. The raw content stays under your control.</p>
-    </div>
-    <div class="grid3">
-      <div class="card">
-        <div class="k">Public log</div>
-        <h3>Zero-setup proofs</h3>
-        <p>Witness at the shared, open log at <code>witness.agentactioncapsule.org</code>. A digest + timestamp leaves; your data never does.</p>
-      </div>
-      <div class="card">
-        <div class="k">Your region</div>
-        <h3>Residency control</h3>
-        <p>Run the open witness log in the region or jurisdiction you need (e.g. EU, Singapore). The hash stays in your jurisdiction.</p>
-      </div>
-      <div class="card">
-        <div class="k">Your VPC</div>
-        <h3>Nothing leaves</h3>
-        <p>Self-host the witness (<code>capsule-anchor</code>) container inside your own environment — then even the hash never leaves your walls.</p>
-      </div>
-    </div>
-    <p class="fit-note">The capsule does not depend on any one Transparency Service, so you can move, or register with more than one, without changing the record. One caveat: a digest only hides values that aren't guessable — for low-entropy fields (a short amount, a known ID), salt before hashing. <a href="/docs/witness-anywhere.html" style="color:var(--accent);text-decoration:none">What a digest hides →</a></p>
-  </div>
-</section>
-
-<!-- TWO ROUTES: REGISTER VS CHECKPOINT -->
-<section class="band" id="checkpoints" style="background:var(--paper-2)">
-  <div class="wrap">
-    <div class="sec-head">
-      <span class="eyebrow">Checkpointed local log</span>
-      <h2>Register one action, or checkpoint your whole log — one signed snapshot, any volume.</h2>
-      <p>The witness answers two different requests. <code>POST /register</code> commits one record and hands back a receipt for it. <code>POST /checkpoints</code> — the route a <code>capsule-emit</code> client uses once you name a witness; until then nothing leaves your process — commits a signed snapshot of your entire local log (kept by <a href="https://github.com/action-state-group/checkpointed-local-log" style="color:var(--accent);text-decoration:none"><code>checkpointed-local-log</code></a>, CLL) at once. A checkpoint is one signed, content-free value, so you send one per checkpoint rather than one per record, whether your log holds one record or a million.</p>
-    </div>
-    <table class="fit">
-      <thead><tr><th></th><th><code>POST /register</code></th><th><code>POST /checkpoints</code></th></tr></thead>
-      <tbody>
-        <tr><th>Granularity</th><td>one record</td><td>the whole log</td></tr>
-        <tr><th>What leaves</th><td>a digest per action, and its timing</td><td><strong>one signed, content-free checkpoint</strong>, covering any number of records</td></tr>
-        <tr><th>You get back</th><td>a receipt with an inclusion proof, usable immediately</td><td>a receipt for the signed checkpoint, pinning your history outside you</td></tr>
-        <tr><th>Cost shape</th><td>one round-trip per action</td><td>flat, regardless of volume</td></tr>
-        <tr><th>Needs</th><td>nothing extra</td><td>your own local log (<code>checkpointed-local-log</code>)</td></tr>
-      </tbody>
-    </table>
-    <p class="fit-note">A checkpoint lets anyone check that your log's history hasn't been rewritten since it was signed — it does <strong>not</strong>, on its own, hand a third party a per-record proof. To disclose a specific action later, you show the record plus a proof it falls inside a covered checkpoint. Checkpointing doesn't replace registration; it answers a different question.</p>
-  </div>
-</section>
-
-<!-- INTEROP -->
-<section class="band" id="interop">
-  <div class="wrap">
-    <div class="sec-head">
-      <span class="eyebrow">Interop</span>
-      <h2>Tested against other implementations — not just our own.</h2>
-      <p>The statement layer is fixed; the verifiable-data-structure is the log's choice. We've tested that it holds across independent implementations.</p>
-    </div>
-    <div class="interop-grid">
-      <div class="ic-card">
-        <span class="badge">TEST VECTORS · CONTRIBUTED UPSTREAM · NOT A WG ENDORSEMENT</span>
-        <h3>Shared test vectors</h3>
-        <p>Our RFC9162_SHA256 cross-implementation vectors were contributed to, and merged into, the SCITT working group's <em>examples</em> repository — a reference anyone can verify against. It's a merged contribution, <strong>not</strong> a WG endorsement of this profile.</p>
-        <a href="https://github.com/ietf-wg-scitt/examples">ietf-wg-scitt/examples ↗</a>
-      </div>
-      <div class="ic-card">
-        <span class="badge">TESTED AGAINST · CCF</span>
-        <h3>Two-party, two logs</h3>
-        <p>One capsule, registered to an RFC9162 log <em>and</em> a CCF (Confidential Consortium Framework) development node — both receipts verify with scitt-cose's <code>verify_receipt</code>, which reads both structures. (CCF uses vds=2; RFC 9162 uses vds=1.) Tested against CCF; not an endorsement by the CCF project.</p>
-        <a href="https://github.com/action-state-group/scitt-cose">scitt-cose ↗</a>
-      </div>
-      <div class="ic-card">
-        <span class="badge">DELIVERED · IETF 126</span>
-        <h3>Hackathon / interop report</h3>
-        <p>Presented to the SCITT working group at IETF 126 (Vienna, 24 July 2026): byte and digest agreement across independent implementations, and one signed statement registered with two different Transparency Services &mdash; a CCF service and an RFC&nbsp;9162 log &mdash; with both receipts verified independently.</p>
-        <a href="https://datatracker.ietf.org/meeting/126/materials/slides-126-scitt-ietf-126-vienna-scitt-04">SCITT session slides ↗</a>&ensp;&middot;&ensp;<a href="https://datatracker.ietf.org/meeting/126/materials/minutes-126-scitt-00.md">minutes ↗</a>
-      </div>
-      <div class="ic-card" style="grid-column:1/-1">
-        <span class="badge">SEPARATE PROJECT · USES CLL</span>
-        <h3>The TRACE Registry</h3>
-        <p>A public, append-only registry of anchors for signed TRACE Trust Records. Its checkpoint layer uses the Checkpointed Local Log: an append-only MMR with signed checkpoints, and a witness receipt over a checkpoint &mdash; each checkable with the registry's own published verifier.</p>
-        <a href="/docs/interop/trace-registry">How it uses CLL, and how to check an entry →</a>&ensp;&middot;&ensp;<a href="https://field-notes-on-the-agent-economy.ghost.io/deep-dive-how-the-public-trace-registry-is-built-to-be-distrusted/">joint post ↗</a>&ensp;&middot;&ensp;<a href="https://github.com/agentrust-io/trace-registry">agentrust-io/trace-registry ↗</a>
-      </div>
-    </div>
-  </div>
-</section>
-
-<!-- REPOS -->
-<section class="band">
-  <div class="wrap">
-    <div class="sec-head">
-      <span class="eyebrow">Open source</span>
-      <h2>Every layer is open source.</h2>
-      <p>Read it, run it, fork it. The tooling is Apache-2.0; the specification follows the IETF Trust's terms (BCP 78/79, with code components under the Revised BSD License). Built to be donated to a neutral home, not owned.</p>
-    </div>
-    <div class="repos">
-      <a class="repo" href="https://github.com/action-state-group/agent-action-capsule">
-        <div><div class="rn">agent-action-capsule</div><div class="rd">The SCITT profile + reference verifier. The spec source and the bytes-level check.</div><span class="tag">BCP 78/79 · BSD-3</span></div>
-      </a>
-      <a class="repo" href="https://github.com/action-state-group/capsule-emit">
-        <div><div class="rn">capsule-emit</div><div class="rd">The producer library and adapters — the one-decorator on-ramp for agents and MCP servers.</div><span class="tag">Apache-2.0</span></div>
-      </a>
-      <a class="repo" href="https://github.com/action-state-group/scitt-cose">
-        <div><div class="rn">scitt-cose</div><div class="rd">The SCITT receipt verifier — RFC9162_SHA256 (vds=1) and CCF ccf.v1 (vds=2) in Python and Go; the Rust crate reads vds=1 only.</div><span class="tag">Apache-2.0</span></div>
-      </a>
-      <a class="repo" href="https://github.com/action-state-group/capsule-anchor">
-        <div><div class="rn">capsule-anchor</div><div class="rd">An open, product-free SCITT Transparency Service. Reference instance live at witness.agentactioncapsule.org.</div><span class="tag">Apache-2.0</span></div>
-      </a>
-      <a class="repo" href="https://github.com/action-state-group/checkpointed-local-log">
-        <div><div class="rn">checkpointed-local-log</div><div class="rd">CLL — the append-only local log behind <code>POST /checkpoints</code>: hash chains, a Merkle Mountain Range, and signed COSE checkpoints.</div><span class="tag">Apache-2.0</span></div>
-      </a>
-    </div>
-    <p style="margin-top:22px;color:var(--muted);font-size:15px;max-width:760px"><strong>Scope.</strong> The open project is the <strong>record layer</strong> — the profile, the producer (with example constraint manifests), the verifier, and the witness log. Acting on those constraints at runtime (enforcement) is a separate concern you compose with a policy gateway: the capsule records what happened, it doesn't gate. <a href="/docs/governance.html" style="color:var(--accent);text-decoration:none">How the project is governed →</a></p>
-  </div>
-</section>
-
-<!-- WHO'S BEHIND THIS -->
-<section class="band" id="who" style="background:var(--paper-2)">
-  <div class="wrap">
-    <div class="sec-head">
-      <span class="eyebrow">Who's behind this</span>
-      <h2>Built by an agent developer who wanted proof, not promises.</h2>
-      <p>The Agent Action Capsule was created by <strong>Steven Mih</strong> — a startup founder and agent developer with a long background in open source, including helping steward openly and neutrally governed software (the Presto Foundation, under the Linux Foundation). He built it after hitting the wall everyone building agents hits: once an agent takes a real action, the only "proof" it happened as intended is the operator's own word. The capsule is the answer — a verifiable record anyone can check, built to be owned by no one.</p>
-      <p style="margin-top:14px"><strong>Why build it this way?</strong> Verifiable records of what agents do are infrastructure the whole ecosystem depends on — and we think AI safety and open standards matter far too much for that layer to be controlled by any single company. So the design goal from day one is to give it away.</p>
-      <p style="margin-top:14px"><strong>Where it stands today.</strong> The repositories are stewarded by Action State Group, with the stated intent to donate the profile, the trademark, and the reference services to a neutral foundation. Transparency Services are plural by design: a capsule verifies against whichever one registered it, and any party can run one (<a href="/docs/witness-anywhere.html" style="color:var(--accent);text-decoration:none">witness anywhere</a>). The governance model is public and modeled on Linux Foundation practice, and co-maintainers are welcome to join. <a href="/docs/governance.html" style="color:var(--accent);text-decoration:none">Read the governance model →</a> · comments on the draft are welcome at <a href="mailto:spec@actionstate.ai" style="color:var(--accent);text-decoration:none">spec@actionstate.ai</a> and in the IETF SCITT working group.</p>
-    </div>
-  </div>
-</section>
-
-
-<!-- GET INVOLVED -->
-<section class="band stack" id="get-involved">
-  <div class="wrap">
-    <div class="sec-head">
-      <span class="eyebrow">Get involved</span>
-      <h2>An open profile to shape together — not another silo to fork.</h2>
-      <p>The capsule is open and built to be donated. The useful move is to improve one shared profile together — feedback, competing ideas, and adapters all welcome. Ways in:</p>
-    </div>
-    <div class="grid3">
-      <div class="card">
-        <div class="k">Adopt</div>
-        <h3>Seal your agent's actions</h3>
-        <p>Wrap a tool with one decorator, witness each consequential call, and verify from the bytes.</p>
-        <a href="/docs/quickstart.html" style="color:var(--accent);text-decoration:none;font-family:var(--mono);font-size:13.5px;display:inline-block;margin-top:12px">Quickstart →</a>
-        <a href="https://github.com/action-state-group/capsule-emit/blob/main/ADOPT.md" style="color:var(--accent);text-decoration:none;font-family:var(--mono);font-size:13.5px;display:inline-block;margin-top:8px">Adopters — start here ↗</a>
-      </div>
-      <div class="card">
-        <div class="k">Contribute</div>
-        <h3>Add an adapter</h3>
-        <p>Bring your framework's seam onto the shared base, or open a request — so producers stay one format.</p>
-        <a href="https://github.com/action-state-group/capsule-emit" style="color:var(--accent);text-decoration:none;font-family:var(--mono);font-size:13.5px;display:inline-block;margin-top:12px">capsule-emit ↗</a>
-      </div>
-      <div class="card">
-        <div class="k">Shape it</div>
-        <h3>Help the standard</h3>
-        <p>The profile is an individual IETF Internet-Draft. Review it, bring test vectors, and engage in SCITT.</p>
-        <a href="https://datatracker.ietf.org/doc/draft-mih-scitt-agent-action-capsule/" style="color:var(--accent);text-decoration:none;font-family:var(--mono);font-size:13.5px;display:inline-block;margin-top:12px">Read the draft ↗</a>
-      </div>
-    </div>
-    <!--chrome:specs--><div class="sec-head" id="specifications" style="margin-top:44px;margin-bottom:20px">
-      <span class="eyebrow">Specifications</span>
-      <h2 style="font-size:clamp(18px,2vw,24px);letter-spacing:-0.4px;margin:8px 0 8px">The Internet-Drafts, their vectors, and the code that implements them.</h2>
-      <p>Each is an individual Internet-Draft submitted for discussion &mdash; not adopted by a working group, and not a standard. Revisions are read from the IETF Datatracker when the site is built (last read 2026-11-07 UTC).</p>
-    </div>
+    <!--chrome:specs--><h2 id="drafts">The drafts</h2>
+    <p>Individual Internet-Drafts, submitted for discussion: not adopted by a working group, and not standards. Revision and status are read from the IETF Datatracker when the site is built (last read 2026-11-07 UTC).</p>
     <ul class="spec-list">
-      <li><span class="sp-short">Agent Action Capsule</span> <a href="https://datatracker.ietf.org/doc/draft-mih-scitt-agent-action-capsule/">draft-mih-scitt-agent-action-capsule <code>-05</code> &#x2197;</a></li>
-      <li><span class="sp-short">Selective disclosure</span> <a href="https://datatracker.ietf.org/doc/draft-mih-scitt-agent-action-capsule-sel-disc/">draft-mih-scitt-agent-action-capsule-sel-disc <code>-00</code> &#x2197;</a></li>
-      <li><span class="sp-short">Disclosure envelope</span> <a href="https://datatracker.ietf.org/doc/draft-mih-agent-disclosure-envelope/">draft-mih-agent-disclosure-envelope <code>-00</code> &#x2197;</a></li>
-      <li><span class="sp-short">Evidence Bundle</span> <a href="https://datatracker.ietf.org/doc/draft-mih-zhang-agent-disclosure-bundle/">draft-mih-zhang-agent-disclosure-bundle <code>-02</code> &#x2197;</a></li>
-      <li><span class="sp-short">Evidence Request</span> <a href="https://datatracker.ietf.org/doc/draft-mih-agent-evidence-request/">draft-mih-agent-evidence-request <code>-02</code> &#x2197;</a></li>
-      <li><span class="sp-short">Evidence layer</span> <a href="https://datatracker.ietf.org/doc/draft-mih-agent-evidence-layer/">draft-mih-agent-evidence-layer <code>-00</code> &#x2197;</a></li>
-      <li><span class="sp-short">CPB</span> <a href="https://datatracker.ietf.org/doc/draft-mih-sokolov-scitt-payload-binding/">draft-mih-sokolov-scitt-payload-binding <code>-06</code> &#x2197;</a></li>
-      <li><span class="sp-short">Settlement records</span> <a href="https://datatracker.ietf.org/doc/draft-mih-agent-settlement-records/">draft-mih-agent-settlement-records <code>-00</code> &#x2197;</a></li>
-      <li><span class="sp-short">Bilateral attestation</span> <a href="https://datatracker.ietf.org/doc/draft-mih-agent-bilateral-attestation/">draft-mih-agent-bilateral-attestation <code>-03</code> &#x2197;</a></li>
-      <li><span class="sp-short">Composition</span> <a href="https://datatracker.ietf.org/doc/draft-mih-sato-agent-accountability-composition/">draft-mih-sato-agent-accountability-composition <code>-02</code> &#x2197;</a></li>
-      <li><span class="sp-short">Conformance</span> <a href="https://datatracker.ietf.org/doc/draft-mih-agent-accountability-conformance/">draft-mih-agent-accountability-conformance <code>-00</code> &#x2197;</a></li>
-      <li><span class="sp-short">CLL</span> <a href="https://datatracker.ietf.org/doc/draft-mih-scitt-checkpointed-local-log/">draft-mih-scitt-checkpointed-local-log <code>-02</code> &#x2197;</a></li>
-      <li><span class="sp-short">MMR receipt profile (dependency)</span> <a href="https://datatracker.ietf.org/doc/draft-bryce-cose-receipts-mmr-profile/">draft-bryce-cose-receipts-mmr-profile <code>-03</code> &#x2197;</a></li>
-      <li><span class="sp-short">COSE deterministic encodings</span> <a href="https://datatracker.ietf.org/doc/draft-mih-sokolov-cose-deterministic-encodings/">draft-mih-sokolov-cose-deterministic-encodings <code>-00</code> &#x2197;</a></li>
+      <li><span class="sp-short">Agent Action Capsule</span><a href="https://datatracker.ietf.org/doc/draft-mih-scitt-agent-action-capsule/">draft-mih-scitt-agent-action-capsule <code>-05</code> &#x2197;</a><span class="sp-st">Active Internet-Draft, individual; expires 2027-03-31</span></li>
+      <li><span class="sp-short">Selective disclosure</span><a href="https://datatracker.ietf.org/doc/draft-mih-scitt-agent-action-capsule-sel-disc/">draft-mih-scitt-agent-action-capsule-sel-disc <code>-00</code> &#x2197;</a><span class="sp-st">Active Internet-Draft, individual; expires 2026-12-21</span></li>
+      <li><span class="sp-short">Disclosure envelope</span><a href="https://datatracker.ietf.org/doc/draft-mih-agent-disclosure-envelope/">draft-mih-agent-disclosure-envelope <code>-00</code> &#x2197;</a><span class="sp-st">Active Internet-Draft, individual; expires 2027-03-31</span></li>
+      <li><span class="sp-short">Evidence Bundle</span><a href="https://datatracker.ietf.org/doc/draft-mih-zhang-agent-disclosure-bundle/">draft-mih-zhang-agent-disclosure-bundle <code>-02</code> &#x2197;</a><span class="sp-st">Active Internet-Draft, individual; expires 2027-05-05</span></li>
+      <li><span class="sp-short">Evidence Request</span><a href="https://datatracker.ietf.org/doc/draft-mih-agent-evidence-request/">draft-mih-agent-evidence-request <code>-02</code> &#x2197;</a><span class="sp-st">Active Internet-Draft, individual; expires 2027-05-04</span></li>
+      <li><span class="sp-short">Evidence layer</span><a href="https://datatracker.ietf.org/doc/draft-mih-agent-evidence-layer/">draft-mih-agent-evidence-layer <code>-00</code> &#x2197;</a><span class="sp-st">Active Internet-Draft, individual; expires 2027-04-08</span></li>
+      <li><span class="sp-short">CPB</span><a href="https://datatracker.ietf.org/doc/draft-mih-sokolov-scitt-payload-binding/">draft-mih-sokolov-scitt-payload-binding <code>-06</code> &#x2197;</a><span class="sp-st">Active Internet-Draft, individual; expires 2027-04-29</span></li>
+      <li><span class="sp-short">Settlement records</span><a href="https://datatracker.ietf.org/doc/draft-mih-agent-settlement-records/">draft-mih-agent-settlement-records <code>-00</code> &#x2197;</a><span class="sp-st">Active Internet-Draft, individual; expires 2027-04-05</span></li>
+      <li><span class="sp-short">Bilateral attestation</span><a href="https://datatracker.ietf.org/doc/draft-mih-agent-bilateral-attestation/">draft-mih-agent-bilateral-attestation <code>-03</code> &#x2197;</a><span class="sp-st">Active Internet-Draft, individual; expires 2027-05-02</span></li>
+      <li><span class="sp-short">Composition</span><a href="https://datatracker.ietf.org/doc/draft-mih-sato-agent-accountability-composition/">draft-mih-sato-agent-accountability-composition <code>-02</code> &#x2197;</a><span class="sp-st">Active Internet-Draft, individual; expires 2027-05-06</span></li>
+      <li><span class="sp-short">Conformance</span><a href="https://datatracker.ietf.org/doc/draft-mih-agent-accountability-conformance/">draft-mih-agent-accountability-conformance <code>-00</code> &#x2197;</a><span class="sp-st">Active Internet-Draft, individual; expires 2027-02-02</span></li>
+      <li><span class="sp-short">CLL</span><a href="https://datatracker.ietf.org/doc/draft-mih-scitt-checkpointed-local-log/">draft-mih-scitt-checkpointed-local-log <code>-02</code> &#x2197;</a><span class="sp-st">Active Internet-Draft, individual; expires 2027-04-17</span></li>
+      <li><span class="sp-short">MMR receipt profile (another author&rsquo;s draft this family builds on)</span><a href="https://datatracker.ietf.org/doc/draft-bryce-cose-receipts-mmr-profile/">draft-bryce-cose-receipts-mmr-profile <code>-03</code> &#x2197;</a><span class="sp-st">Active Internet-Draft, individual; expires 2027-03-23</span></li>
+      <li><span class="sp-short">COSE deterministic encodings</span><a href="https://datatracker.ietf.org/doc/draft-mih-sokolov-cose-deterministic-encodings/">draft-mih-sokolov-cose-deterministic-encodings <code>-00</code> &#x2197;</a><span class="sp-st">Active Internet-Draft, individual; expires 2027-05-02</span></li>
     </ul>
-    <p class="fit-note"><a href="/docs/specifications.html" style="color:var(--accent);text-decoration:none">Vectors and implementations for each draft &rarr;</a></p>
-    <p class="fit-note"><a href="/docs/specifications.html#cited-by" style="color:var(--accent);text-decoration:none">As of 2026-11-07, 35 Internet-Drafts by other authors cite drafts in this family (read from the IETF Datatracker). &rarr;</a></p><!--/chrome:specs-->
+    <p><a class="more" href="/docs/specifications.html">Test vectors for each draft, and who cites them &rarr;</a></p><!--/chrome:specs-->
+  </div>
+</section>
 
-    <p class="fit-note">New here? <a href="/docs/governance.html" style="color:var(--accent);text-decoration:none">Read how the project is governed →</a> · Join the conversation on <a href="https://github.com/action-state-group" style="color:var(--accent);text-decoration:none">GitHub</a>.</p>
+<section id="next">
+  <div class="wrap split">
+    <div>
+      <h2>Verify a capsule</h2>
+      <p>A capsule, an Evidence Bundle or a receipt checks the same way in the browser, on the command line or as a library. Nothing is uploaded.</p>
+      <div class="links">
+        <a class="more" href="/docs/verify-a-capsule.html">Verify in this site &rarr;</a>
+        <a class="more" href="/docs/explore.html">Explore a capsule field by field &rarr;</a>
+      </div>
+    </div>
+    <div>
+      <h2>Implementations</h2>
+      <p>Reference libraries in Python, Go, TypeScript and Rust, and independent projects from other organisations. All listed the same way, each linked to its source.</p>
+      <div class="links">
+        <a class="more" href="/docs/implementations.html">Implementations &rarr;</a>
+        <a class="more" href="https://github.com/action-state-group/agent-action-capsule/tree/main/vectors">Test vectors &#x2197;</a>
+      </div>
+    </div>
+    <div>
+      <h2>Governance</h2>
+      <p>Apache-2.0 code, drafts under the IETF Trust's terms, built to be donated to a neutral foundation. Today there is one steward. The governance page says how that changes.</p>
+      <div class="links">
+        <a class="more" href="/docs/governance.html">Governance &rarr;</a>
+        <a class="more" href="/ip">Patent posture &rarr;</a>
+      </div>
+    </div>
   </div>
 </section>
 
 </main>
-
-<!-- FOOTER -->
 <!--chrome:footer--><footer>
   <div class="wrap">
     <div class="foot-in">
@@ -1020,26 +312,6 @@ capsule-emit verify --store ./capsule-ledger
     <div class="foot-note">Open source &middot; built to be donated &middot; agentactioncapsule.org</div>
   </div>
 </footer><!--/chrome:footer-->
-
-<script>
-(function(){
-  var sw=document.getElementById('sw'); if(!sw) return;
-  sw.classList.add('js');
-  var tabs=sw.querySelectorAll('.sw-tab'), panels=sw.querySelectorAll('.sw-panel');
-  function show(fw){
-    tabs.forEach(function(t){ t.classList.toggle('active', t.dataset.fw===fw); });
-    panels.forEach(function(p){ p.classList.toggle('active', p.dataset.fw===fw); });
-  }
-  tabs.forEach(function(t){ t.addEventListener('click', function(){ show(t.dataset.fw); }); });
-  show('goose');
-  sw.querySelectorAll('.sw-copy').forEach(function(b){
-    b.addEventListener('click', function(){
-      var code=b.parentElement.querySelector('code').innerText;
-      navigator.clipboard.writeText(code).then(function(){ var o=b.textContent; b.textContent='copied'; setTimeout(function(){ b.textContent=o; },1400); });
-    });
-  });
-})();
-</script>
 <!--chrome:js--><script>
 (function(){
   var t=document.querySelector('.nav-toggle'), l=document.getElementById('nav-links');
