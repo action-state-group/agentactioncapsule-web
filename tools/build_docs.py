@@ -227,7 +227,9 @@ def spec_rows_html() -> str:
             continue
         name = d["name"]
         vec = "<br>".join(f'<a class="ln" href="{u}">{label}</a>' for label, u in d["vectors"]) or "&mdash;"
-        imp = "<br>".join(f'<a class="ln" href="#impl-{i}">{i}</a>' for i in d["impls"]) or "&mdash;"
+        live = {i["id"]: i for i in SPECS["implementations"] if not i.get("archived")}
+        imp = "<br>".join(f'<a class="ln" href="/docs/implementations.html#impl-{i}">{_repo_name(live[i])}</a>'
+                          for i in d["impls"] if i in live) or "&mdash;"
         rows.append(
             f'<tr><th>{d["short"]}{dep}<div class="dname"><a class="ln" href="{DT_DOC}{name}/">{name}</a></div>'
             f'<div class="dtitle">{html.escape(dt["title"])}</div></th>'
@@ -236,19 +238,25 @@ def spec_rows_html() -> str:
     return "\n    ".join(rows)
 
 
-def impl_rows_html(independent: bool = False) -> str:
+def _repo_name(i: dict) -> str:
+    """Every row is named the same way: by its repository (owner/name), read from its first link."""
+    return i["links"][0][1].removeprefix("https://github.com/")
+
+
+def impl_rows_html() -> str:
     rows = []
-    for i in SPECS["implementations"]:
-        if bool(i.get("independent")) != independent:
-            continue
+    for i in sorted((i for i in SPECS["implementations"] if not i.get("archived")), key=lambda i: _repo_name(i).lower()):
         drafts = [d["short"] for d in SPECS["drafts"] if i["id"] in d["impls"] and _posted(d)]
         links = "<br>".join(f'<a class="ln" href="{u}">{label}{"" if u.startswith("/") else " &#x2197;"}</a>'
                             for label, u in i["links"])
-        # An independent row is named by its repository (owner/name), read from its first link.
-        name = i["links"][0][1].removeprefix("https://github.com/") if independent else i["id"]
-        rows.append(f'<tr id="impl-{i["id"]}"><th>{name}</th><td>{i["language"]}</td><td>{i["what"]}</td>'
+        rows.append(f'<tr id="impl-{i["id"]}"><th>{_repo_name(i)}</th><td>{i["language"]}</td><td>{i["what"]}</td>'
                     f'<td>{", ".join(drafts) or "&mdash;"}</td><td>{links}</td></tr>')
     return "\n    ".join(rows)
+
+
+def archived_impls_html() -> str:
+    return ", ".join(f'<a class="ln" href="{i["links"][0][1]}">{_repo_name(i)}</a>'
+                     for i in SPECS["implementations"] if i.get("archived"))
 
 
 CITED = DT.get("cited_by") or {"fetched": DT["fetched"], "citers": {}}
@@ -1171,24 +1179,7 @@ PAGES["specifications"] = dict(
 <p>Read from the references the Datatracker parsed from each citing draft&rsquo;s latest revision (last read {CITED["fetched"]} UTC). Not counted: the family&rsquo;s own drafts, and a citation by a draft that shares an author with the draft it cites. A draft that names another only in its text, not in its references, is not seen.</p>
 
 <h2>Implementations</h2>
-<p>Open source, Apache-2.0. Each row links to the code; a claim in a row is one the linked repository or pull request shows.</p>
-<table class="t">
-  <thead><tr><th>Name</th><th>Language</th><th>What it does</th><th>Drafts</th><th>Source</th></tr></thead>
-  <tbody>
-    {impl_rows_html()}
-  </tbody>
-</table>
-
-<h2 id="independent">Independent implementations and interop</h2>
-<p>Code by other people and organisations that implements one of these drafts, runs its vectors, or interoperates with the reference code or the public witness. Each row states only what the linked files show, and names a draft revision where the repository names one; a row is not an endorsement by either side, and each repository carries its own license.</p>
-<table class="t" id="spec-independent">
-  <thead><tr><th>Repository</th><th>Language</th><th>What it shows</th><th>Drafts</th><th>Source</th></tr></thead>
-  <tbody>
-    {impl_rows_html(independent=True)}
-  </tbody>
-</table>
-
-<p>Implemented one of these drafts? Open a pull request on <a class="ln" href="https://github.com/action-state-group/agentactioncapsule-web">this site&rsquo;s repository</a> that adds a row to <code>data/specifications.json</code>, linking the public code.</p>
+<p>Who implements each draft, listed the same way for everyone, is on the <a class="ln" href="/docs/implementations.html">Implementations</a> page.</p>
 """,
 )
 
@@ -1550,6 +1541,44 @@ PAGES["evidence-layer"] = dict(
 
 <h2>Read the drafts</h2>
 <p>{dt_link("draft-mih-agent-evidence-request", "Evidence Request")} &middot; {dt_link("draft-mih-zhang-agent-disclosure-bundle", "Evidence Bundle")} &middot; {dt_link("draft-mih-agent-disclosure-envelope", "disclosure envelope")} &middot; {dt_link("draft-mih-agent-settlement-records", "settlement records")} &middot; {dt_link("draft-mih-agent-evidence-layer", "evidence layer")}</p>
+""",
+)
+
+
+# --- Implementations ----------------------------------------------------------------------------
+# One list, every implementation the same way: named by its repository, alphabetical, each claim one
+# the linked files show. Rows come from data/specifications.json; archived repositories are left out
+# of the table and named in one line below it.
+ADAPTERS = ["Goose", "MCP", "LangChain", "CrewAI", "Hermes", "agentgateway", "ADK", "Agno", "Dapr Agents",
+            "LiteLLM", "LlamaIndex", "Microsoft Agent Framework", "OpenAI Agents", "Strands"]
+
+PAGES["implementations"] = dict(
+    title="Implementations",
+    desc="Every implementation of the Agent Action Capsule drafts we know of, listed the same way and linked to its source.",
+    crumb="Build on it",
+    css="""
+  table.t .dtitle{font-weight:400;font-size:12.5px;color:var(--muted);margin-top:2px;white-space:normal}
+  #impls th:first-child{min-width:190px;white-space:normal;overflow-wrap:anywhere}
+""",
+    body=f"""
+<h1>Implementations</h1>
+<p class="lede">Code that implements one of the drafts, runs their vectors, or interoperates with another implementation. Listed alphabetically by repository, all the same way. A row states only what its linked files show. It is not an endorsement by anyone.</p>
+
+<p>Start from a row's repository. Its README says what it is, how to install it and how to run it. The shared test vectors are the fastest way to check your own: <a class="ln" href="https://github.com/action-state-group/agent-action-capsule/tree/main/vectors">capsule vectors &#x2197;</a>, <a class="ln" href="https://github.com/action-state-group/checkpointed-local-log">CLL vectors &#x2197;</a>, <a class="ln" href="https://github.com/action-state-group/scitt-payload-binding">CPB vectors &#x2197;</a> and the SCITT working group's <a class="ln" href="https://github.com/ietf-wg-scitt/examples">receipt examples &#x2197;</a>.</p>
+
+<table class="t" id="impls">
+  <thead><tr><th>Repository</th><th>Language</th><th>What it does</th><th>Drafts</th><th>Source</th></tr></thead>
+  <tbody>
+    {impl_rows_html()}
+  </tbody>
+</table>
+<p>Archived, and continued inside another row's repository: {archived_impls_html()}.</p>
+
+<h2 id="adapters">Framework adapters</h2>
+<p>One implementation, <a class="ln" href="https://github.com/action-state-group/capsule-emit">capsule-emit</a>, ships thin adapters that seal a capsule from inside an agent framework: {", ".join(ADAPTERS)}. Each adapter's docs and example are in that repository, and its <a class="ln" href="/docs/quickstart.html">quickstart</a> is on this site.</p>
+
+<h2>Add yours</h2>
+<p>Implemented one of these drafts? Open a pull request on <a class="ln" href="https://github.com/action-state-group/agentactioncapsule-web">this site&rsquo;s repository</a> that adds a row to <code>data/specifications.json</code>, linking the public code.</p>
 """,
 )
 
