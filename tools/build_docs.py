@@ -1509,7 +1509,7 @@ def receipt_half_verify_html(h: str = "h2") -> str:
 <figure class="fig"><div class="sc"><img src="/figures/receipt-other-half-verify.svg" width="720" height="400" alt="{SHARED_FIG_ALT}"></div>
 <figcaption>One agent order. Each side keeps its half, the counterparty holds the other, anyone verifies, nobody in the middle.</figcaption></figure>
 <p><strong>What it settles.</strong> A record invented after the fact: both halves were sealed, and their checkpoints registered, before any dispute. A term denied later: the other side holds the signed half.</p>
-<p><strong>What it doesn't.</strong> A false statement made at the time is still false once it's signed. A signature shows who said it, not that it is true. Who is behind a key is the verifier's own policy, not something the record settles.</p>
+<p><strong>What it doesn't.</strong> A false statement made at the time is still false once it's signed. A signature shows who said it, not that it is true. Who is behind a key is the verifier's own policy, not something the record settles. And it can't show something both sides left out.</p>
 """
 
 
