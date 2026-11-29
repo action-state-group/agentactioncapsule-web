@@ -1,0 +1,66 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 720 400" width="720" height="400" role="img" aria-labelledby="fig-t fig-d">
+<title id="fig-t">One agent order: each side keeps its half, anyone verifies, nobody in the middle</title>
+<desc id="fig-d">One agent order between a buyer's side and a seller's side. Each side seals its own record of the order, its receipt, and hands its signed half to the other side, so each side also holds the other half. Both halves commit to a digest of the same terms, which must match. No service sits in the middle. Anyone can verify the two halves offline.</desc>
+<style>
+  text{font-family:Inter,system-ui,-apple-system,'Segoe UI',Roboto,sans-serif;font-size:15px;fill:#0B0E14}
+  .hd{font-weight:600}
+  .mu{fill:#5C6573;font-size:14px}
+  .ok{fill:#127A52;font-weight:600}
+  .box{fill:#FFFFFF;stroke:#0B0E14;stroke-width:1.5}
+  .mine{fill:#EAEEFC;stroke:#3A5BD9;stroke-width:1.5}
+  .theirs{fill:#FFFFFF;stroke:#3A5BD9;stroke-width:1.5;stroke-dasharray:5 4}
+  .ver{fill:#E6F2EC;stroke:#127A52;stroke-width:1.5}
+  .match{fill:#FFFFFF;stroke:#3A5BD9;stroke-width:1.5}
+  .none{fill:none;stroke:#6B7280;stroke-width:1.5;stroke-dasharray:4 4}
+  .ln{fill:none;stroke:#0B0E14;stroke-width:1.5}
+  .lv{fill:none;stroke:#127A52;stroke-width:1.5}
+  .ah{fill:#0B0E14}
+  .av{fill:#127A52}
+</style>
+<defs>
+  <marker id="fig-a" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path class="ah" d="M0 0L10 5L0 10z"/></marker>
+  <marker id="fig-v" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path class="av" d="M0 0L10 5L0 10z"/></marker>
+</defs>
+
+<rect class="box" x="250" y="16" width="220" height="58" rx="10"/>
+<text class="hd" x="360" y="41" text-anchor="middle">One agent order</text>
+<text class="mu" x="360" y="62" text-anchor="middle">the same terms, two sides</text>
+<path class="ln" d="M250 45 H145 V98" marker-end="url(#fig-a)"/>
+<path class="ln" d="M470 45 H575 V98" marker-end="url(#fig-a)"/>
+
+<rect class="box" x="20" y="104" width="250" height="168" rx="12"/>
+<text class="hd" x="38" y="130">Buyer's side</text>
+<rect class="mine" x="38" y="142" width="214" height="54" rx="8"/>
+<text class="hd" x="52" y="164">its receipt</text>
+<text class="mu" x="52" y="184">the buyer's own record</text>
+<rect class="theirs" x="38" y="206" width="214" height="54" rx="8"/>
+<text class="hd" x="52" y="228">the other half</text>
+<text class="mu" x="52" y="248">signed by the seller</text>
+
+<rect class="box" x="450" y="104" width="250" height="168" rx="12"/>
+<text class="hd" x="468" y="130">Seller's side</text>
+<rect class="mine" x="468" y="142" width="214" height="54" rx="8"/>
+<text class="hd" x="482" y="164">its receipt</text>
+<text class="mu" x="482" y="184">the seller's own record</text>
+<rect class="theirs" x="468" y="206" width="214" height="54" rx="8"/>
+<text class="hd" x="482" y="228">the other half</text>
+<text class="mu" x="482" y="248">signed by the buyer</text>
+
+<path class="ln" d="M252 169 C 350 169, 370 233, 466 233" marker-end="url(#fig-a)"/>
+<path class="ln" d="M468 169 C 370 169, 350 233, 254 233" marker-end="url(#fig-a)"/>
+<text class="mu" x="360" y="140" text-anchor="middle">each hands over</text>
+<text class="mu" x="360" y="158" text-anchor="middle">its signed half</text>
+
+<rect class="match" x="300" y="184" width="120" height="32" rx="16"/>
+<text class="hd" x="360" y="205" text-anchor="middle">= must match</text>
+<text class="mu" x="360" y="264" text-anchor="middle">one terms digest</text>
+
+<rect class="none" x="270" y="282" width="180" height="34" rx="6"/>
+<text class="mu" x="360" y="304" text-anchor="middle">nobody in the middle</text>
+
+<path class="lv" d="M145 274 V350 H226" marker-end="url(#fig-v)"/>
+<path class="lv" d="M575 274 V350 H494" marker-end="url(#fig-v)"/>
+<rect class="ver" x="230" y="326" width="260" height="58" rx="10"/>
+<text class="ok" x="360" y="351" text-anchor="middle">&#x2713; Anyone verifies</text>
+<text class="mu" x="360" y="372" text-anchor="middle">both halves, offline, from the bytes</text>
+</svg>

@@ -53,32 +53,35 @@
   article h2{font-size:23px;letter-spacing:-0.4px;font-weight:700;margin:38px 0 12px;padding-top:8px}
   article h3{font-size:17px;font-weight:600;margin:24px 0 8px}
   article p{margin-bottom:14px}
+  article p,article li,article .lede,.callout,.fig figcaption{max-width:66ch}
+  article p,article li,.fig figcaption{text-wrap:pretty}
+  article h1,article h2,article h3{text-wrap:balance}
   article ul,article ol{margin:0 0 16px 22px}
   article li{margin-bottom:7px}
   article a.ln{color:var(--accent);text-decoration:none}
   article a.ln:hover{text-decoration:underline}
   code{font-family:var(--mono);font-size:.88em;background:var(--paper-2);border:1px solid var(--line);border-radius:5px;padding:1px 6px;overflow-wrap:anywhere}
-  pre.code{background:var(--ink);color:#E8ECF4;border-radius:12px;padding:20px;overflow-x:auto;font-family:var(--mono);font-size:13px;line-height:1.7;border:1px solid var(--line-2);margin:6px 0 18px}
+  pre.code{background:var(--ink);color:#E8ECF4;border-radius:12px;padding:20px;overflow-x:auto;white-space:pre-wrap;overflow-wrap:anywhere;font-family:var(--mono);font-size:13px;line-height:1.7;border:1px solid var(--line-2);margin:6px 0 18px}
   pre.code code{background:none;border:none;padding:0;font-size:inherit;color:inherit}
   pre.code .c{color:#7E8AA0} pre.code .s{color:#9DE2B8} pre.code .k{color:#C58AF9}
   pre.code .fn{color:#7FB4FF} pre.code .ok{color:#54D08A;font-weight:600}
   .tw{overflow-x:auto;-webkit-overflow-scrolling:touch;margin:6px 0 20px;border:1px solid var(--line);border-radius:10px}
   table.t{border-collapse:collapse;width:100%;font-size:13.5px}
   table.t th,table.t td{padding:11px 14px;text-align:left;vertical-align:top;border-bottom:1px solid var(--line)}
-  table.t thead th{font-family:var(--mono);font-size:10.5px;letter-spacing:.06em;text-transform:uppercase;color:var(--muted);background:var(--paper-2)}
+  table.t thead th{font-family:var(--mono);font-size:12px;letter-spacing:.06em;text-transform:uppercase;color:var(--muted);background:var(--paper-2)}
   table.t tbody th{font-weight:600;white-space:nowrap}
   table.t tbody td{color:var(--muted)}
   table.t tr:last-child th,table.t tr:last-child td{border-bottom:none}
-  .callout{background:var(--paper-2);border:1px solid var(--line);border-left:3px solid var(--accent);border-radius:8px;padding:14px 18px;font-size:14px;margin:6px 0 20px}
-  .callout.warn{border-left-color:var(--verify)}
-  .callout.deeper{border-left-color:var(--verify);background:var(--verify-soft)}
+  .callout{background:var(--paper-2);border:1px solid var(--line);border-radius:8px;padding:14px 18px;font-size:14px;margin:6px 0 20px}
+  .callout.warn{background:var(--verify-soft)}
+  .callout.deeper{background:var(--verify-soft)}
 
   /* DOCS INDEX CARDS */
   .idx-group{margin-bottom:34px}
   .idx-group h2{font-size:15px;font-family:var(--mono);letter-spacing:1px;text-transform:uppercase;color:var(--muted-2);margin-bottom:14px;font-weight:500}
   .idx-group .note{font-size:14px;color:var(--muted);line-height:1.6;margin:-6px 0 14px}
   .cards{display:grid;grid-template-columns:repeat(2,1fr);gap:14px}
-  .dcard{border:1px solid var(--line);border-radius:12px;padding:20px 22px;background:#fff;text-decoration:none;transition:border-color .15s,transform .15s;display:block}
+  .dcard{border:1px solid var(--line);border-radius:12px;padding:20px 22px;background:#fff;text-decoration:none;transition:border-color 160ms cubic-bezier(.23,1,.32,1),transform 160ms cubic-bezier(.23,1,.32,1);display:block}
   .dcard:hover{border-color:var(--ink);transform:translateY(-2px)}
   .dcard .n{font-size:16px;font-weight:600;letter-spacing:-0.2px;margin-bottom:6px}
   .dcard .d{font-size:13.5px;color:var(--muted)}
@@ -108,7 +111,7 @@
   .side-d .side{position:static;max-height:none;overflow:visible;background:none;border:none;backdrop-filter:none;padding:0}
   .side h2{font-weight:700;line-height:inherit;padding:0;border:0;margin-top:0;font-family:var(--mono);font-size:11px;letter-spacing:1px;text-transform:uppercase;color:var(--muted-2);margin:20px 0 10px}
   .side h2:first-child{margin-top:0}
-  .side a{display:block;font-size:14px;color:var(--muted);text-decoration:none;padding:5px 0 5px 12px;border-left:2px solid var(--line);transition:all .12s}
+  .side a{display:block;font-size:14px;color:var(--muted);text-decoration:none;padding:5px 0 5px 12px;border-left:2px solid var(--line);transition:color 120ms cubic-bezier(.23,1,.32,1),border-color 120ms cubic-bezier(.23,1,.32,1)}
   .side a:hover{color:var(--ink);border-left-color:var(--muted-2)}
   .side a.active{color:var(--accent);border-left-color:var(--accent);font-weight:600}
   .next{display:flex;justify-content:space-between;gap:16px;margin-top:48px;padding-top:24px;border-top:1px solid var(--line);flex-wrap:wrap}
@@ -154,13 +157,12 @@
     <a class="brand" href="/"><span class="glyph"></span> Agent Action Capsule</a>
     <button class="nav-toggle" type="button" aria-expanded="false" aria-controls="nav-links"><span class="bars" aria-hidden="true"></span>Menu</button>
     <div class="nav-links" id="nav-links">
-      <a href="/">Standard</a>
-      <a href="https://witness.agentactioncapsule.org">Transparency Log</a>
-      <a href="https://verify.agentactioncapsule.org">Verifier</a>
-      <a class="active" href="/docs/">Docs</a>
-      <a href="/map/">Map</a>
-      <a class="nav-ghost" href="https://github.com/action-state-group">Source &#x2197;</a>
+      <a href="/docs/">Stories</a>
       <a href="/docs/specifications.html">Specifications</a>
+      <a href="/docs/verify-a-capsule.html">Verify</a>
+      <a class="active" href="/docs/implementations.html">Implementations</a>
+      <a href="/docs/governance.html">Governance</a>
+      <a class="nav-ghost" href="https://github.com/action-state-group">Source &#x2197;</a>
     </div>
   </div>
 </nav><!--/chrome:nav-->
@@ -170,41 +172,28 @@
 <nav class="side" aria-label="Docs">
 <h2>Documentation</h2>
 <a href="/docs/">Overview</a>
-<h2>Use cases</h2>
-<a href="/docs/use-cases.html">Use cases</a>
-<a href="/docs/case-study-mesh-llm.html">Case study: Mesh-LLM</a>
-<h2>Interop</h2>
-<a href="/docs/interop/trace-registry.html">The TRACE Registry</a>
-<h2>Concepts</h2>
-<a href="/docs/witness-landing.html">You've reached a witness</a>
-<a href="/docs/what-is-a-capsule.html">What is a Capsule?</a>
+<h2>Stories</h2>
+<a href="/docs/problem.html">The problem</a>
+<a href="/docs/capsule.html">The capsule</a>
+<a href="/docs/composition.html">Composition</a>
+<a href="/docs/local-log.html">The checkpointed local log</a>
+<a href="/docs/evidence-layer.html">The evidence layer</a>
+<h2>Walkthroughs</h2>
 <a href="/docs/how-it-works.html">How it works</a>
-<a href="/docs/statement-vs-transparency-layer.html">Statement vs transparency layer</a>
-<a href="/docs/what-is-a-transparency-service.html">What is a Transparency Service?</a>
-<a href="/docs/verifiable-data-structures.html">Verifiable Data Structures</a>
-<a href="/docs/how-verification-works.html">How verification works</a>
-<a href="/docs/trust-map.html">Trust map</a>
-<a href="/docs/whats-consequential.html">What's consequential</a>
 <a href="/docs/how-it-composes.html">How it composes</a>
-<a href="/docs/witness-anywhere.html">Witness anywhere</a>
-<h2>Guides</h2>
-<a href="/docs/quickstart.html" class="active">Quickstart</a>
-<a href="/docs/verify-a-capsule.html">Verify a capsule</a>
 <a href="/docs/a2a-ap2-example.html">A2A + AP2 example</a>
-<h2>Live</h2>
+<a href="/docs/case-study-mesh-llm.html">Mesh-LLM</a>
+<h2>Check</h2>
+<a href="/docs/verify-a-capsule.html">Verify a capsule</a>
 <a href="/docs/explore.html">Explore a capsule</a>
 <a href="/docs/log.html">The public log, live</a>
-<h2>Explore the stack</h2>
-<a href="/map/">Map of the stack</a>
-<a href="/explain/">Topic explainers</a>
-<a href="/build/">Build your own evidence layer</a>
+<a href="/docs/witnesses.html">Witness directory</a>
+<h2>Build</h2>
+<a href="/docs/implementations.html">Implementations</a>
+<a href="/docs/quickstart.html" class="active">Quickstart (capsule-emit)</a>
 <h2>Reference</h2>
 <a href="/docs/specifications.html">Specifications</a>
-<a href="/docs/witnesses.html">Witness directory</a>
 <a href="/docs/glossary.html">Glossary</a>
-<a href="/docs/translation.html">Translation (dev/auditor/spec)</a>
-<h2>Extensions</h2>
-<a href="/docs/bilateral.html">Bilateral attestation</a>
 <h2>Project</h2>
 <a href="/docs/governance.html">Governance</a>
 <a href="/ip">Patent posture</a>
@@ -244,7 +233,7 @@ print(cap.capsule_id, cap.signature)   <span class="c"># sealed and signed; reco
 <div class="callout"><strong>Adapter shortcut:</strong> if you use MCP, LangChain, CrewAI, or Goose, a thin adapter seals on every tool call &mdash; the fields above are what every adapter fills in automatically. See the <a class="ln" href="https://github.com/action-state-group/capsule-emit/tree/main/docs/adapters">capsule-emit adapter docs</a>.</div>
 
 <h2>3. Where it's witnessed</h2>
-<p>Every <code>seal()</code> folds the capsule into your ledger's checkpoint stream: roughly every 100 entries (or 15 minutes), a signed checkpoint of the whole ledger &mdash; never capsule content &mdash; is cut. Where it goes is your choice: with no witness named, it stays in your process, self-attested, and <code>seal()</code> prints a one-time notice saying so. Set <code>CAPSULE_WITNESS_URL</code> (or pass <code>witness_url=&hellip;</code>) to the witness you choose &mdash; the public one, a SCITT Transparency Service at <a class="ln" href="https://witness.agentactioncapsule.org">witness.agentactioncapsule.org</a> (<code>CAPSULE_WITNESS_URL=https://witness.agentactioncapsule.org</code>, no signup, no key), or your own. Set <code>CAPSULE_WITNESS=off</code> (or pass <code>witness=False</code>) to seal fully offline and silence the notice. The older per-capsule <em>anchor</em> channel (<code>cap.anchored</code>, <code>anchor=True</code> / <code>CAPSULE_ANCHOR=legacy-on</code>) is a legacy, explicit opt-in kept only as a rollback path &mdash; it has not been the default egress path since 0.5.0. See the <a class="ln" href="https://agentactioncapsule.org/#adopt-ladder">adoption ladder</a> for the full rung-by-rung path.</p>
+<p>Every <code>seal()</code> folds the capsule into your ledger's checkpoint stream: roughly every 100 entries (or 15 minutes), a signed checkpoint of the whole ledger &mdash; never capsule content &mdash; is cut. Where it goes is your choice: with no witness named, it stays in your process, self-attested, and <code>seal()</code> prints a one-time notice saying so. Set <code>CAPSULE_WITNESS_URL</code> (or pass <code>witness_url=&hellip;</code>) to a witness you choose &mdash; the public one, a SCITT Transparency Service at <a class="ln" href="https://witness.agentactioncapsule.org">witness.agentactioncapsule.org</a> (<code>CAPSULE_WITNESS_URL=https://witness.agentactioncapsule.org</code>, no signup, no key), or your own. Set <code>CAPSULE_WITNESS=off</code> (or pass <code>witness=False</code>) to seal fully offline and silence the notice. The older per-capsule <em>anchor</em> channel (<code>cap.anchored</code>, <code>anchor=True</code> / <code>CAPSULE_ANCHOR=legacy-on</code>) is a legacy, explicit opt-in kept only as a rollback path &mdash; it has not been the default egress path since 0.5.0. See the <a class="ln" href="https://agentactioncapsule.org/#adopt-ladder">adoption ladder</a> for the full rung-by-rung path.</p>
 
 <h2>4. Verify</h2>
 <p>Each <code>seal()</code> also writes the sealed capsule to a ledger store directory, <code>./capsule-ledger/</code> by default (its signing key sits beside it as <code>capsule-ledger.signing_key.pem</code>) &mdash; that&rsquo;s what you verify, offline:</p>
@@ -259,7 +248,7 @@ capsule-emit verify --store ./capsule-ledger
 <p>You don&rsquo;t have to call <code>seal()</code> by hand. Thin adapters seal one capsule per tool call across the framework you already use &mdash; MCP / any callable (a decorator), LangChain / LangGraph (a callback), CrewAI (a tool wrap), and <strong>Goose</strong> (companion MCP server or <code>@emitter.tool()</code> decorator, verified against Goose v1.39.0). A gateway integration (<strong>agentgateway</strong>) seals at the chokepoint every consequential action flows through &mdash; one policy point instead of N integrations (via the gateway's <code>mcpGuardrails</code> ExtMcp hook). Any custom loop works via one call at the tool boundary. Per-framework guides: <a class="ln" href="https://github.com/action-state-group/capsule-emit/tree/main/docs/adapters">docs/adapters/</a> &mdash; including the <a class="ln" href="https://github.com/action-state-group/capsule-emit/blob/main/docs/adapters/goose.md">Goose extension</a> and the <a class="ln" href="https://github.com/action-state-group/capsule-emit/blob/main/docs/adapters/agentgateway.md">agentgateway adapter</a>.</p>
 <div class="callout">Next: <a class="ln" href="/docs/verify-a-capsule.html">verify a capsule</a> in detail &mdash; the hosted verifier, command line, and what each check covers.</div>
 <div class="callout deeper"><strong>Go deeper</strong> &mdash; implementation &amp; usage docs in <code>capsule-emit</code>: <a class="ln" href="https://github.com/action-state-group/capsule-emit/blob/main/docs/tutorials/01-your-first-capsule.md">Tutorial: your first capsule &#x2197;</a> &middot; <a class="ln" href="https://github.com/action-state-group/capsule-emit/blob/main/docs/tutorials/02-confirming-and-chaining.md">Confirming &amp; chaining &#x2197;</a></div>
-      <!--chrome:next--><div class="next"><a class="p" href="/docs/witness-anywhere.html"><div class="dir">&#8592; Previous</div><div class="ttl">Witness anywhere</div></a><a class="n" href="/docs/verify-a-capsule.html"><div class="dir">Next &#8594;</div><div class="ttl">Verify a capsule</div></a></div><!--/chrome:next-->
+      <!--chrome:next--><div class="next"><a class="p" href="/docs/implementations.html"><div class="dir">&#8592; Previous</div><div class="ttl">Implementations</div></a><a class="n" href="/docs/specifications.html"><div class="dir">Next &#8594;</div><div class="ttl">Specifications</div></a></div><!--/chrome:next-->
     </article>
   </div>
 </main>
@@ -272,30 +261,19 @@ capsule-emit verify --store ./capsule-ledger
       </div>
       <div class="foot-cols">
         <div class="foot-col">
-          <h2>Standard</h2>
-          <a href="/">Overview</a>
-          <a href="/#compose">Composition</a>
-          <a href="/docs/">Docs</a>
-          <a href="https://canonicalpayloadbinding.org/">Canonical Payload Binding &#x2197;</a>
-          <a href="/talks/lf-aaif-scitt-aac-cll-cpb-2026-09-02.pdf">Talk slides (LF AAIF WG, Sep 2026) &#x2197;</a>
+          <h2>Read</h2>
+          <a href="/docs/">The four stories</a>
+          <a href="/docs/specifications.html">Specifications</a>
+          <a href="/docs/glossary.html">Glossary</a>
+          <a href="https://canonicalpayloadbinding.org/">CPB: Canonicalization Declaration &#x2197;</a>
         </div>
         <div class="foot-col">
           <h2>Internet-Drafts</h2>
-          <a href="/docs/specifications.html">All specifications</a>
-          <a href="https://datatracker.ietf.org/doc/draft-mih-scitt-agent-action-capsule/">AAC &#x2197;</a>
-          <a href="https://datatracker.ietf.org/doc/draft-mih-scitt-agent-action-capsule-sel-disc/">Selective disclosure &#x2197;</a>
-          <a href="https://datatracker.ietf.org/doc/draft-mih-agent-disclosure-envelope/">Disclosure envelope &#x2197;</a>
-          <a href="https://datatracker.ietf.org/doc/draft-mih-zhang-agent-disclosure-bundle/">Evidence Bundle &#x2197;</a>
-          <a href="https://datatracker.ietf.org/doc/draft-mih-agent-evidence-request/">Evidence Request &#x2197;</a>
-          <a href="https://datatracker.ietf.org/doc/draft-mih-agent-evidence-layer/">Evidence layer &#x2197;</a>
-          <a href="https://datatracker.ietf.org/doc/draft-mih-sokolov-scitt-payload-binding/">CPB &#x2197;</a>
-          <a href="https://datatracker.ietf.org/doc/draft-mih-agent-settlement-records/">Settlement records &#x2197;</a>
-          <a href="https://datatracker.ietf.org/doc/draft-mih-agent-bilateral-attestation/">Bilateral attestation &#x2197;</a>
+          <a href="https://datatracker.ietf.org/doc/draft-mih-scitt-agent-action-capsule/">Agent Action Capsule &#x2197;</a>
           <a href="https://datatracker.ietf.org/doc/draft-mih-sato-agent-accountability-composition/">Composition &#x2197;</a>
-          <a href="https://datatracker.ietf.org/doc/draft-mih-agent-accountability-conformance/">Conformance &#x2197;</a>
           <a href="https://datatracker.ietf.org/doc/draft-mih-scitt-checkpointed-local-log/">CLL &#x2197;</a>
-          <a href="https://datatracker.ietf.org/doc/draft-bryce-cose-receipts-mmr-profile/">MMR receipt profile &#x2197;</a>
-          <a href="https://datatracker.ietf.org/doc/draft-mih-sokolov-cose-deterministic-encodings/">COSE deterministic encodings &#x2197;</a>
+          <a href="https://datatracker.ietf.org/doc/draft-mih-agent-evidence-layer/">Evidence layer &#x2197;</a>
+          <a href="/docs/specifications.html">All specifications</a>
         </div>
         <div class="foot-col">
           <h2>Services</h2>
@@ -303,16 +281,17 @@ capsule-emit verify --store ./capsule-ledger
           <a href="https://verify.agentactioncapsule.org">Verifier</a>
         </div>
         <div class="foot-col">
-          <h2>Source</h2>
-          <a href="https://github.com/action-state-group">GitHub &#x2197;</a>
-          <a href="https://github.com/action-state-group/capsule-emit/blob/main/ADOPT.md">Adopters guide &#x2197;</a>
+          <h2>Build</h2>
+          <a href="/docs/implementations.html">Implementations</a>
           <a href="https://github.com/action-state-group/agent-action-capsule/tree/main/vectors">Capsule test vectors &#x2197;</a>
-          <a href="https://github.com/ietf-wg-scitt/examples">SCITT receipt vectors (WG) &#x2197;</a>
+          <a href="https://github.com/ietf-wg-scitt/examples/tree/main/test-vectors/scitt-cose">SCITT receipt vectors (WG) &#x2197;</a>
+          <a href="https://github.com/action-state-group">Source on GitHub &#x2197;</a>
         </div>
         <div class="foot-col">
           <h2>Project</h2>
           <a href="/docs/governance.html">Governance</a>
           <a href="/ip">Patent posture</a>
+          <a href="/talks/lf-aaif-scitt-aac-cll-cpb-2026-09-02.pdf">Talk slides (Sep 2026) &#x2197;</a>
         </div>
       </div>
     </div>

@@ -8,8 +8,8 @@ pages are pre-generated static files.
 
 ```
 index.html              The standard landing (apex)
-docs/index.html         Docs overview
-docs/*.html             8 concept/guide/reference pages
+docs/index.html         The path: the problem, then four stories
+docs/*.html             The stories, verify, implementations, reference and project pages
 tools/build_docs.py     Docs generator (authoring-time only; emits docs/*.html)
 Dockerfile, nginx.conf  nginx:alpine static container, port 8080
 robots.txt, sitemap.xml
@@ -22,10 +22,10 @@ no product or business content. The three neutral surfaces (this site,
 cross-site nav + footer.
 
 **CPB moved out (2026-09-02):** Canonical Payload Binding is a separate spec with its own
-registry and peers beyond AAC; it no longer lives on this site. CPB pages live in
+registry and peers beyond the capsule; it no longer lives on this site. CPB pages live in
 `scitt-payload-binding/site/`, deployed as the `cpb-site` Cloud Run service at
 [canonicalpayloadbinding.org](https://canonicalpayloadbinding.org/). This site only redirects
-`/cpb.html` and `/cpb` out to it (see `nginx.conf`); AAC links to the CPB site like any other
+`/cpb.html` and `/cpb` out to it (see `nginx.conf`); this site links to the CPB site like any other
 registrant would, in the footer only.
 
 ## Run locally

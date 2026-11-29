@@ -43,7 +43,7 @@
         "cites": {
           "draft-mih-sokolov-scitt-payload-binding": "refinfo"
         },
-        "rev": "04",
+        "rev": "06",
         "stream": null,
         "title": "Spend Receipts and Payment Rail Reconciliation for AI Agents"
       },
@@ -78,7 +78,7 @@
           "draft-mih-scitt-agent-action-capsule": "refinfo",
           "draft-mih-sokolov-scitt-payload-binding": "refnorm"
         },
-        "rev": "04",
+        "rev": "05",
         "stream": null,
         "title": "Citing Signed Evaluation Receipts from Existing Envelopes"
       },
@@ -89,7 +89,7 @@
         "cites": {
           "draft-mih-sokolov-scitt-payload-binding": "refinfo"
         },
-        "rev": "03",
+        "rev": "05",
         "stream": null,
         "title": "Requirements and Test Cases for Identifying SCITT Signed Statements"
       },
@@ -123,7 +123,7 @@
         "cites": {
           "draft-mih-scitt-checkpointed-local-log": "refinfo"
         },
-        "rev": "02",
+        "rev": "03",
         "stream": null,
         "title": "Verifiable AI Provenance Framework (VAP): An Architectural Framework for Auditable AI Decision Trails"
       },
@@ -157,11 +157,23 @@
           "draft-mih-sato-agent-accountability-composition": "refinfo",
           "draft-mih-scitt-agent-action-capsule": "refinfo",
           "draft-mih-scitt-checkpointed-local-log": "refinfo",
+          "draft-mih-sokolov-cose-deterministic-encodings": "refinfo",
           "draft-mih-sokolov-scitt-payload-binding": "refnorm"
+        },
+        "rev": "03",
+        "stream": null,
+        "title": "Decision Provenance for SCITT: binding software releases and agent actions to the decisions behind them"
+      },
+      "draft-malhotra-scitt-oar": {
+        "authors": [
+          "168527"
+        ],
+        "cites": {
+          "draft-mih-scitt-agent-action-capsule": "refinfo"
         },
         "rev": "01",
         "stream": null,
-        "title": "Decision Provenance for SCITT: binding software releases and agent actions to the decisions behind them"
+        "title": "Open Action Record (OAR): Authority, Approval and Outcome Evidence for AI Agent Actions"
       },
       "draft-milan-agent-decision-commitment": {
         "authors": [
@@ -176,6 +188,39 @@
         "rev": "00",
         "stream": null,
         "title": "Agent Decision Commitments for Payments"
+      },
+      "draft-molas-agent-principal-refs": {
+        "authors": [
+          "168526"
+        ],
+        "cites": {
+          "draft-mih-sato-agent-accountability-composition": "refinfo"
+        },
+        "rev": "00",
+        "stream": null,
+        "title": "Accountable Principal References for Delegated Agent Requests: Properties and Evaluation"
+      },
+      "draft-moore-scitt-ciris-trace": {
+        "authors": [
+          "167543"
+        ],
+        "cites": {
+          "draft-mih-scitt-agent-action-capsule": "refinfo"
+        },
+        "rev": "00",
+        "stream": null,
+        "title": "Signed Reasoning Traces of CIRIS Agents"
+      },
+      "draft-moore-scitt-ciris-trace-context": {
+        "authors": [
+          "167543"
+        ],
+        "cites": {
+          "draft-mih-scitt-agent-action-capsule": "refinfo"
+        },
+        "rev": "00",
+        "stream": null,
+        "title": "Context Manifests for the CIRIS Agent Trace: Prompt Context Provenance for AI Agent Decision Traces"
       },
       "draft-nassar-agentproto-trail": {
         "authors": [
@@ -198,18 +243,20 @@
           "draft-mih-scitt-agent-action-capsule": "refinfo",
           "draft-mih-scitt-checkpointed-local-log": "refinfo"
         },
-        "rev": "02",
+        "rev": "03",
         "stream": null,
         "title": "P10 Underdetermination Profile: Adjudication Statements over SCITT"
       },
       "draft-newton-agreement-evidence": {
         "authors": [
-          "166905"
+          "166905",
+          "168484",
+          "168485"
         ],
         "cites": {
           "draft-mih-agent-bilateral-attestation": "refinfo"
         },
-        "rev": "00",
+        "rev": "01",
         "stream": null,
         "title": "Agreement Evidence for Multi-Party Agent Negotiation"
       },
@@ -314,6 +361,30 @@
         "stream": null,
         "title": "AXES: A Recomputable Evidence Envelope for Autonomous Execution"
       },
+      "draft-sato-agent-accountability-refarch": {
+        "authors": [
+          "162704"
+        ],
+        "cites": {
+          "draft-mih-agent-evidence-request": "refinfo",
+          "draft-mih-scitt-agent-action-capsule": "refinfo",
+          "draft-mih-scitt-checkpointed-local-log": "refinfo"
+        },
+        "rev": "02",
+        "stream": null,
+        "title": "AI Audit Reference Architecture for Post-Hoc Agent Accountability"
+      },
+      "draft-saurabh-asp-framework": {
+        "authors": [
+          "168770"
+        ],
+        "cites": {
+          "draft-mih-agent-settlement-records": "refinfo"
+        },
+        "rev": "00",
+        "stream": null,
+        "title": "Agent Settlement Protocol (ASP)"
+      },
       "draft-schrock-kintzele-grid-curtailment": {
         "authors": [
           "163567",
@@ -405,11 +476,34 @@
           "167557"
         ],
         "cites": {
+          "draft-mih-agent-accountability-conformance": "refinfo",
           "draft-mih-scitt-agent-action-capsule": "refinfo"
+        },
+        "rev": "04",
+        "stream": null,
+        "title": "Verdict Records: Results on Claims that Cite Receipts as Evidence"
+      },
+      "draft-xg-payment-dispute-profile": {
+        "authors": [
+          "168354"
+        ],
+        "cites": {
+          "draft-mih-agent-settlement-records": "refinfo"
         },
         "rev": "02",
         "stream": null,
-        "title": "Verdict Records: Results on Claims that Cite Receipts as Evidence"
+        "title": "Card-Scheme Dispute Evidence Profile of Signed Decision Receipts"
+      },
+      "draft-zhao-scitt-state-comparison-binding": {
+        "authors": [
+          "167522"
+        ],
+        "cites": {
+          "draft-mih-scitt-agent-action-capsule": "refinfo"
+        },
+        "rev": "00",
+        "stream": null,
+        "title": "State-Comparison Binding for Action Records"
       }
     },
     "excluded": {
@@ -433,20 +527,23 @@
         "draft-mih-scitt-agent-action-capsule": "shares an author with the cited draft",
         "draft-mih-sokolov-scitt-payload-binding": "shares an author with the cited draft"
       },
+      "draft-sato-agent-accountability-refarch": {
+        "draft-mih-sato-agent-accountability-composition": "shares an author with the cited draft"
+      },
       "draft-sato-soos-gar": {
         "draft-mih-sato-agent-accountability-composition": "shares an author with the cited draft"
       }
     },
-    "fetched": "2026-11-07"
+    "fetched": "2026-11-29"
   },
   "drafts": {
     "draft-bryce-cose-receipts-mmr-profile": {
-      "expires": "2027-03-23",
-      "rev": "03",
-      "state": "Active",
-      "stream": null,
+      "expires": "2027-05-25",
+      "rev": "05",
+      "state": "Replaced",
+      "stream": "IETF",
       "title": "COSE Receipts for MMRs",
-      "updated": "2026-09-19"
+      "updated": "2026-11-21"
     },
     "draft-mih-agent-accountability-conformance": {
       "expires": "2027-02-02",
@@ -473,28 +570,28 @@
       "updated": "2026-09-27"
     },
     "draft-mih-agent-evidence-layer": {
-      "expires": "2027-04-08",
-      "rev": "00",
+      "expires": "2027-05-30",
+      "rev": "01",
       "state": "Active",
       "stream": null,
       "title": "Evidence Layer",
-      "updated": "2026-10-05"
+      "updated": "2026-11-26"
     },
     "draft-mih-agent-evidence-request": {
-      "expires": "2027-05-04",
-      "rev": "02",
+      "expires": "2027-05-26",
+      "rev": "03",
       "state": "Active",
       "stream": null,
       "title": "An Interaction Model for Requesting Verifiable Evidence",
-      "updated": "2026-10-31"
+      "updated": "2026-11-22"
     },
     "draft-mih-agent-settlement-records": {
-      "expires": "2027-04-05",
-      "rev": "00",
+      "expires": "2027-05-30",
+      "rev": "01",
       "state": "Active",
       "stream": null,
       "title": "Two-Party Settlement Records for Agent Payments",
-      "updated": "2026-10-02"
+      "updated": "2026-11-26"
     },
     "draft-mih-sato-agent-accountability-composition": {
       "expires": "2027-05-06",
@@ -505,12 +602,12 @@
       "updated": "2026-11-02"
     },
     "draft-mih-scitt-agent-action-capsule": {
-      "expires": "2027-03-31",
-      "rev": "05",
+      "expires": "2027-05-30",
+      "rev": "06",
       "state": "Active",
       "stream": null,
       "title": "An Agent Action Capsule Profile for SCITT",
-      "updated": "2026-09-27"
+      "updated": "2026-11-26"
     },
     "draft-mih-scitt-agent-action-capsule-sel-disc": {
       "expires": "2026-12-21",
@@ -529,12 +626,12 @@
       "updated": "2026-10-14"
     },
     "draft-mih-sokolov-cose-deterministic-encodings": {
-      "expires": "2027-05-02",
-      "rev": "00",
+      "expires": "2027-05-27",
+      "rev": "04",
       "state": "Active",
       "stream": null,
       "title": "Deterministic Encodings for COSE",
-      "updated": "2026-10-29"
+      "updated": "2026-11-23"
     },
     "draft-mih-sokolov-scitt-payload-binding": {
       "expires": "2027-04-29",
@@ -545,13 +642,13 @@
       "updated": "2026-10-26"
     },
     "draft-mih-zhang-agent-disclosure-bundle": {
-      "expires": "2027-05-05",
-      "rev": "02",
+      "expires": "2027-05-30",
+      "rev": "03",
       "state": "Active",
       "stream": null,
       "title": "AAC Evidence Bundle",
-      "updated": "2026-11-01"
+      "updated": "2026-11-26"
     }
   },
-  "fetched": "2026-11-07"
+  "fetched": "2026-11-29"
 }

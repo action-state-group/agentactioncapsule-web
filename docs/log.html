@@ -105,7 +105,7 @@
   .side-d .side{position:static;max-height:none;overflow:visible;background:none;border:none;backdrop-filter:none;padding:0}
   .side h2{font-weight:700;line-height:inherit;padding:0;border:0;margin-top:0;font-family:var(--mono);font-size:11px;letter-spacing:1px;text-transform:uppercase;color:var(--muted-2);margin:20px 0 10px}
   .side h2:first-child{margin-top:0}
-  .side a{display:block;font-size:14px;color:var(--muted);text-decoration:none;padding:5px 0 5px 12px;border-left:2px solid var(--line);transition:all .12s}
+  .side a{display:block;font-size:14px;color:var(--muted);text-decoration:none;padding:5px 0 5px 12px;border-left:2px solid var(--line);transition:color 120ms cubic-bezier(.23,1,.32,1),border-color 120ms cubic-bezier(.23,1,.32,1)}
   .side a:hover{color:var(--ink);border-left-color:var(--muted-2)}
   .side a.active{color:var(--accent);border-left-color:var(--accent);font-weight:600}
   .next{display:flex;justify-content:space-between;gap:16px;margin-top:48px;padding-top:24px;border-top:1px solid var(--line);flex-wrap:wrap}
@@ -151,13 +151,12 @@
     <a class="brand" href="/"><span class="glyph"></span> Agent Action Capsule</a>
     <button class="nav-toggle" type="button" aria-expanded="false" aria-controls="nav-links"><span class="bars" aria-hidden="true"></span>Menu</button>
     <div class="nav-links" id="nav-links">
-      <a href="/">Standard</a>
-      <a href="https://witness.agentactioncapsule.org">Transparency Log</a>
-      <a href="https://verify.agentactioncapsule.org">Verifier</a>
-      <a class="active" href="/docs/">Docs</a>
-      <a href="/map/">Map</a>
-      <a class="nav-ghost" href="https://github.com/action-state-group">Source &#x2197;</a>
+      <a href="/docs/">Stories</a>
       <a href="/docs/specifications.html">Specifications</a>
+      <a class="active" href="/docs/verify-a-capsule.html">Verify</a>
+      <a href="/docs/implementations.html">Implementations</a>
+      <a href="/docs/governance.html">Governance</a>
+      <a class="nav-ghost" href="https://github.com/action-state-group">Source &#x2197;</a>
     </div>
   </div>
 </nav><!--/chrome:nav-->
@@ -192,7 +191,7 @@
       <p id="fbBody">This page loads recent records live from the public witness. If the live feed can't load here yet, the log is still public and running now — open it at <a href="https://witness.agentactioncapsule.org">witness.agentactioncapsule.org ↗</a>, or verify any receipt at <a href="https://verify.agentactioncapsule.org">verify.agentactioncapsule.org ↗</a>.</p>
     </div>
 
-    <p class="note">This view reads the witness's public, read-only endpoints (<span class="mono">/anchor/sth</span>, <span class="mono">/anchor/transparency-log</span>) directly in your browser and refreshes on its own. Nothing here is stored or fabricated — if the live feed can't load, it says so rather than showing placeholder data.</p>
+    <p class="note">This view reads witness.agentactioncapsule.org's public, read-only endpoints (<span class="mono">/anchor/sth</span>, <span class="mono">/anchor/transparency-log</span>) directly in your browser and refreshes on its own. Nothing here is stored or fabricated — if the live feed can't load, it says so rather than showing placeholder data.</p>
   </div>
 </section>
 
@@ -207,30 +206,19 @@
       </div>
       <div class="foot-cols">
         <div class="foot-col">
-          <h2>Standard</h2>
-          <a href="/">Overview</a>
-          <a href="/#compose">Composition</a>
-          <a href="/docs/">Docs</a>
-          <a href="https://canonicalpayloadbinding.org/">Canonical Payload Binding &#x2197;</a>
-          <a href="/talks/lf-aaif-scitt-aac-cll-cpb-2026-09-02.pdf">Talk slides (LF AAIF WG, Sep 2026) &#x2197;</a>
+          <h2>Read</h2>
+          <a href="/docs/">The four stories</a>
+          <a href="/docs/specifications.html">Specifications</a>
+          <a href="/docs/glossary.html">Glossary</a>
+          <a href="https://canonicalpayloadbinding.org/">CPB: Canonicalization Declaration &#x2197;</a>
         </div>
         <div class="foot-col">
           <h2>Internet-Drafts</h2>
-          <a href="/docs/specifications.html">All specifications</a>
-          <a href="https://datatracker.ietf.org/doc/draft-mih-scitt-agent-action-capsule/">AAC &#x2197;</a>
-          <a href="https://datatracker.ietf.org/doc/draft-mih-scitt-agent-action-capsule-sel-disc/">Selective disclosure &#x2197;</a>
-          <a href="https://datatracker.ietf.org/doc/draft-mih-agent-disclosure-envelope/">Disclosure envelope &#x2197;</a>
-          <a href="https://datatracker.ietf.org/doc/draft-mih-zhang-agent-disclosure-bundle/">Evidence Bundle &#x2197;</a>
-          <a href="https://datatracker.ietf.org/doc/draft-mih-agent-evidence-request/">Evidence Request &#x2197;</a>
-          <a href="https://datatracker.ietf.org/doc/draft-mih-agent-evidence-layer/">Evidence layer &#x2197;</a>
-          <a href="https://datatracker.ietf.org/doc/draft-mih-sokolov-scitt-payload-binding/">CPB &#x2197;</a>
-          <a href="https://datatracker.ietf.org/doc/draft-mih-agent-settlement-records/">Settlement records &#x2197;</a>
-          <a href="https://datatracker.ietf.org/doc/draft-mih-agent-bilateral-attestation/">Bilateral attestation &#x2197;</a>
+          <a href="https://datatracker.ietf.org/doc/draft-mih-scitt-agent-action-capsule/">Agent Action Capsule &#x2197;</a>
           <a href="https://datatracker.ietf.org/doc/draft-mih-sato-agent-accountability-composition/">Composition &#x2197;</a>
-          <a href="https://datatracker.ietf.org/doc/draft-mih-agent-accountability-conformance/">Conformance &#x2197;</a>
           <a href="https://datatracker.ietf.org/doc/draft-mih-scitt-checkpointed-local-log/">CLL &#x2197;</a>
-          <a href="https://datatracker.ietf.org/doc/draft-bryce-cose-receipts-mmr-profile/">MMR receipt profile &#x2197;</a>
-          <a href="https://datatracker.ietf.org/doc/draft-mih-sokolov-cose-deterministic-encodings/">COSE deterministic encodings &#x2197;</a>
+          <a href="https://datatracker.ietf.org/doc/draft-mih-agent-evidence-layer/">Evidence layer &#x2197;</a>
+          <a href="/docs/specifications.html">All specifications</a>
         </div>
         <div class="foot-col">
           <h2>Services</h2>
@@ -238,16 +226,17 @@
           <a href="https://verify.agentactioncapsule.org">Verifier</a>
         </div>
         <div class="foot-col">
-          <h2>Source</h2>
-          <a href="https://github.com/action-state-group">GitHub &#x2197;</a>
-          <a href="https://github.com/action-state-group/capsule-emit/blob/main/ADOPT.md">Adopters guide &#x2197;</a>
+          <h2>Build</h2>
+          <a href="/docs/implementations.html">Implementations</a>
           <a href="https://github.com/action-state-group/agent-action-capsule/tree/main/vectors">Capsule test vectors &#x2197;</a>
-          <a href="https://github.com/ietf-wg-scitt/examples">SCITT receipt vectors (WG) &#x2197;</a>
+          <a href="https://github.com/ietf-wg-scitt/examples/tree/main/test-vectors/scitt-cose">SCITT receipt vectors (WG) &#x2197;</a>
+          <a href="https://github.com/action-state-group">Source on GitHub &#x2197;</a>
         </div>
         <div class="foot-col">
           <h2>Project</h2>
           <a href="/docs/governance.html">Governance</a>
           <a href="/ip">Patent posture</a>
+          <a href="/talks/lf-aaif-scitt-aac-cll-cpb-2026-09-02.pdf">Talk slides (Sep 2026) &#x2197;</a>
         </div>
       </div>
     </div>
@@ -269,7 +258,7 @@
     document.getElementById("stats").style.display="none";document.getElementById("live").style.display="none";
     document.getElementById("fallback").style.display="block";document.getElementById("liveword").textContent="public log";
     document.getElementById("fbTitle").textContent="The log is live — open it on the transparency service";
-    document.getElementById("fbBody").innerHTML="The live feed couldn't load here yet (the witness doesn't permit cross-origin reads from this page). The log is public and running now — open it directly at <a href=\""+WITNESS+"\">witness.agentactioncapsule.org ↗</a>, or check any receipt at <a href=\"https://verify.agentactioncapsule.org\">verify.agentactioncapsule.org ↗</a>.";
+    document.getElementById("fbBody").innerHTML="The live feed couldn't load here yet (the witness service doesn't permit cross-origin reads from this page). The log is public and running now — open it directly at <a href=\""+WITNESS+"\">witness.agentactioncapsule.org ↗</a>, or check any receipt at <a href=\"https://verify.agentactioncapsule.org\">verify.agentactioncapsule.org ↗</a>.";
   }
 
   function renderFeed(entries){

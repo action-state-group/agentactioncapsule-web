@@ -53,32 +53,35 @@
   article h2{font-size:23px;letter-spacing:-0.4px;font-weight:700;margin:38px 0 12px;padding-top:8px}
   article h3{font-size:17px;font-weight:600;margin:24px 0 8px}
   article p{margin-bottom:14px}
+  article p,article li,article .lede,.callout,.fig figcaption{max-width:66ch}
+  article p,article li,.fig figcaption{text-wrap:pretty}
+  article h1,article h2,article h3{text-wrap:balance}
   article ul,article ol{margin:0 0 16px 22px}
   article li{margin-bottom:7px}
   article a.ln{color:var(--accent);text-decoration:none}
   article a.ln:hover{text-decoration:underline}
   code{font-family:var(--mono);font-size:.88em;background:var(--paper-2);border:1px solid var(--line);border-radius:5px;padding:1px 6px;overflow-wrap:anywhere}
-  pre.code{background:var(--ink);color:#E8ECF4;border-radius:12px;padding:20px;overflow-x:auto;font-family:var(--mono);font-size:13px;line-height:1.7;border:1px solid var(--line-2);margin:6px 0 18px}
+  pre.code{background:var(--ink);color:#E8ECF4;border-radius:12px;padding:20px;overflow-x:auto;white-space:pre-wrap;overflow-wrap:anywhere;font-family:var(--mono);font-size:13px;line-height:1.7;border:1px solid var(--line-2);margin:6px 0 18px}
   pre.code code{background:none;border:none;padding:0;font-size:inherit;color:inherit}
   pre.code .c{color:#7E8AA0} pre.code .s{color:#9DE2B8} pre.code .k{color:#C58AF9}
   pre.code .fn{color:#7FB4FF} pre.code .ok{color:#54D08A;font-weight:600}
   .tw{overflow-x:auto;-webkit-overflow-scrolling:touch;margin:6px 0 20px;border:1px solid var(--line);border-radius:10px}
   table.t{border-collapse:collapse;width:100%;font-size:13.5px}
   table.t th,table.t td{padding:11px 14px;text-align:left;vertical-align:top;border-bottom:1px solid var(--line)}
-  table.t thead th{font-family:var(--mono);font-size:10.5px;letter-spacing:.06em;text-transform:uppercase;color:var(--muted);background:var(--paper-2)}
+  table.t thead th{font-family:var(--mono);font-size:12px;letter-spacing:.06em;text-transform:uppercase;color:var(--muted);background:var(--paper-2)}
   table.t tbody th{font-weight:600;white-space:nowrap}
   table.t tbody td{color:var(--muted)}
   table.t tr:last-child th,table.t tr:last-child td{border-bottom:none}
-  .callout{background:var(--paper-2);border:1px solid var(--line);border-left:3px solid var(--accent);border-radius:8px;padding:14px 18px;font-size:14px;margin:6px 0 20px}
-  .callout.warn{border-left-color:var(--verify)}
-  .callout.deeper{border-left-color:var(--verify);background:var(--verify-soft)}
+  .callout{background:var(--paper-2);border:1px solid var(--line);border-radius:8px;padding:14px 18px;font-size:14px;margin:6px 0 20px}
+  .callout.warn{background:var(--verify-soft)}
+  .callout.deeper{background:var(--verify-soft)}
 
   /* DOCS INDEX CARDS */
   .idx-group{margin-bottom:34px}
   .idx-group h2{font-size:15px;font-family:var(--mono);letter-spacing:1px;text-transform:uppercase;color:var(--muted-2);margin-bottom:14px;font-weight:500}
   .idx-group .note{font-size:14px;color:var(--muted);line-height:1.6;margin:-6px 0 14px}
   .cards{display:grid;grid-template-columns:repeat(2,1fr);gap:14px}
-  .dcard{border:1px solid var(--line);border-radius:12px;padding:20px 22px;background:#fff;text-decoration:none;transition:border-color .15s,transform .15s;display:block}
+  .dcard{border:1px solid var(--line);border-radius:12px;padding:20px 22px;background:#fff;text-decoration:none;transition:border-color 160ms cubic-bezier(.23,1,.32,1),transform 160ms cubic-bezier(.23,1,.32,1);display:block}
   .dcard:hover{border-color:var(--ink);transform:translateY(-2px)}
   .dcard .n{font-size:16px;font-weight:600;letter-spacing:-0.2px;margin-bottom:6px}
   .dcard .d{font-size:13.5px;color:var(--muted)}
@@ -108,7 +111,7 @@
   .side-d .side{position:static;max-height:none;overflow:visible;background:none;border:none;backdrop-filter:none;padding:0}
   .side h2{font-weight:700;line-height:inherit;padding:0;border:0;margin-top:0;font-family:var(--mono);font-size:11px;letter-spacing:1px;text-transform:uppercase;color:var(--muted-2);margin:20px 0 10px}
   .side h2:first-child{margin-top:0}
-  .side a{display:block;font-size:14px;color:var(--muted);text-decoration:none;padding:5px 0 5px 12px;border-left:2px solid var(--line);transition:all .12s}
+  .side a{display:block;font-size:14px;color:var(--muted);text-decoration:none;padding:5px 0 5px 12px;border-left:2px solid var(--line);transition:color 120ms cubic-bezier(.23,1,.32,1),border-color 120ms cubic-bezier(.23,1,.32,1)}
   .side a:hover{color:var(--ink);border-left-color:var(--muted-2)}
   .side a.active{color:var(--accent);border-left-color:var(--accent);font-weight:600}
   .next{display:flex;justify-content:space-between;gap:16px;margin-top:48px;padding-top:24px;border-top:1px solid var(--line);flex-wrap:wrap}
@@ -154,13 +157,12 @@
     <a class="brand" href="/"><span class="glyph"></span> Agent Action Capsule</a>
     <button class="nav-toggle" type="button" aria-expanded="false" aria-controls="nav-links"><span class="bars" aria-hidden="true"></span>Menu</button>
     <div class="nav-links" id="nav-links">
-      <a href="/">Standard</a>
-      <a href="https://witness.agentactioncapsule.org">Transparency Log</a>
-      <a href="https://verify.agentactioncapsule.org">Verifier</a>
-      <a class="active" href="/docs/">Docs</a>
-      <a href="/map/">Map</a>
-      <a class="nav-ghost" href="https://github.com/action-state-group">Source &#x2197;</a>
+      <a href="/docs/">Stories</a>
       <a href="/docs/specifications.html">Specifications</a>
+      <a class="active" href="/docs/verify-a-capsule.html">Verify</a>
+      <a href="/docs/implementations.html">Implementations</a>
+      <a href="/docs/governance.html">Governance</a>
+      <a class="nav-ghost" href="https://github.com/action-state-group">Source &#x2197;</a>
     </div>
   </div>
 </nav><!--/chrome:nav-->
@@ -170,41 +172,28 @@
 <nav class="side" aria-label="Docs">
 <h2>Documentation</h2>
 <a href="/docs/">Overview</a>
-<h2>Use cases</h2>
-<a href="/docs/use-cases.html">Use cases</a>
-<a href="/docs/case-study-mesh-llm.html">Case study: Mesh-LLM</a>
-<h2>Interop</h2>
-<a href="/docs/interop/trace-registry.html">The TRACE Registry</a>
-<h2>Concepts</h2>
-<a href="/docs/witness-landing.html">You've reached a witness</a>
-<a href="/docs/what-is-a-capsule.html">What is a Capsule?</a>
+<h2>Stories</h2>
+<a href="/docs/problem.html">The problem</a>
+<a href="/docs/capsule.html">The capsule</a>
+<a href="/docs/composition.html">Composition</a>
+<a href="/docs/local-log.html">The checkpointed local log</a>
+<a href="/docs/evidence-layer.html">The evidence layer</a>
+<h2>Walkthroughs</h2>
 <a href="/docs/how-it-works.html">How it works</a>
-<a href="/docs/statement-vs-transparency-layer.html">Statement vs transparency layer</a>
-<a href="/docs/what-is-a-transparency-service.html">What is a Transparency Service?</a>
-<a href="/docs/verifiable-data-structures.html">Verifiable Data Structures</a>
-<a href="/docs/how-verification-works.html">How verification works</a>
-<a href="/docs/trust-map.html">Trust map</a>
-<a href="/docs/whats-consequential.html">What's consequential</a>
 <a href="/docs/how-it-composes.html">How it composes</a>
-<a href="/docs/witness-anywhere.html">Witness anywhere</a>
-<h2>Guides</h2>
-<a href="/docs/quickstart.html">Quickstart</a>
-<a href="/docs/verify-a-capsule.html">Verify a capsule</a>
 <a href="/docs/a2a-ap2-example.html">A2A + AP2 example</a>
-<h2>Live</h2>
+<a href="/docs/case-study-mesh-llm.html">Mesh-LLM</a>
+<h2>Check</h2>
+<a href="/docs/verify-a-capsule.html">Verify a capsule</a>
 <a href="/docs/explore.html">Explore a capsule</a>
 <a href="/docs/log.html">The public log, live</a>
-<h2>Explore the stack</h2>
-<a href="/map/">Map of the stack</a>
-<a href="/explain/">Topic explainers</a>
-<a href="/build/">Build your own evidence layer</a>
+<a href="/docs/witnesses.html" class="active">Witness directory</a>
+<h2>Build</h2>
+<a href="/docs/implementations.html">Implementations</a>
+<a href="/docs/quickstart.html">Quickstart (capsule-emit)</a>
 <h2>Reference</h2>
 <a href="/docs/specifications.html">Specifications</a>
-<a href="/docs/witnesses.html" class="active">Witness directory</a>
 <a href="/docs/glossary.html">Glossary</a>
-<a href="/docs/translation.html">Translation (dev/auditor/spec)</a>
-<h2>Extensions</h2>
-<a href="/docs/bilateral.html">Bilateral attestation</a>
 <h2>Project</h2>
 <a href="/docs/governance.html">Governance</a>
 <a href="/ip">Patent posture</a>
@@ -236,7 +225,7 @@
   </tbody>
 </table></div>
 <p>The grade is a label the service puts in its own Receipt, and a verifier reads it only from a Receipt that verifies. It says what that one service checked. Some Receipts carry no grade: the reference witness, <code>capsule-anchor</code>, grades only checkpoints from logs enrolled with it, <code>mmr-verified</code> for a native CLL log and <code>countersigned-observed</code> for a foreign one whose accumulator it cannot check, and never checks a consistency proof for a foreign log.</p>
-<p>A grade is not a refusal. Under the <a class="ln" href="https://github.com/action-state-group/capsule-anchor/blob/main/OPERATOR_GUIDE.md#registration-policy">published policy</a>, a checkpoint from a log the service has never seen registers without a consistency check, because there is nothing yet to be consistent with. A later checkpoint that carries no consistency proof can also register, at a lower grade than one whose proof was checked, unless the service is set to refuse it. A checkpoint whose proof does not verify is refused.</p>
+<p>A grade is not a refusal. Under the <a class="ln" href="https://github.com/action-state-group/capsule-anchor/blob/main/OPERATOR_GUIDE.md#registration-policy">published policy</a>, a checkpoint from a log the service has never seen registers without a consistency check, because there is nothing yet to be consistent with. A later checkpoint that carries no consistency proof can also register, at a lower grade than one whose proof was checked, unless the service is set to refuse it. That is this service&rsquo;s own policy, and it is looser than CLL -02 &sect;4.5, under which such a checkpoint is refused. A checkpoint whose proof does not verify is refused.</p>
 <p>A Rekor entry is always <code>countersigned-observed</code>: Rekor records that the bytes existed, signed by the log&rsquo;s key, at Rekor&rsquo;s integrated time, and never checks the log&rsquo;s consistency.</p>
 
 <h2>Using more than one</h2>
@@ -247,7 +236,7 @@
 <h2>Adding a row</h2>
 <p>Open a pull request that adds one row to <a class="ln" href="https://github.com/action-state-group/capsule-emit/blob/main/witnesses.json"><code>witnesses.json</code> &#x2197;</a> in <code>capsule-emit</code>, using its directory-row template. The fields are described in <a class="ln" href="https://github.com/action-state-group/capsule-emit/blob/main/docs/schemas/witnesses.schema.json">the schema &#x2197;</a>.</p>
 
-      <!--chrome:next--><div class="next"><a class="p" href="/docs/specifications.html"><div class="dir">&#8592; Previous</div><div class="ttl">Specifications</div></a><a class="n" href="/docs/glossary.html"><div class="dir">Next &#8594;</div><div class="ttl">Glossary</div></a></div><!--/chrome:next-->
+      <!--chrome:next--><div class="next"><a class="p" href="/docs/log.html"><div class="dir">&#8592; Previous</div><div class="ttl">The public log, live</div></a><a class="n" href="/docs/implementations.html"><div class="dir">Next &#8594;</div><div class="ttl">Implementations</div></a></div><!--/chrome:next-->
     </article>
   </div>
 </main>
@@ -260,30 +249,19 @@
       </div>
       <div class="foot-cols">
         <div class="foot-col">
-          <h2>Standard</h2>
-          <a href="/">Overview</a>
-          <a href="/#compose">Composition</a>
-          <a href="/docs/">Docs</a>
-          <a href="https://canonicalpayloadbinding.org/">Canonical Payload Binding &#x2197;</a>
-          <a href="/talks/lf-aaif-scitt-aac-cll-cpb-2026-09-02.pdf">Talk slides (LF AAIF WG, Sep 2026) &#x2197;</a>
+          <h2>Read</h2>
+          <a href="/docs/">The four stories</a>
+          <a href="/docs/specifications.html">Specifications</a>
+          <a href="/docs/glossary.html">Glossary</a>
+          <a href="https://canonicalpayloadbinding.org/">CPB: Canonicalization Declaration &#x2197;</a>
         </div>
         <div class="foot-col">
           <h2>Internet-Drafts</h2>
-          <a href="/docs/specifications.html">All specifications</a>
-          <a href="https://datatracker.ietf.org/doc/draft-mih-scitt-agent-action-capsule/">AAC &#x2197;</a>
-          <a href="https://datatracker.ietf.org/doc/draft-mih-scitt-agent-action-capsule-sel-disc/">Selective disclosure &#x2197;</a>
-          <a href="https://datatracker.ietf.org/doc/draft-mih-agent-disclosure-envelope/">Disclosure envelope &#x2197;</a>
-          <a href="https://datatracker.ietf.org/doc/draft-mih-zhang-agent-disclosure-bundle/">Evidence Bundle &#x2197;</a>
-          <a href="https://datatracker.ietf.org/doc/draft-mih-agent-evidence-request/">Evidence Request &#x2197;</a>
-          <a href="https://datatracker.ietf.org/doc/draft-mih-agent-evidence-layer/">Evidence layer &#x2197;</a>
-          <a href="https://datatracker.ietf.org/doc/draft-mih-sokolov-scitt-payload-binding/">CPB &#x2197;</a>
-          <a href="https://datatracker.ietf.org/doc/draft-mih-agent-settlement-records/">Settlement records &#x2197;</a>
-          <a href="https://datatracker.ietf.org/doc/draft-mih-agent-bilateral-attestation/">Bilateral attestation &#x2197;</a>
+          <a href="https://datatracker.ietf.org/doc/draft-mih-scitt-agent-action-capsule/">Agent Action Capsule &#x2197;</a>
           <a href="https://datatracker.ietf.org/doc/draft-mih-sato-agent-accountability-composition/">Composition &#x2197;</a>
-          <a href="https://datatracker.ietf.org/doc/draft-mih-agent-accountability-conformance/">Conformance &#x2197;</a>
           <a href="https://datatracker.ietf.org/doc/draft-mih-scitt-checkpointed-local-log/">CLL &#x2197;</a>
-          <a href="https://datatracker.ietf.org/doc/draft-bryce-cose-receipts-mmr-profile/">MMR receipt profile &#x2197;</a>
-          <a href="https://datatracker.ietf.org/doc/draft-mih-sokolov-cose-deterministic-encodings/">COSE deterministic encodings &#x2197;</a>
+          <a href="https://datatracker.ietf.org/doc/draft-mih-agent-evidence-layer/">Evidence layer &#x2197;</a>
+          <a href="/docs/specifications.html">All specifications</a>
         </div>
         <div class="foot-col">
           <h2>Services</h2>
@@ -291,16 +269,17 @@
           <a href="https://verify.agentactioncapsule.org">Verifier</a>
         </div>
         <div class="foot-col">
-          <h2>Source</h2>
-          <a href="https://github.com/action-state-group">GitHub &#x2197;</a>
-          <a href="https://github.com/action-state-group/capsule-emit/blob/main/ADOPT.md">Adopters guide &#x2197;</a>
+          <h2>Build</h2>
+          <a href="/docs/implementations.html">Implementations</a>
           <a href="https://github.com/action-state-group/agent-action-capsule/tree/main/vectors">Capsule test vectors &#x2197;</a>
-          <a href="https://github.com/ietf-wg-scitt/examples">SCITT receipt vectors (WG) &#x2197;</a>
+          <a href="https://github.com/ietf-wg-scitt/examples/tree/main/test-vectors/scitt-cose">SCITT receipt vectors (WG) &#x2197;</a>
+          <a href="https://github.com/action-state-group">Source on GitHub &#x2197;</a>
         </div>
         <div class="foot-col">
           <h2>Project</h2>
           <a href="/docs/governance.html">Governance</a>
           <a href="/ip">Patent posture</a>
+          <a href="/talks/lf-aaif-scitt-aac-cll-cpb-2026-09-02.pdf">Talk slides (Sep 2026) &#x2197;</a>
         </div>
       </div>
     </div>

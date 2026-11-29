@@ -3,18 +3,18 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>How it composes with your stack &mdash; Agent Action Capsule docs</title>
-<meta name="description" content="The Agent Action Capsule doesn't replace your identity, authorization, or anchoring layers — it composes with them by referencing their evidence by digest, and adds the one thing they don't: a record any third party can verify without trusting any single party.">
+<title>How it composes &mdash; Agent Action Capsule docs</title>
+<meta name="description" content="The capsule answers one slot, WHAT. Authorization, named-human approval and runtime audit are answered by their own profiles and joined by digest.">
 <link rel="canonical" href="https://agentactioncapsule.org/docs/how-it-composes.html">
 <meta property="og:type" content="website">
 <meta property="og:site_name" content="Agent Action Capsule">
-<meta property="og:title" content="How it composes with your stack">
-<meta property="og:description" content="The Agent Action Capsule doesn't replace your identity, authorization, or anchoring layers — it composes with them by referencing their evidence by digest, and adds the one thing they don't: a record any third party can verify without trusting any single party.">
+<meta property="og:title" content="How it composes">
+<meta property="og:description" content="The capsule answers one slot, WHAT. Authorization, named-human approval and runtime audit are answered by their own profiles and joined by digest.">
 <meta property="og:url" content="https://agentactioncapsule.org/docs/how-it-composes.html">
 <meta property="og:image" content="https://agentactioncapsule.org/og-image.png">
 <meta name="twitter:card" content="summary_large_image">
-<meta name="twitter:title" content="How it composes with your stack">
-<meta name="twitter:description" content="The Agent Action Capsule doesn't replace your identity, authorization, or anchoring layers — it composes with them by referencing their evidence by digest, and adds the one thing they don't: a record any third party can verify without trusting any single party.">
+<meta name="twitter:title" content="How it composes">
+<meta name="twitter:description" content="The capsule answers one slot, WHAT. Authorization, named-human approval and runtime audit are answered by their own profiles and joined by digest.">
 <meta name="twitter:image" content="https://agentactioncapsule.org/og-image.png">
 <meta name="theme-color" content="#0B0E14">
 <link rel="icon" href="/favicon.ico" sizes="any">
@@ -53,38 +53,66 @@
   article h2{font-size:23px;letter-spacing:-0.4px;font-weight:700;margin:38px 0 12px;padding-top:8px}
   article h3{font-size:17px;font-weight:600;margin:24px 0 8px}
   article p{margin-bottom:14px}
+  article p,article li,article .lede,.callout,.fig figcaption{max-width:66ch}
+  article p,article li,.fig figcaption{text-wrap:pretty}
+  article h1,article h2,article h3{text-wrap:balance}
   article ul,article ol{margin:0 0 16px 22px}
   article li{margin-bottom:7px}
   article a.ln{color:var(--accent);text-decoration:none}
   article a.ln:hover{text-decoration:underline}
   code{font-family:var(--mono);font-size:.88em;background:var(--paper-2);border:1px solid var(--line);border-radius:5px;padding:1px 6px;overflow-wrap:anywhere}
-  pre.code{background:var(--ink);color:#E8ECF4;border-radius:12px;padding:20px;overflow-x:auto;font-family:var(--mono);font-size:13px;line-height:1.7;border:1px solid var(--line-2);margin:6px 0 18px}
+  pre.code{background:var(--ink);color:#E8ECF4;border-radius:12px;padding:20px;overflow-x:auto;white-space:pre-wrap;overflow-wrap:anywhere;font-family:var(--mono);font-size:13px;line-height:1.7;border:1px solid var(--line-2);margin:6px 0 18px}
   pre.code code{background:none;border:none;padding:0;font-size:inherit;color:inherit}
   pre.code .c{color:#7E8AA0} pre.code .s{color:#9DE2B8} pre.code .k{color:#C58AF9}
   pre.code .fn{color:#7FB4FF} pre.code .ok{color:#54D08A;font-weight:600}
   .tw{overflow-x:auto;-webkit-overflow-scrolling:touch;margin:6px 0 20px;border:1px solid var(--line);border-radius:10px}
   table.t{border-collapse:collapse;width:100%;font-size:13.5px}
   table.t th,table.t td{padding:11px 14px;text-align:left;vertical-align:top;border-bottom:1px solid var(--line)}
-  table.t thead th{font-family:var(--mono);font-size:10.5px;letter-spacing:.06em;text-transform:uppercase;color:var(--muted);background:var(--paper-2)}
+  table.t thead th{font-family:var(--mono);font-size:12px;letter-spacing:.06em;text-transform:uppercase;color:var(--muted);background:var(--paper-2)}
   table.t tbody th{font-weight:600;white-space:nowrap}
   table.t tbody td{color:var(--muted)}
   table.t tr:last-child th,table.t tr:last-child td{border-bottom:none}
-  .callout{background:var(--paper-2);border:1px solid var(--line);border-left:3px solid var(--accent);border-radius:8px;padding:14px 18px;font-size:14px;margin:6px 0 20px}
-  .callout.warn{border-left-color:var(--verify)}
-  .callout.deeper{border-left-color:var(--verify);background:var(--verify-soft)}
+  .callout{background:var(--paper-2);border:1px solid var(--line);border-radius:8px;padding:14px 18px;font-size:14px;margin:6px 0 20px}
+  .callout.warn{background:var(--verify-soft)}
+  .callout.deeper{background:var(--verify-soft)}
 
   /* DOCS INDEX CARDS */
   .idx-group{margin-bottom:34px}
   .idx-group h2{font-size:15px;font-family:var(--mono);letter-spacing:1px;text-transform:uppercase;color:var(--muted-2);margin-bottom:14px;font-weight:500}
   .idx-group .note{font-size:14px;color:var(--muted);line-height:1.6;margin:-6px 0 14px}
   .cards{display:grid;grid-template-columns:repeat(2,1fr);gap:14px}
-  .dcard{border:1px solid var(--line);border-radius:12px;padding:20px 22px;background:#fff;text-decoration:none;transition:border-color .15s,transform .15s;display:block}
+  .dcard{border:1px solid var(--line);border-radius:12px;padding:20px 22px;background:#fff;text-decoration:none;transition:border-color 160ms cubic-bezier(.23,1,.32,1),transform 160ms cubic-bezier(.23,1,.32,1);display:block}
   .dcard:hover{border-color:var(--ink);transform:translateY(-2px)}
   .dcard .n{font-size:16px;font-weight:600;letter-spacing:-0.2px;margin-bottom:6px}
   .dcard .d{font-size:13.5px;color:var(--muted)}
 
 
   @media(max-width:900px){ .cards{grid-template-columns:1fr} }
+
+  .fig{margin:10px 0 28px;border:1px solid var(--line);border-radius:12px;background:#fff;padding:18px 18px 14px}
+  .fig .sc{overflow-x:auto;-webkit-overflow-scrolling:touch}
+  .fig svg{display:block;width:100%;height:auto}
+  .fig img{display:block;width:100%;height:auto}
+  .fig figcaption{font-size:14px;color:var(--muted);margin-top:12px;max-width:65ch}
+  .fig svg text{font-family:'Inter',system-ui,sans-serif;font-size:15px;fill:var(--ink)}
+  .fig svg .mono{font-family:var(--mono);font-size:14px}
+  .fig svg .mu{fill:var(--muted)}
+  .fig svg .hd{font-weight:600}
+  .fig svg .okt{fill:var(--verify);font-weight:600}
+  .fig svg .act{fill:var(--accent);font-weight:600}
+  .fig svg .b{fill:#fff;stroke:var(--ink);stroke-width:1.5}
+  .fig svg .s{fill:var(--paper-2);stroke:var(--line);stroke-width:1.5}
+  .fig svg .g{fill:var(--verify-soft);stroke:var(--verify);stroke-width:1.5}
+  .fig svg .a{fill:var(--accent-soft);stroke:var(--accent);stroke-width:1.5}
+  .fig svg .l{stroke:var(--ink);stroke-width:1.5;fill:none}
+  .fig svg .lm{stroke:var(--muted-2);stroke-width:1.5;fill:none}
+  .fig svg .d{stroke-dasharray:5 4}
+  .fig svg .ah{fill:var(--ink)}
+  .run{border-left:2px solid var(--verify);padding:2px 0 2px 18px;margin:8px 0 20px}
+  .run p:last-child{margin-bottom:0}
+  table.legs th{white-space:nowrap}
+  .src{font-size:13px;color:var(--muted);overflow-wrap:anywhere}
+  @media(max-width:640px){ .fig svg,.fig img{min-width:720px} .fig{padding:14px 12px 12px} }
 </style>
 <!--chrome:head--><script>document.documentElement.className+=' js';</script>
 <style>
@@ -108,7 +136,7 @@
   .side-d .side{position:static;max-height:none;overflow:visible;background:none;border:none;backdrop-filter:none;padding:0}
   .side h2{font-weight:700;line-height:inherit;padding:0;border:0;margin-top:0;font-family:var(--mono);font-size:11px;letter-spacing:1px;text-transform:uppercase;color:var(--muted-2);margin:20px 0 10px}
   .side h2:first-child{margin-top:0}
-  .side a{display:block;font-size:14px;color:var(--muted);text-decoration:none;padding:5px 0 5px 12px;border-left:2px solid var(--line);transition:all .12s}
+  .side a{display:block;font-size:14px;color:var(--muted);text-decoration:none;padding:5px 0 5px 12px;border-left:2px solid var(--line);transition:color 120ms cubic-bezier(.23,1,.32,1),border-color 120ms cubic-bezier(.23,1,.32,1)}
   .side a:hover{color:var(--ink);border-left-color:var(--muted-2)}
   .side a.active{color:var(--accent);border-left-color:var(--accent);font-weight:600}
   .next{display:flex;justify-content:space-between;gap:16px;margin-top:48px;padding-top:24px;border-top:1px solid var(--line);flex-wrap:wrap}
@@ -154,13 +182,12 @@
     <a class="brand" href="/"><span class="glyph"></span> Agent Action Capsule</a>
     <button class="nav-toggle" type="button" aria-expanded="false" aria-controls="nav-links"><span class="bars" aria-hidden="true"></span>Menu</button>
     <div class="nav-links" id="nav-links">
-      <a href="/">Standard</a>
-      <a href="https://witness.agentactioncapsule.org">Transparency Log</a>
-      <a href="https://verify.agentactioncapsule.org">Verifier</a>
-      <a class="active" href="/docs/">Docs</a>
-      <a href="/map/">Map</a>
-      <a class="nav-ghost" href="https://github.com/action-state-group">Source &#x2197;</a>
+      <a class="active" href="/docs/">Stories</a>
       <a href="/docs/specifications.html">Specifications</a>
+      <a href="/docs/verify-a-capsule.html">Verify</a>
+      <a href="/docs/implementations.html">Implementations</a>
+      <a href="/docs/governance.html">Governance</a>
+      <a class="nav-ghost" href="https://github.com/action-state-group">Source &#x2197;</a>
     </div>
   </div>
 </nav><!--/chrome:nav-->
@@ -170,92 +197,62 @@
 <nav class="side" aria-label="Docs">
 <h2>Documentation</h2>
 <a href="/docs/">Overview</a>
-<h2>Use cases</h2>
-<a href="/docs/use-cases.html">Use cases</a>
-<a href="/docs/case-study-mesh-llm.html">Case study: Mesh-LLM</a>
-<h2>Interop</h2>
-<a href="/docs/interop/trace-registry.html">The TRACE Registry</a>
-<h2>Concepts</h2>
-<a href="/docs/witness-landing.html">You've reached a witness</a>
-<a href="/docs/what-is-a-capsule.html">What is a Capsule?</a>
+<h2>Stories</h2>
+<a href="/docs/problem.html">The problem</a>
+<a href="/docs/capsule.html">The capsule</a>
+<a href="/docs/composition.html">Composition</a>
+<a href="/docs/local-log.html">The checkpointed local log</a>
+<a href="/docs/evidence-layer.html">The evidence layer</a>
+<h2>Walkthroughs</h2>
 <a href="/docs/how-it-works.html">How it works</a>
-<a href="/docs/statement-vs-transparency-layer.html">Statement vs transparency layer</a>
-<a href="/docs/what-is-a-transparency-service.html">What is a Transparency Service?</a>
-<a href="/docs/verifiable-data-structures.html">Verifiable Data Structures</a>
-<a href="/docs/how-verification-works.html">How verification works</a>
-<a href="/docs/trust-map.html">Trust map</a>
-<a href="/docs/whats-consequential.html">What's consequential</a>
 <a href="/docs/how-it-composes.html" class="active">How it composes</a>
-<a href="/docs/witness-anywhere.html">Witness anywhere</a>
-<h2>Guides</h2>
-<a href="/docs/quickstart.html">Quickstart</a>
-<a href="/docs/verify-a-capsule.html">Verify a capsule</a>
 <a href="/docs/a2a-ap2-example.html">A2A + AP2 example</a>
-<h2>Live</h2>
+<a href="/docs/case-study-mesh-llm.html">Mesh-LLM</a>
+<h2>Check</h2>
+<a href="/docs/verify-a-capsule.html">Verify a capsule</a>
 <a href="/docs/explore.html">Explore a capsule</a>
 <a href="/docs/log.html">The public log, live</a>
-<h2>Explore the stack</h2>
-<a href="/map/">Map of the stack</a>
-<a href="/explain/">Topic explainers</a>
-<a href="/build/">Build your own evidence layer</a>
+<a href="/docs/witnesses.html">Witness directory</a>
+<h2>Build</h2>
+<a href="/docs/implementations.html">Implementations</a>
+<a href="/docs/quickstart.html">Quickstart (capsule-emit)</a>
 <h2>Reference</h2>
 <a href="/docs/specifications.html">Specifications</a>
-<a href="/docs/witnesses.html">Witness directory</a>
 <a href="/docs/glossary.html">Glossary</a>
-<a href="/docs/translation.html">Translation (dev/auditor/spec)</a>
-<h2>Extensions</h2>
-<a href="/docs/bilateral.html">Bilateral attestation</a>
 <h2>Project</h2>
 <a href="/docs/governance.html">Governance</a>
 <a href="/ip">Patent posture</a>
 </nav>
 </details><!--/chrome:side-->
     <article>
-      <div class="crumb">Concepts</div>
+      <div class="crumb">Walkthrough</div>
       
 <h1>How it composes with your stack</h1>
-<p class="lede">The capsule is one layer in a stack, not a replacement for the others. It sits alongside the layers you already use — identity, authorization, anchoring — and adds the piece none of them provide on their own: a record any third party can verify without trusting any single party.</p>
+<p class="lede">The capsule answers one question: what the agent did. Identity, authorization and runtime enforcement already have their own layers. Each one keeps its own record, and they join on a digest of the action.</p>
 
-<h2>Composes, doesn't replace</h2>
-<p>Most agent-trust layers answer a different question than the capsule does. Identity says <em>who</em> is acting; authorization says <em>whether</em> an action is allowed; an anchoring log says the record was <em>included</em>. The capsule answers <strong>what the agent did</strong>, in a record anyone can check — and it leans on those other layers for the rest rather than reabsorbing them. There's no need to fork your stack to adopt it.</p>
-
-<h2>How composition works: reference by digest</h2>
-<p>A capsule binds external evidence into its verifiable trail through its <code>references</code> array: each entry commits the <strong>digest</strong> of another artifact — an authorization grant, a policy decision, an upstream receipt — without copying or exposing it, and says why it is cited. The verifier checks the binding; the referenced data stays where it lives. <code>chain</code> is a different field: it links a capsule only to the same producer's previous capsule, such as a confirmation to the action it confirms (see <a class="ln" href="/docs/what-is-a-capsule.html">what is a capsule</a>).</p>
-<pre class="code"><code>{
-  "action_id": "po-0047-submit",
-  "operator": "acme-co",
-  "chain": {                            // same producer, same stream only
-    "parent_capsule_id": "3c1e…a07b",
-    "relation": "follows"
-  },
-  "references": [{                      // anything outside the stream
-    "type": "…",                        // a registered artifact type
-    "digest_alg": "sha-256",
-    "digest": "9f2a…c14",               // digest of the grant
-    "citation_purpose": "ran_under"     // the authority it ran under
-  }]
-}</code></pre>
-<p>Illustrative: the capsule carries only the <em>digest</em> of the authorization grant, policy decision, or identity credential — never its contents. A verifier recomputes that digest from the artifact you (or a partner layer) present, and confirms the binding. Both vocabularies &mdash; <code>chain.relation</code> and <code>citation_purpose</code> &mdash; are registries defined in the spec; to register a value for your layer, <a class="ln" href="https://github.com/action-state-group/agent-action-capsule/issues">open an issue on the spec</a>.</p>
-<div class="tw"><table class="t">
-  <thead><tr><th>Layer</th><th>It answers</th><th>How the capsule composes</th></tr></thead>
+<h2>The four slots</h2>
+<table class="t legs">
+  <thead><tr><th>Slot</th><th>The question</th><th>In this example</th></tr></thead>
   <tbody>
-    <tr><th>Identity / delegation</th><td>who the agent is acting for</td><td>reference the identity or delegation credential by digest</td></tr>
-    <tr><th>Authorization / policy</th><td>whether the action was permitted</td><td>reference the grant or policy decision by digest</td></tr>
-    <tr><th>Anchoring / transparency log</th><td>that the record was publicly included</td><td>the SCITT receipt — the capsule is <a class="ln" href="/docs/verifiable-data-structures.html">log-agnostic</a></td></tr>
-    <tr><th>Input integrity / provenance</th><td>whether upstream inputs are authentic</td><td>reference the input-integrity evidence by digest</td></tr>
+    <tr><th>CAN</th><td>Was the agent permitted to act?</td><td>An authorization or policy profile (a mandate, a grant, a policy decision).</td></tr>
+    <tr><th>WHO</th><td>Which accountable human authorized this exact action?</td><td>A named-human authorization profile, separate from the agent that acted.</td></tr>
+    <tr><th>WHAT</th><td>What outcome was recorded at the effect boundary?</td><td>The Agent Action Capsule.</td></tr>
+    <tr><th>AUDIT</th><td>Did the runtime enforce correctly, in order?</td><td>A runtime or gate profile: what the runtime enforced, in causal order.</td></tr>
   </tbody>
-</table></div>
+</table>
+<p class="src">The four slots are the composition draft&rsquo;s (<a class="ln" href="https://datatracker.ietf.org/doc/draft-mih-sato-agent-accountability-composition/">draft-mih-sato-agent-accountability-composition</a>, section 6). Each slot is answered by its own profile and joins the others on a shared subject digest of the action, or through a signed cross-reference between their own digests. A digest match is a join key. It does not by itself show that anything recorded is true.</p>
 
-<h2>What only the capsule adds</h2>
-<p>A record of what the agent did that any third party can verify <strong>without trusting the operator, the model vendor, or the log</strong>. That neutrality is the point: it's the piece a single party's own system can't provide for itself, because a party vouching for its own actions is exactly what a verifier can't take on faith.</p>
-<div class="callout">A capsule records the bytes it is given. Authenticating <em>upstream</em> inputs — that a tool response or grounding source is genuine — is a separate, composable layer; bind its evidence by digest and the verifier checks that too. Composition, not dependency.</div>
+<h2>How the capsule joins the others</h2>
+<p>A capsule's <code>references</code> carry the digest of another layer's artifact and say why it is cited. A verifier recomputes the digest from the artifact it is shown and checks the binding. The artifact itself stays where it lives. The Canonical Payload Binding (<a class="ln" href="https://datatracker.ietf.org/doc/draft-mih-sokolov-scitt-payload-binding/">CPB</a>) has each payload profile declare its canonicalization by a registered identifier, so independent records can show they committed to the same bytes.</p>
 
-<h2>The four-leg accountability picture</h2>
-<p>A fuller framing of agent accountability splits into four questions: <strong>CAN</strong> (was the action permitted? — authorization), <strong>WHO</strong> (which accountable human authorized this exact action? — named-human authorization), <strong>WHAT</strong> (what did the agent do? — the Agent Action Capsule), and <strong>AUDIT</strong> (did the runtime enforce correctly? — observability and gating). Each leg answers its own slice; together they span the accountability gap.</p>
-<p><strong>The capsule is the WHAT leg.</strong> The four legs compose by a shared action digest: <code>subject_digest&nbsp;=&nbsp;SHA-256(JCS(action))</code> — any layer that commits to the same action digest binds itself to the same event, so the capsule's anchored record ties to the authorization grant (CAN), the named human's authorization receipt (WHO), and the runtime gate's decision (AUDIT) without any layer absorbing the others.</p>
-<div class="callout deeper">The <strong>CAN/WHO/WHAT/AUDIT composition model</strong> — how independently-verifiable records join on a shared action digest — is laid out on the <a class="ln" href="/#compose">Standard's Composition section</a>. Underneath it, the <strong>Canonical Payload Binding (CPB)</strong> is the small companion spec that lets every record compute the same digest: it defines how a payload binds to a SCITT receipt and how a payload class declares and resolves its canonical form, so any conforming profile composes with a capsule without a custom adapter. CPB has its own site and registry: <a class="ln" href="https://canonicalpayloadbinding.org/">canonicalpayloadbinding.org &#x2197;</a>.</div>
+<h2>On a real run</h2>
+<div class="run">
+<p>Another project published a composition pack pinned to the capsule draft <code>-02</code> and Composition <code>-00</code>: a vector that walks one action through four records, ending in a capsule, with an independent verifier of the capsule rules, plus a cross-slot conformance pack. Two from-scratch adapters by a third organisation, one TypeScript and one Python, re-ran the cross-slot pack, and all 27 cases reproduced their pinned expectations.</p>
+<p class="src">Sources: <a class="ln" href="https://github.com/emiliaprotocol/emilia-protocol/tree/main/examples/composition/cross-slot-conformance-v1">emilia-protocol, cross-slot pack &#x2197;</a> &middot; <a class="ln" href="https://github.com/Agent-Authority-Conformance/aps-conformance-suite/blob/main/interop/mih-sato-composition-00/README.md">aps-conformance-suite, composition run &#x2197;</a></p>
+</div>
+<p>The <a class="ln" href="/docs/composition.html">composition story</a> shows the other kind of join: two parties' halves of one exchange.</p>
 
-      <!--chrome:next--><div class="next"><a class="p" href="/docs/whats-consequential.html"><div class="dir">&#8592; Previous</div><div class="ttl">What's consequential</div></a><a class="n" href="/docs/witness-anywhere.html"><div class="dir">Next &#8594;</div><div class="ttl">Witness anywhere</div></a></div><!--/chrome:next-->
+      <!--chrome:next--><div class="next"><a class="p" href="/docs/how-it-works.html"><div class="dir">&#8592; Previous</div><div class="ttl">How it works</div></a><a class="n" href="/docs/a2a-ap2-example.html"><div class="dir">Next &#8594;</div><div class="ttl">A2A + AP2 example</div></a></div><!--/chrome:next-->
     </article>
   </div>
 </main>
@@ -268,30 +265,19 @@
       </div>
       <div class="foot-cols">
         <div class="foot-col">
-          <h2>Standard</h2>
-          <a href="/">Overview</a>
-          <a href="/#compose">Composition</a>
-          <a href="/docs/">Docs</a>
-          <a href="https://canonicalpayloadbinding.org/">Canonical Payload Binding &#x2197;</a>
-          <a href="/talks/lf-aaif-scitt-aac-cll-cpb-2026-09-02.pdf">Talk slides (LF AAIF WG, Sep 2026) &#x2197;</a>
+          <h2>Read</h2>
+          <a href="/docs/">The four stories</a>
+          <a href="/docs/specifications.html">Specifications</a>
+          <a href="/docs/glossary.html">Glossary</a>
+          <a href="https://canonicalpayloadbinding.org/">CPB: Canonicalization Declaration &#x2197;</a>
         </div>
         <div class="foot-col">
           <h2>Internet-Drafts</h2>
-          <a href="/docs/specifications.html">All specifications</a>
-          <a href="https://datatracker.ietf.org/doc/draft-mih-scitt-agent-action-capsule/">AAC &#x2197;</a>
-          <a href="https://datatracker.ietf.org/doc/draft-mih-scitt-agent-action-capsule-sel-disc/">Selective disclosure &#x2197;</a>
-          <a href="https://datatracker.ietf.org/doc/draft-mih-agent-disclosure-envelope/">Disclosure envelope &#x2197;</a>
-          <a href="https://datatracker.ietf.org/doc/draft-mih-zhang-agent-disclosure-bundle/">Evidence Bundle &#x2197;</a>
-          <a href="https://datatracker.ietf.org/doc/draft-mih-agent-evidence-request/">Evidence Request &#x2197;</a>
-          <a href="https://datatracker.ietf.org/doc/draft-mih-agent-evidence-layer/">Evidence layer &#x2197;</a>
-          <a href="https://datatracker.ietf.org/doc/draft-mih-sokolov-scitt-payload-binding/">CPB &#x2197;</a>
-          <a href="https://datatracker.ietf.org/doc/draft-mih-agent-settlement-records/">Settlement records &#x2197;</a>
-          <a href="https://datatracker.ietf.org/doc/draft-mih-agent-bilateral-attestation/">Bilateral attestation &#x2197;</a>
+          <a href="https://datatracker.ietf.org/doc/draft-mih-scitt-agent-action-capsule/">Agent Action Capsule &#x2197;</a>
           <a href="https://datatracker.ietf.org/doc/draft-mih-sato-agent-accountability-composition/">Composition &#x2197;</a>
-          <a href="https://datatracker.ietf.org/doc/draft-mih-agent-accountability-conformance/">Conformance &#x2197;</a>
           <a href="https://datatracker.ietf.org/doc/draft-mih-scitt-checkpointed-local-log/">CLL &#x2197;</a>
-          <a href="https://datatracker.ietf.org/doc/draft-bryce-cose-receipts-mmr-profile/">MMR receipt profile &#x2197;</a>
-          <a href="https://datatracker.ietf.org/doc/draft-mih-sokolov-cose-deterministic-encodings/">COSE deterministic encodings &#x2197;</a>
+          <a href="https://datatracker.ietf.org/doc/draft-mih-agent-evidence-layer/">Evidence layer &#x2197;</a>
+          <a href="/docs/specifications.html">All specifications</a>
         </div>
         <div class="foot-col">
           <h2>Services</h2>
@@ -299,16 +285,17 @@
           <a href="https://verify.agentactioncapsule.org">Verifier</a>
         </div>
         <div class="foot-col">
-          <h2>Source</h2>
-          <a href="https://github.com/action-state-group">GitHub &#x2197;</a>
-          <a href="https://github.com/action-state-group/capsule-emit/blob/main/ADOPT.md">Adopters guide &#x2197;</a>
+          <h2>Build</h2>
+          <a href="/docs/implementations.html">Implementations</a>
           <a href="https://github.com/action-state-group/agent-action-capsule/tree/main/vectors">Capsule test vectors &#x2197;</a>
-          <a href="https://github.com/ietf-wg-scitt/examples">SCITT receipt vectors (WG) &#x2197;</a>
+          <a href="https://github.com/ietf-wg-scitt/examples/tree/main/test-vectors/scitt-cose">SCITT receipt vectors (WG) &#x2197;</a>
+          <a href="https://github.com/action-state-group">Source on GitHub &#x2197;</a>
         </div>
         <div class="foot-col">
           <h2>Project</h2>
           <a href="/docs/governance.html">Governance</a>
           <a href="/ip">Patent posture</a>
+          <a href="/talks/lf-aaif-scitt-aac-cll-cpb-2026-09-02.pdf">Talk slides (Sep 2026) &#x2197;</a>
         </div>
       </div>
     </div>
