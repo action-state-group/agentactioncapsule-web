@@ -968,9 +968,8 @@ PAGES["verify-a-capsule"] = dict(
 capsule-emit verify --store ./capsule-ledger   <span class="c"># the ledger store seal() writes by default</span>
 
   <span class="ok">VALID</span>
-  <span class="ok">VALID</span>
 
-2/2 <span class="ok">VALID</span></code></pre>
+1/1 <span class="ok">VALID</span></code></pre>
 <p><code>capsule-emit verify</code> recomputes every capsule's digest and chain link with the reference verifier from <code>agent-action-capsule</code> (which ships as a dependency, and whose own <code>agent-action-capsule verify</code> runs that structural check alone) <em>and</em> checks each producer signature it finds. A tampered record prints <code>INVALID</code> and the command exits 1. Neither check needs the network.</p>
 
 <h2>With the Go CLI: <code>capsulectl</code></h2>
@@ -979,14 +978,16 @@ capsule-emit verify --store ./capsule-ledger   <span class="c"># the ledger stor
 capsulectl key generate --output producer.seed        <span class="c"># prints the public key</span>
 capsulectl profile create --name local --type jsonl --jsonl-path ./capsules \\
   --signing-key-file producer.seed --trusted-key PRODUCER_PUBLIC_KEY_HEX
+echo '{"spec_version":"capsule-seal-request/v1","capsule":{"ActionID":"demo-1","ActionType":"fyi","Operator":"example-operator","Developer":"example-developer","Timestamp":"2026-09-27T12:00:00Z"},"payload":{"case":1}}' > request.json   <span class="c"># the README's example request</span>
 capsulectl seal --profile local --request request.json --output artifact.json
 capsulectl verify --profile local --capsule artifact.json
 
-{"capsule_identity":"<span class="ok">passed</span>","producer_signature_and_trust":"<span class="ok">passed</span>",
- "artifacts":{"payload":{"Verified":true},"agent_output":{"Verified":true}}, &hellip;}</code></pre>
+{"artifacts":{"payload":{"State":"present","Bound":true,"Verified":true}},
+ "capsule_identity":"<span class="ok">passed</span>", &hellip;, "producer_signature_and_trust":"<span class="ok">passed</span>", &hellip;}</code></pre>
 <p><code>capsulectl verify</code> recomputes the capsule's identity, checks the producer signature against the key your profile pins, and checks each bound original. A changed byte, or a producer key the profile does not trust, fails the check and the command exits non-zero. No network is needed.</p>
 
 <h2>As a library</h2>
+<p>With <a class="ln" href="https://github.com/action-state-group/scitt-cose">scitt-cose</a>: <code>receipt</code> is the receipt bytes, <code>leaf</code> the hex entry it covers, and <code>log_key</code> the log's public key (PEM). The scitt-cose README builds all three end to end.</p>
 <pre class="code"><code><span class="k">from</span> scitt_cose <span class="k">import</span> verify_receipt
 
 r = verify_receipt(receipt, leaf_entry_hex=leaf,
@@ -996,7 +997,7 @@ r = verify_receipt(receipt, leaf_entry_hex=leaf,
 <h2>What a pass means</h2>
 <ul>
   <li>The signature is intact and made by the stated issuer key.</li>
-  <li>The leaf digest is provably included in the log at the proven tree size.</li>
+  <li>The leaf is included under the receipt's signed root. Its tree size and position are authenticated only against a tree head you already trust.</li>
   <li>Optionally, the log has stayed append-only between two tree heads (consistency).</li>
 </ul>
 <p>Why each check exists is in the stories: <a class="ln" href="/docs/capsule.html">the capsule</a> (its id and signature) and <a class="ln" href="/docs/local-log.html">the checkpointed local log</a> (inclusion and consistency).</p>
@@ -1695,14 +1696,8 @@ PAGES["a2a-ap2-example"] = dict(
   <li><strong>Verify.</strong> Anyone recomputes the ids and signatures, and checks the mandate digest against a mandate they hold.</li>
 </ul>
 
-<h2>Run it</h2>
-<p>The runnable example is one implementation&rsquo;s, in <a class="ln" href="https://github.com/action-state-group/capsule-emit/tree/main/examples/a2a-ap2">capsule-emit/examples/a2a-ap2 &#x2197;</a>. It runs in sandbox mode with no API keys.</p>
-<pre class="code"><code>pip install "capsule-emit"
-git clone https://github.com/action-state-group/capsule-emit
-cd capsule-emit
-export CAPSULE_WITNESS_URL=https://witness.agentactioncapsule.org
-python examples/a2a-ap2/run_example.py</code></pre>
-<p>The <code>CAPSULE_WITNESS_URL</code> line names a witness. Without it, nothing leaves your process.</p>
+<h2>The code</h2>
+<p>The example is one implementation&rsquo;s, in <a class="ln" href="https://github.com/action-state-group/capsule-emit/tree/main/examples/a2a-ap2">capsule-emit/examples/a2a-ap2 &#x2197;</a>. How to run it is in that folder&rsquo;s README.</p>
 
 <h2>What it does not show</h2>
 <p>That the mandate was valid under AP2's own rules. AP2 checks that. The capsule shows which mandate the callee acted on, and what it did.</p>

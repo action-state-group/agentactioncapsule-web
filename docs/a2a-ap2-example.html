@@ -249,14 +249,8 @@
   <li><strong>Verify.</strong> Anyone recomputes the ids and signatures, and checks the mandate digest against a mandate they hold.</li>
 </ul>
 
-<h2>Run it</h2>
-<p>The runnable example is one implementation&rsquo;s, in <a class="ln" href="https://github.com/action-state-group/capsule-emit/tree/main/examples/a2a-ap2">capsule-emit/examples/a2a-ap2 &#x2197;</a>. It runs in sandbox mode with no API keys.</p>
-<pre class="code"><code>pip install "capsule-emit"
-git clone https://github.com/action-state-group/capsule-emit
-cd capsule-emit
-export CAPSULE_WITNESS_URL=https://witness.agentactioncapsule.org
-python examples/a2a-ap2/run_example.py</code></pre>
-<p>The <code>CAPSULE_WITNESS_URL</code> line names a witness. Without it, nothing leaves your process.</p>
+<h2>The code</h2>
+<p>The example is one implementation&rsquo;s, in <a class="ln" href="https://github.com/action-state-group/capsule-emit/tree/main/examples/a2a-ap2">capsule-emit/examples/a2a-ap2 &#x2197;</a>. How to run it is in that folder&rsquo;s README.</p>
 
 <h2>What it does not show</h2>
 <p>That the mandate was valid under AP2's own rules. AP2 checks that. The capsule shows which mandate the callee acted on, and what it did.</p>
