@@ -855,7 +855,7 @@ function show(state, result) {
       html += "<tr><td>" + esc(LABEL[c.name] || LABEL2[c.name] || c.name) + '</td><td class="' + esc(c.status) + '">' + esc(c.status) + "</td><td>" +
         (c.findings.length ? c.findings.map((f) => "<code>" + esc(f) + "</code>").join(" ") : "&mdash;") + "</td></tr>";
     }
-    html += '</tbody></table><p class="vb-note">Row names are the Evidence Bundle draft’s names for its checks; <a class="ln" href="/docs/how-verification-works.html">how verification works</a> explains the checks.</p>';
+    html += '</tbody></table><p class="vb-note">Row names are the Evidence Bundle draft’s names for its checks; <a class="ln" href="/docs/evidence-layer.html">the evidence layer</a> explains the checks.</p>';
     const bad = result.records.filter((r) => !r.identityOk || r.signature !== "authored");
     if (bad.length) {
       html += '<p class="vb-note">Records without a verified signature: ' +
@@ -978,7 +978,7 @@ r = verify_receipt(receipt, leaf_entry_hex=leaf,
   <li>The leaf digest is provably included in the log at the proven tree size.</li>
   <li>Optionally, the log has stayed append-only between two tree heads (consistency).</li>
 </ul>
-<p>For the mechanics of each check, see <a class="ln" href="/docs/how-verification-works.html">how verification works</a>.</p>
+<p>Why each check exists is in the stories: <a class="ln" href="/docs/capsule.html">the capsule</a> (its id and signature) and <a class="ln" href="/docs/local-log.html">the checkpointed local log</a> (inclusion and consistency).</p>
 """,
 )
 

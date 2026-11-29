@@ -8,8 +8,8 @@ pages are pre-generated static files.
 
 ```
 index.html              The standard landing (apex)
-docs/index.html         Docs overview
-docs/*.html             8 concept/guide/reference pages
+docs/index.html         The path: the problem, then four stories
+docs/*.html             The stories, verify, implementations, reference and project pages
 tools/build_docs.py     Docs generator (authoring-time only; emits docs/*.html)
 Dockerfile, nginx.conf  nginx:alpine static container, port 8080
 robots.txt, sitemap.xml

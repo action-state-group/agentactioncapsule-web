@@ -179,7 +179,7 @@
 </nav><!--/chrome:nav-->
 
 <main id="main">
-<noscript><div class="wrap" style="padding:24px 0"><div class="card" style="border:1px solid var(--line);border-radius:14px;padding:18px 22px">This page is interactive and needs JavaScript to compute SHA-256 in your browser. With JS off, read <a href="/docs/what-is-a-capsule.html" style="color:var(--accent)">What's in a capsule</a> for the same concepts, or verify a real capsule at <a href="https://verify.agentactioncapsule.org" style="color:var(--accent)">verify.agentactioncapsule.org</a>.</div></div></noscript>
+<noscript><div class="wrap" style="padding:24px 0"><div class="card" style="border:1px solid var(--line);border-radius:14px;padding:18px 22px">This page is interactive and needs JavaScript to compute SHA-256 in your browser. With JS off, read <a href="/docs/capsule.html" style="color:var(--accent)">What's in a capsule</a> for the same concepts, or verify a real capsule at <a href="https://verify.agentactioncapsule.org" style="color:var(--accent)">verify.agentactioncapsule.org</a>.</div></div></noscript>
 
 <header class="hero">
   <div class="wrap">
@@ -345,7 +345,7 @@
     {k:"model",v:"claude-sonnet-4-6",ic:"how",ex:"Which model produced the action — part of the evidence of how the decision was reached.",tamper:["gpt-4o","the model was misattributed"]},
     {k:"agent_input_digest",v:"…",ic:"in",ex:"The <em>whole</em> input the model saw for this action — system prompt, context, tool definitions, and the action's arguments — committed as one SHA-256 digest. A long or sensitive prompt is pinned exactly, without being stored. (See section 2 to edit what goes in.)",rv:"inp"},
     {k:"agent_output_digest",v:"…",ic:"out",ex:"The full output the model produced — its response, tool calls, and results — committed by digest too, however large. Content-private by construction: the proof travels, the data doesn't.",rv:"out"},
-    {k:"assurance",v:"self_attested",ic:"trust",ex:"How far to trust it — the attestation, effect, and ledger modes. <code>self_attested</code> means only the producer vouches for it: nothing independent has checked it yet. It becomes <code>anchored</code> once a transparency log's receipt for it verifies. A verifier re-derives these modes from the bytes and flags any overclaim. See <a href=\"/docs/what-is-a-capsule.html#assurance\" style=\"color:var(--accent)\">levels of assurance</a>."},
+    {k:"assurance",v:"self_attested",ic:"trust",ex:"How far to trust it — the attestation, effect, and ledger modes. <code>self_attested</code> means only the producer vouches for it: nothing independent has checked it yet. It becomes <code>anchored</code> once a transparency log's receipt for it verifies. A verifier re-derives these modes from the bytes and flags any overclaim. See <a href=\"/docs/capsule.html\" style=\"color:var(--accent)\">levels of assurance</a>."},
     {k:"timestamp",v:"2026-06-27T14:02:08Z",ic:"when",ex:"When it happened — sealed at the moment of the action. Also orders the chain.",tamper:["2026-06-27T11:30:00Z","the timestamp was backdated"]},
     {k:"chain",v:"…",ic:"link",ex:"How this links to the producer's previous capsule — a <code>parent_capsule_id</code> (by digest) plus a registered relation. This one <code>follows</code> the approval; the later confirmation <code>confirms</code> it (section 3). The chain is part of what the seal covers."}
   ];
