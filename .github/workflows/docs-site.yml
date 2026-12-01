@@ -2,7 +2,7 @@
 # The /docs/ build (docs-site/, Nextra): pull the repository pages at the commits pinned in
 # docs-sources.json, build, index for search, generate llms.txt, llms-full.txt and the .md twins,
 # then check the result (docs-site/scripts/check-site.mjs). No secrets: the reserved-vocabulary and
-# leak scans of the pulled pages run in neutrality.yml and leak-lint.yml.
+# leak scans of the pulled pages run in neutrality.yml and leak-lint-pulled-docs.yml.
 name: docs-site
 
 on:

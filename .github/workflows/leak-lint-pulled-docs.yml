@@ -1,0 +1,73 @@
+# SPDX-License-Identifier: Apache-2.0
+# leak-lint on the docs pages pulled from other repositories at build time (docs-site/docs-sources.json).
+# Those pages are not in this repository, so they are fetched into a scratch directory and scanned
+# with agent-action-capsule's leak_lint.py and its exact-text allowlist, checked out at the commit
+# pinned below (trusted: this file always runs from the base branch). The term list is the
+# LEAK_LINT_TERMS repository secret; the lint is fail-closed, so with the secret unset every run
+# fails with exit 2.
+#
+# This workflow follows neutrality.yml exactly; read that file's "WHY pull_request_target" section
+# before editing. The pull request's manifest is read as data by the BASE branch's pull script and
+# validated against the base's allowlist; nothing from ./pr is built, installed or run.
+name: Leak lint (pulled docs)
+
+on:
+  pull_request_target:
+  push:
+    branches: [main]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  leak-lint-pulled-docs:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout base (trusted — provides the pull script and its allowlist)
+        uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683  # v4.2.2
+        with:
+          persist-credentials: false
+
+      - name: Checkout pull request head into ./pr (inert data — never executed)
+        if: github.event_name == 'pull_request_target'
+        uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683  # v4.2.2
+        with:
+          repository: ${{ github.event.pull_request.head.repo.full_name }}
+          ref: ${{ github.event.pull_request.head.sha }}
+          path: pr
+          persist-credentials: false
+          # The inert-data case; see neutrality.yml for why this opt-in is sound here.
+          allow-unsafe-pr-checkout: true
+
+      - name: Checkout the scanner (agent-action-capsule, pinned)
+        uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683  # v4.2.2
+        with:
+          repository: action-state-group/agent-action-capsule
+          ref: 563dcb8010e5942c07c14453bd22bbc397cca0e3
+          path: aac-scanner
+          persist-credentials: false
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: "22"
+
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+
+      - name: Pull the docs sources (base script; manifest read as data)
+        env:
+          SCAN_ROOT: ${{ github.event_name == 'pull_request_target' && 'pr' || '.' }}
+        run: |
+          node docs-site/scripts/pull-sources.mjs --manifest "$SCAN_ROOT/docs-site/docs-sources.json" --out "$RUNNER_TEMP/pulled"
+          git -C "$RUNNER_TEMP/pulled" init -q
+          git -C "$RUNNER_TEMP/pulled" add -A
+          git -C "$RUNNER_TEMP/pulled" -c user.name=ci -c user.email=ci@invalid commit -q -m pulled
+
+      - name: Internal-leak scan of the pulled docs pages (term list from secret)
+        env:
+          LEAK_LINT_TERMS: ${{ secrets.LEAK_LINT_TERMS }}
+          # Never print matched lines in CI (public logs); see agent-action-capsule's leak-lint.yml.
+          LEAK_LINT_REVEAL: "false"
+        run: python aac-scanner/.github/leak_lint.py "$RUNNER_TEMP/pulled"
