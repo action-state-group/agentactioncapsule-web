@@ -6,22 +6,27 @@ COPY docs-site/package.json docs-site/package-lock.json ./
 RUN npm ci --no-audit --no-fund
 # data/ holds the Datatracker snapshot, specifications and witness directory the docs tables read
 COPY data/ /src/data/
-# the verifier page is served from docs/ as it is; the docs build reads it for its markdown twin
+# pages served outside the docs build: the docs build reads them for their markdown twin and
+# sitemap entry (their rel=canonical)
 COPY docs/verify-a-capsule.html /src/docs/verify-a-capsule.html
+COPY index.html ip.html /src/
+COPY extensions/ /src/extensions/
+COPY profiles/ /src/profiles/
 COPY docs-site/ ./
 RUN npm run build && node scripts/check-site.mjs --no-git
 
 FROM nginx:alpine
 COPY nginx.conf /etc/nginx/conf.d/default.conf
-COPY index.html ip.html 404.html robots.txt sitemap.xml /usr/share/nginx/html/
+COPY index.html ip.html 404.html robots.txt /usr/share/nginx/html/
 COPY favicon.ico favicon-32.png apple-touch-icon.png icon-192.png og-image.png /usr/share/nginx/html/
 # The docs, then the in-page bundle verifier and its vendored JS, served byte-identical beside them
 # (its Content-Security-Policy blocks every connection, so it stays outside the Next build)
 COPY --from=docs /src/docs-site/out/ /usr/share/nginx/html/docs/
 COPY docs/verify-a-capsule.html /usr/share/nginx/html/docs/
 COPY docs/vendor/ /usr/share/nginx/html/docs/vendor/
-# llms.txt and llms-full.txt are build outputs; served at the site root as well as under /docs/
-COPY --from=docs /src/docs-site/out/llms.txt /src/docs-site/out/llms-full.txt /usr/share/nginx/html/
+# llms.txt, llms-full.txt and sitemap.xml are build outputs, served at the site root (and the llms
+# files under /docs/ too)
+COPY --from=docs /src/docs-site/out/llms.txt /src/docs-site/out/llms-full.txt /src/docs-site/out/sitemap.xml /usr/share/nginx/html/
 COPY talks/ /usr/share/nginx/html/talks/
 COPY extensions/ /usr/share/nginx/html/extensions/
 COPY profiles/ /usr/share/nginx/html/profiles/

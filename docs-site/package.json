@@ -7,7 +7,7 @@
     "pull": "node scripts/pull-sources.mjs",
     "prebuild": "node scripts/pull-sources.mjs",
     "build": "next build --webpack",
-    "postbuild": "pagefind --site out --output-path out/_pagefind && node scripts/ai-outputs.mjs",
+    "postbuild": "pagefind --site out --output-path out/_pagefind && node scripts/ai-outputs.mjs && node scripts/sitemap.mjs",
     "dev": "next dev"
   },
   "dependencies": {

@@ -9,11 +9,12 @@
 // A page pulled from another repository gets its pulled markdown as its twin (front matter
 // dropped). A page written here, and a passthrough page, gets markdown converted from its built
 // HTML, so a table or figure generated at build time is in the twin as it is on the page.
-import { existsSync, readFileSync, readdirSync, statSync, writeFileSync } from "node:fs";
-import { dirname, join, relative, resolve } from "node:path";
+import { existsSync, readFileSync, writeFileSync } from "node:fs";
+import { dirname, join, resolve } from "node:path";
 import { fileURLToPath } from "node:url";
 import TurndownService from "turndown";
 import { gfm } from "turndown-plugin-gfm";
+import { builtPages } from "./pages.mjs";
 
 const ROOT = resolve(dirname(fileURLToPath(import.meta.url)), "..");
 const OUT = join(ROOT, "out");
@@ -76,20 +77,10 @@ function frontMatterField(md, key) {
 }
 
 // --- the pages ----------------------------------------------------------------------------------
-function builtPages(dir = OUT) {
-  const out = [];
-  for (const name of readdirSync(dir)) {
-    const p = join(dir, name);
-    if (name.startsWith("_") || name === "404.html") continue;
-    if (statSync(p).isDirectory()) out.push(...builtPages(p));
-    else if (name.endsWith(".html")) out.push(relative(OUT, p).replace(/\.html$/, ""));
-  }
-  return out;
-}
 
 const pulled = new Map(PROVENANCE.pages.map((p) => [p.route.replace(/^\//, ""), p]));
 const pages = [];
-for (const route of builtPages().sort()) {
+for (const route of builtPages(OUT)) {
   const html = readFileSync(join(OUT, route + ".html"), "utf8");
   const title = route === "index" ? "Overview" : (html.match(/<title>([^<]*)<\/title>/) || [])[1]?.replace(/\s*·\s*Agent Action Capsule$/, "").replace(/&amp;/g, "&").replace(/&#x27;/g, "'") || route;
   const p = pulled.get(route);

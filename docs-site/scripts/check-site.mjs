@@ -11,6 +11,8 @@
 //                 of them is committed
 //   5. search     the Pagefind index exists and holds every built page
 //   6. passthrough the verifier page is not built by Next (it is served byte-identical from docs/)
+//   7. sitemap    out/sitemap.xml lists exactly every built page, passthrough page and sitemapPages
+//                 entry, and no sitemap.xml is committed
 //
 // --no-git skips the two checks that read the git index (no-copy, committed outputs): the image
 // build has no .git; CI runs them in full.
@@ -20,6 +22,7 @@ import { existsSync, readFileSync, readdirSync, statSync } from "node:fs";
 import { dirname, join, relative, resolve } from "node:path";
 import { fileURLToPath } from "node:url";
 import { validateManifest } from "./pull-sources.mjs";
+import { builtPages } from "./pages.mjs";
 
 const ROOT = resolve(dirname(fileURLToPath(import.meta.url)), "..");
 const REPO = resolve(ROOT, "..");
@@ -78,21 +81,11 @@ for (const pg of PROV.pages) {
 }
 
 // 4. outputs
-function htmlPages(dir = OUT) {
-  const r = [];
-  for (const name of readdirSync(dir)) {
-    const p = join(dir, name);
-    if (name.startsWith("_") || name === "404.html") continue;
-    if (statSync(p).isDirectory()) r.push(...htmlPages(p));
-    else if (name.endsWith(".html")) r.push(relative(OUT, p));
-  }
-  return r;
-}
-const pages = htmlPages();
+const pages = builtPages(OUT).map((r) => r + ".html");
 for (const f of ["llms.txt", "llms-full.txt"]) if (!existsSync(join(OUT, f))) fail("outputs", `out/${f} missing`);
 for (const pg of pages) if (!existsSync(join(OUT, pg.replace(/\.html$/, ".md")))) fail("outputs", `no twin for ${pg}`);
 for (const pt of SITE.passthroughPages || []) if (!existsSync(join(OUT, pt.route + ".md"))) fail("outputs", `no twin for passthrough ${pt.route}`);
-const committedOutputs = tracked.filter((f) => /(^|\/)llms(-full)?\.txt$/.test(f) || (f.startsWith("docs-site/out/")));
+const committedOutputs = tracked.filter((f) => /(^|\/)(llms(-full)?\.txt|sitemap\.xml)$/.test(f) || f.startsWith("docs-site/out/"));
 for (const f of committedOutputs) fail("outputs", `${f} is committed; it is a build output`);
 const llms = existsSync(join(OUT, "llms.txt")) ? readFileSync(join(OUT, "llms.txt"), "utf8") : "";
 for (const pg of pages) {
@@ -119,11 +112,33 @@ for (const pt of SITE.passthroughPages || []) {
   if (!existsSync(resolve(ROOT, pt.file))) fail("passthrough", `${pt.file} missing`);
 }
 
+// 7. sitemap: expected URLs derived here, not by the generator
+const smPath = join(OUT, "sitemap.xml");
+let smCount = 0;
+if (!existsSync(smPath)) fail("sitemap", "out/sitemap.xml missing");
+else {
+  const listed = [...readFileSync(smPath, "utf8").matchAll(/<loc>([^<]+)<\/loc>/g)].map((m) => m[1].replace(/&amp;/g, "&"));
+  smCount = listed.length;
+  const want = new Set();
+  for (const pg of pages) {
+    const r = pg.replace(/\.html$/, "");
+    want.add(`${SITE.origin}${SITE.basePath}/${r === "index" ? "" : r.replace(/\/index$/, "")}`);
+  }
+  for (const p of [...(SITE.passthroughPages || []), ...(SITE.sitemapPages || [])]) {
+    const m = readFileSync(resolve(ROOT, p.file), "utf8").match(/<link rel="canonical" href="([^"]+)"/);
+    if (!m) fail("sitemap", `${p.file} declares no canonical URL`);
+    else want.add(m[1]);
+  }
+  for (const u of want) if (!listed.includes(u)) fail("sitemap", `${u} is not in sitemap.xml`);
+  for (const u of listed) if (!want.has(u)) fail("sitemap", `sitemap.xml lists ${u}, which is not a page of this site`);
+  if (new Set(listed).size !== listed.length) fail("sitemap", "sitemap.xml lists a URL twice");
+}
+
 if (failures.length) {
   console.error(`check-site: ${failures.length} failure(s)\n  ` + failures.join("\n  "));
   process.exit(1);
 }
 console.log(
   `check-site: ok${NO_GIT ? " (--no-git: no-copy and committed-output checks skipped)" : ""} — ${MANIFEST.sources.length} source(s) at full SHAs; ${sourceLines} source and rendered lines, none in the committed tree; ` +
-    `${PROV.pages.length} pulled page(s) built; ${pages.length} page(s) with twins, all in llms.txt; Pagefind index present; passthrough intact`,
+    `${PROV.pages.length} pulled page(s) built; ${pages.length} page(s) with twins, all in llms.txt; Pagefind index present; passthrough intact; sitemap lists all ${smCount} URLs`,
 );
