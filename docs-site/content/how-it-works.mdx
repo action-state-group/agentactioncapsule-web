@@ -1,0 +1,32 @@
+---
+title: "How it works"
+description: "Both sides of a capsule: the organisation records at the moment of the action, and later someone who wasn't there asks and checks."
+---
+
+# How it works: record now, check later
+
+<p className="lede">A capsule has two sides. The organisation whose agent acts records at the moment of the action. Later, someone who wasn't there asks for part of it and checks the answer on their own machine.</p>
+
+## Creating capsules
+
+1.  **Record at the boundary.** Each consequential action is sealed where it leaves the agent. The capsule carries digests of the inputs and outputs; the content stays with the organisation.
+2.  **Keep the other side's half.** When a counterparty sends its own signed record, the organisation keeps those exact bytes. It never re-signs them, so the record stays theirs.
+3.  **Checkpoint and register.** The local log chains every entry. A small signed checkpoint goes to a Transparency Service, whose receipt, when it carries a signed time, bounds the date. Nothing else leaves.
+
+## Using capsules
+
+1.  **Ask.** Someone entitled to the truth sends an Evidence Request for one record, a range or a history.
+2.  **Show.** The organisation answers with an Evidence Bundle, or a signed refusal with one reason. Fields it doesn't reveal read WITHHELD.
+3.  **Verify and check.** The asker recomputes every id, signature and proof offline, then judges the result against whatever rules apply.
+
+A real run of exactly this loop, between two independent books, is on the [evidence layer](/docs/evidence-layer) page.
+
+## The four slots
+
+<table className="t legs"><thead><tr><th>Slot</th><th>The question</th><th>In this example</th></tr></thead><tbody><tr><th>CAN</th><td>Was the agent permitted to act?</td><td>The policy or obligation the action ran under. The capsule cites it by digest in its references; it isn't copied in.</td></tr><tr><th>WHO</th><td>Which accountable human authorized this exact action?</td><td>A named person's approval, where there is one, recorded by its own profile and cited by digest. Many agent actions have none, and the record says so.</td></tr><tr><th>WHAT</th><td>What outcome was recorded at the effect boundary?</td><td>The capsule: request and response digests, effect type and status, sealed when the action left the agent.</td></tr><tr><th>AUDIT</th><td>Did the runtime enforce correctly, in order?</td><td>The gate's own decision, sealed as an ordinary record before the effect, and the checkpoint chain that fixes the order.</td></tr></tbody></table>
+
+<p className="src">The four slots are the composition draft’s (<a className="ln" href="https://datatracker.ietf.org/doc/draft-mih-sato-agent-accountability-composition/">draft-mih-sato-agent-accountability-composition</a>, section 6). Each slot is answered by its own profile and joins the others on a shared subject digest of the action, or through a signed cross-reference between their own digests. A digest match is a join key. It does not by itself show that anything recorded is true.</p>
+
+## What it does not show
+
+That an action was right, or that the organisation recorded everything it did. The record shows what was recorded, when, by which key, and that it wasn't changed afterwards.

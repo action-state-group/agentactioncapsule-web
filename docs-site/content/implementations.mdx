@@ -1,0 +1,26 @@
+---
+title: "Implementations"
+description: "Every implementation of the Agent Action Capsule drafts we know of, listed the same way and linked to its source."
+---
+
+import { Implementations, ArchivedImplementations } from "../components/data";
+
+# Implementations
+
+<p className="lede">Code that implements one of the drafts, runs their vectors, or interoperates with another implementation. Listed alphabetically by repository, all the same way. A row states only what its linked files show. It is not an endorsement by anyone.</p>
+
+Start from a row's repository. Its README says what it is, how to install it and how to run it. The shared test vectors are the fastest way to check your own: [capsule vectors ↗](https://github.com/action-state-group/agent-action-capsule/tree/main/vectors), [CLL vectors ↗](https://github.com/action-state-group/checkpointed-local-log), [CPB vectors ↗](https://github.com/action-state-group/scitt-payload-binding) and the SCITT working group's [receipt examples ↗](https://github.com/ietf-wg-scitt/examples/tree/main/test-vectors/scitt-cose).
+
+<div className="tw"><Implementations /></div>
+
+Archived, and continued inside another row's repository: <ArchivedImplementations />.
+
+## Framework adapters [#adapters]
+
+Adapters that seal a capsule from inside an agent framework, by implementation. Add yours the same way as a row.
+
+-   [action-state-group/capsule-emit](https://github.com/action-state-group/capsule-emit): Goose, MCP, LangChain, CrewAI, Hermes, agentgateway, ADK, Agno, Dapr Agents, LiteLLM, LlamaIndex, Microsoft Agent Framework, OpenAI Agents, Strands. Docs and examples are in that repository; its [quickstart](/docs/quickstart) is on this site.
+
+## Add yours
+
+Implemented one of these drafts? Open a pull request on [this site’s repository](https://github.com/action-state-group/agentactioncapsule-web) that adds a row to `data/specifications.json`, linking the public code.

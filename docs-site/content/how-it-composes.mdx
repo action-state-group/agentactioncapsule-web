@@ -1,0 +1,24 @@
+---
+title: "How it composes"
+description: "The capsule answers one slot, WHAT. Authorization, named-human approval and runtime audit are answered by their own profiles and joined by digest."
+---
+
+# How it composes with your stack
+
+<p className="lede">The capsule answers one question: what the agent did. Identity, authorization and runtime enforcement already have their own layers. Each one keeps its own record, and they join on a digest of the action.</p>
+
+## The four slots
+
+<table className="t legs"><thead><tr><th>Slot</th><th>The question</th><th>In this example</th></tr></thead><tbody><tr><th>CAN</th><td>Was the agent permitted to act?</td><td>An authorization or policy profile (a mandate, a grant, a policy decision).</td></tr><tr><th>WHO</th><td>Which accountable human authorized this exact action?</td><td>A named-human authorization profile, separate from the agent that acted.</td></tr><tr><th>WHAT</th><td>What outcome was recorded at the effect boundary?</td><td>The Agent Action Capsule.</td></tr><tr><th>AUDIT</th><td>Did the runtime enforce correctly, in order?</td><td>A runtime or gate profile: what the runtime enforced, in causal order.</td></tr></tbody></table>
+
+<p className="src">The four slots are the composition draft’s (<a className="ln" href="https://datatracker.ietf.org/doc/draft-mih-sato-agent-accountability-composition/">draft-mih-sato-agent-accountability-composition</a>, section 6). Each slot is answered by its own profile and joins the others on a shared subject digest of the action, or through a signed cross-reference between their own digests. A digest match is a join key. It does not by itself show that anything recorded is true.</p>
+
+## How the capsule joins the others
+
+A capsule's `references` carry the digest of another layer's artifact and say why it is cited. A verifier recomputes the digest from the artifact it is shown and checks the binding. The artifact itself stays where it lives. The Canonical Payload Binding ([CPB](https://datatracker.ietf.org/doc/draft-mih-sokolov-scitt-payload-binding/)) has each payload profile declare its canonicalization by a registered identifier, so independent records can show they committed to the same bytes.
+
+## On a real run
+
+<div className="run"><p>Another project published a composition pack pinned to the capsule draft <code>-02</code> and Composition <code>-00</code>: a vector that walks one action through four records, ending in a capsule, with an independent verifier of the capsule rules, plus a cross-slot conformance pack. Two from-scratch adapters by a third organisation, one TypeScript and one Python, re-ran the cross-slot pack, and all 27 cases reproduced their pinned expectations.</p><p className="src">Sources: <a className="ln" href="https://github.com/emiliaprotocol/emilia-protocol/tree/main/examples/composition/cross-slot-conformance-v1">emilia-protocol, cross-slot pack ↗</a> · <a className="ln" href="https://github.com/Agent-Authority-Conformance/aps-conformance-suite/blob/main/interop/mih-sato-composition-00/README.md">aps-conformance-suite, composition run ↗</a></p></div>
+
+The [composition story](/docs/composition) shows the other kind of join: two parties' halves of one exchange.

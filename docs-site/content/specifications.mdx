@@ -1,0 +1,30 @@
+---
+title: "Specifications"
+description: "The Agent Action Capsule Internet-Drafts: revision and status from the IETF Datatracker, test vectors, and the open-source implementations."
+---
+
+import { SpecDrafts, CitedBy, CitedByLead, CitedByFetched, DatatrackerFetched } from "../components/data";
+
+# Specifications
+
+<p className="lede">The Internet-Drafts this site documents, the test vectors for each, and the open-source code that implements them.</p>
+
+Every draft here is an individual Internet-Draft submitted for discussion: not adopted by a working group, and not a standard. Revision and status are read from the [IETF Datatracker](https://datatracker.ietf.org/) when the site is built (last read <DatatrackerFetched /> UTC), so this page is never ahead of what is posted. A draft that has not been posted is listed without a link or a revision.
+
+## Internet-Drafts
+
+<div className="tw"><SpecDrafts /></div>
+
+A row marked *dependency* is another author's draft that this family builds on; it is listed because the vectors here test against it.
+
+## Cited by other Internet-Drafts [#cited-by]
+
+<CitedByLead /> A citation is a reference in another individual draft; it is not an endorsement or adoption by that author or by any working group.
+
+<div className="tw"><CitedBy /></div>
+
+Read from the references the Datatracker parsed from each citing draft’s latest revision (last read <CitedByFetched /> UTC). Not counted: the family’s own drafts, and a citation by a draft that shares an author with the draft it cites. A draft that names another only in its text, not in its references, is not seen.
+
+## Implementations
+
+Who implements each draft, listed the same way for everyone, is on the [Implementations](/docs/implementations) page.

@@ -1,0 +1,28 @@
+---
+title: "A2A + AP2 example"
+description: "An A2A callee seals a capsule on every AP2 payment action: the mandate is the may, the capsule is the did, and a refusal is sealed too."
+---
+
+# A2A + AP2: the mandate is the may, the capsule is the did
+
+<p className="lede">An agent called over A2A is asked to pay under an AP2 CartMandate. The mandate says what the caller permitted. The capsule the callee seals says what it actually did, including when it refused.</p>
+
+## The four slots
+
+<table className="t legs"><thead><tr><th>Slot</th><th>The question</th><th>In this example</th></tr></thead><tbody><tr><th>CAN</th><td>Was the agent permitted to act?</td><td>The AP2 CartMandate: the caller permitted this payment, up to an amount, to a payee. The capsule carries its digest as <code>agent_input_digest</code>.</td></tr><tr><th>WHO</th><td>Which accountable human authorized this exact action?</td><td>Empty in this example. The approver is a policy (<code>approver: policy</code>), not a named person.</td></tr><tr><th>WHAT</th><td>What outcome was recorded at the effect boundary?</td><td>The callee's capsule: <code>effect.type</code> <code>send_payment</code>, status <code>dispatched</code> then <code>confirmed</code>, with the payment result's digest as <code>response_digest</code>.</td></tr><tr><th>AUDIT</th><td>Did the runtime enforce correctly, in order?</td><td>The spend-limit gate: an over-limit request is sealed as <code>verdict_class: blocked</code> with <code>effect.status: planned</code>. It never reached the payment network, and the capsule is the sealed evidence that it was tried.</td></tr></tbody></table>
+
+<p className="src">The four slots are the composition draft’s (<a className="ln" href="https://datatracker.ietf.org/doc/draft-mih-sato-agent-accountability-composition/">draft-mih-sato-agent-accountability-composition</a>, section 6). Each slot is answered by its own profile and joins the others on a shared subject digest of the action, or through a signed cross-reference between their own digests. A digest match is a join key. It does not by itself show that anything recorded is true.</p>
+
+## As the evidence layer
+
+-   **Record.** Two capsules on the approved path, one at dispatch and one at confirmation, chained with `relation: confirms`. One capsule on the refused path.
+-   **Ask and show.** The caller, or an auditor, asks for the payment's records and gets them as a bundle. The mandate and payment details travel only as digests unless the callee reveals them.
+-   **Verify.** Anyone recomputes the ids and signatures, and checks the mandate digest against a mandate they hold.
+
+## The code
+
+The example is one implementation’s, in [capsule-emit/examples/a2a-ap2 ↗](https://github.com/action-state-group/capsule-emit/tree/main/examples/a2a-ap2). How to run it is in that folder’s README.
+
+## What it does not show
+
+That the mandate was valid under AP2's own rules. AP2 checks that. The capsule shows which mandate the callee acted on, and what it did.

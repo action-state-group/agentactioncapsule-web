@@ -2,4 +2,4 @@
 
 ## Before every push
 
-Run `scripts/check.sh` (about 16 s on an Apple-silicon Mac). It runs what CI runs on pull requests and main, except the DCO sign-off check and the neutrality term scan, which needs the `NEUTRALITY_TERMS` secret (the scanner's self-test runs).
+Run `scripts/check.sh` (about a minute on an Apple-silicon Mac, most of it the docs build). It runs what CI runs on pull requests and main, except the DCO sign-off check and the two term scans (neutrality and leak-lint), which need the `NEUTRALITY_TERMS` and `LEAK_LINT_TERMS` secrets (the neutrality scanner's self-test runs).

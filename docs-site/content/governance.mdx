@@ -1,0 +1,46 @@
+---
+title: "Governance — how the project is run, and where it's headed"
+description: "The Agent Action Capsule is open and built to be donated. Stewarded today by Action State Group with the explicit intent to transfer the profile, trademark, and reference services to a neutral foundation. Governance modeled on Linux Foundation practice; co-maintainers welcome."
+---
+
+# Governance
+
+<p className="lede">This project exists to produce a **neutral, openly governed** record layer for agent actions — and to give it away. This page states how it's run today, the principles it holds to, and the concrete path to a neutral home.</p>
+
+## Why governed this way
+
+Verifiable records of what AI agents do are infrastructure the whole ecosystem depends on. We think AI safety and open standards matter far too much for that layer to be controlled by any single company — so the design goal from day one is to donate it. The maintainers have stewarded openly and neutrally governed software before (the Presto Foundation, under the Linux Foundation), and this project is modeled on that practice.
+
+## Principles
+
+<div className="tw"><table className="t"><tbody><tr><th>Open</th><td>Apache-2.0 tooling; the specification under the IETF Trust's terms (BCP 78/79, code components under the Revised BSD License). Developed in public.</td></tr><tr><th>Vendor-neutral</th><td>No required product; the specification favors no vendor. Any party can implement, run, and witness — including in their own environment.</td></tr><tr><th>Verifiable</th><td>Decisions, like capsules, happen in the open: public issues, public PRs, public discussion.</td></tr><tr><th>Donate by design</th><td>The profile, the trademark, and the reference services are intended to transfer to a neutral foundation as the ecosystem matures.</td></tr></tbody></table></div>
+
+## Where it stands today
+
+The project is **stewarded by Action State Group**, which also operates the reference services (the public transparency log and the hosted verifier) for now. This is the honest current state: a single steward, structured to become neutral — not yet a multi-party foundation. We say so plainly rather than imply neutrality the structure doesn't yet have.
+
+## Roles
+
+<div className="tw"><table className="t"><tbody><tr><th>Contributors</th><td>Anyone who opens an issue or PR. Contributions are made under the DCO (sign-off); no CLA.</td></tr><tr><th>Maintainers</th><td>Review and merge changes, cut releases, and steward each repo. Co-maintainers from other organizations are explicitly welcome — earning merge rights through sustained, quality contribution.</td></tr><tr><th>Technical Steering (planned)</th><td>As independent maintainers join, a lightweight Technical Steering Committee will take over cross-repo decisions — the standard Linux-Foundation-style model.</td></tr></tbody></table></div>
+
+## How decisions are made
+
+Changes happen by pull request and public discussion, with lazy consensus among maintainers; significant changes get an issue first. The *specification* evolves through the IETF process — it's an individual Internet-Draft ([draft-mih-scitt-agent-action-capsule](https://datatracker.ietf.org/doc/draft-mih-scitt-agent-action-capsule/)), and the goal is to bring it to the SCITT working group, where the WG — not this project — decides its standing.
+
+## Conformance to the final standard
+
+The SCITT Architecture is published as [RFC 9943](https://www.rfc-editor.org/rfc/rfc9943) and COSE Receipts as [RFC 9942](https://www.rfc-editor.org/rfc/rfc9942); related specifications, such as the CCF receipt profile and SCRAPI, are still Internet-Drafts. This profile is built to **track them**: as those specifications advance, the profile and its reference implementations will be updated to conform to the final versions, and any breaking changes will be versioned and documented. Building on it today should not strand you when the standard lands.
+
+## The path to a neutral foundation
+
+Donation is a commitment, not just a hope. The intended sequence:
+
+<div className="tw"><table className="t"><thead><tr><th>Trigger</th><th>What transfers</th></tr></thead><tbody><tr><th>Independent implementers + a stable profile</th><td>governance moves to a Technical Steering Committee with multi-org maintainers</td></tr><tr><th>Foundation home selected</th><td>the <code>agentactioncapsule.org</code> domain, the “Agent Action Capsule” trademark, and the reference services transfer to the neutral home</td></tr><tr><th>Spec adoption</th><td>change control of the profile follows the IETF process on WG adoption / RFC publication</td></tr></tbody></table></div>
+
+Candidate homes are neutral, foundation-style bodies in the open-source / standards world; the specific home will be chosen with the community rather than announced unilaterally.
+
+## Scope & boundaries
+
+The open project is the **record layer**: the profile, the producer (with example constraint manifests), the verifier, and a witness service. Acting on declared constraints at runtime — *enforcement* — is a separate concern that composes with a policy gateway. The capsule records what happened; it does not gate. We call that boundary out so the boundary between the open record layer and runtime enforcement is explicit, not implied.
+
+<div className="callout">Want to help shape it? Open an issue or PR on <a className="ln" href="https://github.com/action-state-group">GitHub</a>, comment on the <a className="ln" href="https://datatracker.ietf.org/doc/draft-mih-scitt-agent-action-capsule/">draft</a>, or write <a className="ln" href="mailto:spec@actionstate.ai">spec@actionstate.ai</a>. Join the conversation on <a className="ln" href="https://github.com/action-state-group">GitHub</a>.</div>

@@ -1,0 +1,14 @@
+---
+title: "The public log, live"
+description: "The public transparency log as it runs: entries, the latest checkpoint and recent records, read live from the public witness."
+---
+
+import { LiveLog } from "../components/live-log";
+
+# The public log
+
+<p className="lede">The append-only transparency log, read live from the public witness (a SCITT Transparency Service): total entries, the latest signed checkpoint, how long it's been running, and the most recent records. It's **early and small** — that's the point of showing it honestly: it's public, so anyone can read it and verify any entry, and it only grows. Records carry a payload hash, never your data.</p>
+
+<noscript><div className="callout">This live view needs JavaScript to fetch the log. Read it directly at [witness.agentactioncapsule.org](https://witness.agentactioncapsule.org).</div></noscript>
+
+<LiveLog />
