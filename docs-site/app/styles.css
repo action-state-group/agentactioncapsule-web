@@ -101,6 +101,23 @@ html {
   font-size: 12px;
 }
 
+/* Sidebar: compact enough that most of the list shows at once, and where it is cut off by the
+   window, a fade says the list goes on (macOS hides the scrollbar until it is used). */
+aside .nextra-scrollbar li > a {
+  padding-top: 0.25rem;
+  padding-bottom: 0.25rem;
+}
+aside .nextra-scrollbar li:not(:has(a, button)) {
+  margin-top: 0.9rem;
+  margin-bottom: 0.15rem;
+  padding-top: 0.25rem;
+  padding-bottom: 0.25rem;
+}
+aside .nextra-scrollbar {
+  padding-bottom: 2.5rem;
+  mask-image: linear-gradient(to bottom, #000 calc(100% - 2.5rem), transparent);
+}
+
 /* Article */
 article main {
   font-size: 1rem;
