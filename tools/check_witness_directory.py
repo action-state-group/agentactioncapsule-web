@@ -1,13 +1,14 @@
 #!/usr/bin/env python3
 # SPDX-License-Identifier: Apache-2.0
-"""Check that docs/witnesses.html lists exactly the rows of capsule-emit's witnesses.json.
+"""Check that the built witness directory page lists exactly the rows of capsule-emit's witnesses.json.
 
 The directory's source of truth is the root witnesses.json in capsule-emit. This site keeps a
-copy in data/witnesses.json, and tools/build_docs.py renders the page from that copy. The check
+copy in data/witnesses.json, and the docs build renders the page from that copy
+(docs-site/components/data.tsx -> docs-site/out/witnesses.html; run `npm run build` in docs-site first). The check
 fails if any of these differ:
 
   1. the source witnesses.json and data/witnesses.json (byte for byte, after JSON parsing);
-  2. the rows rendered in docs/witnesses.html and the source rows (name, endpoint, since),
+  2. the rows rendered in docs-site/out/witnesses.html and the source rows (name, endpoint, since),
      in alphabetical order by name, with nothing added, dropped or reordered.
 
 Run:
@@ -58,7 +59,7 @@ def main() -> int:
     src.add_argument("--source", help="a witnesses.json file")
     src.add_argument("--capsule-emit", help="a capsule-emit checkout; use with --commit")
     ap.add_argument("--commit", default="origin/main", help="capsule-emit commit to read (default origin/main)")
-    ap.add_argument("--page", default=str(ROOT / "docs" / "witnesses.html"))
+    ap.add_argument("--page", default=str(ROOT / "docs-site" / "out" / "witnesses.html"))
     ap.add_argument("--data", default=str(ROOT / "data" / "witnesses.json"))
     args = ap.parse_args()
     try:

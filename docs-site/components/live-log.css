@@ -1,0 +1,28 @@
+/* SPDX-License-Identifier: Apache-2.0 */
+/* The live public-log view on /docs/log, moved from the hand-built page; scoped to its wrapper. */
+.aac-log .live{display:inline-flex;align-items:center;gap:8px;font-family:var(--mono);font-size:12px;letter-spacing:1px;text-transform:uppercase;color:var(--verify);background:var(--verify-soft);padding:6px 13px;border-radius:100px;margin-bottom:18px}
+.aac-log .live .pulse{width:8px;height:8px;border-radius:50%;background:var(--verify);box-shadow:0 0 0 0 rgba(18,122,82,.5);animation:pulse 2s infinite}
+@keyframes pulse{0%{box-shadow:0 0 0 0 rgba(18,122,82,.45)}70%{box-shadow:0 0 0 8px rgba(18,122,82,0)}100%{box-shadow:0 0 0 0 rgba(18,122,82,0)}}
+.aac-log section.band{padding:24px 0 56px}
+.aac-log .stats{display:grid;grid-template-columns:repeat(3,1fr);gap:14px;margin-bottom:22px}
+.aac-log .stat{background:var(--paper-2);border:1px solid var(--line);border-radius:12px;padding:16px 18px}
+.aac-log .stat .l{font-size:12px;color:var(--muted);font-family:var(--mono);letter-spacing:.04em;text-transform:uppercase}
+.aac-log .stat .n{font-size:26px;font-weight:700;letter-spacing:-0.5px;margin-top:6px}
+.aac-log .stat .s{font-size:12px;color:var(--muted-2);font-family:var(--mono);margin-top:4px}
+.aac-log .feedhead{display:flex;align-items:center;justify-content:space-between;margin-bottom:10px}
+.aac-log .feedhead .t{font-family:var(--mono);font-size:11px;letter-spacing:1px;text-transform:uppercase;color:var(--muted-2)}
+.aac-log .feedhead .u{font-family:var(--mono);font-size:12px;color:var(--muted-2)}
+.aac-log .feed{border:1px solid var(--line);border-radius:14px;background:var(--card);overflow:hidden}
+.aac-log .frow{display:grid;grid-template-columns:64px 1fr auto;gap:14px;align-items:center;padding:12px 18px;border-bottom:1px solid var(--line);transition:background .8s}
+.aac-log .frow:last-child{border-bottom:none}
+.aac-log .frow.fresh{background:var(--verify-soft)}
+.aac-log .frow .idx{font-family:var(--mono);font-size:12px;color:var(--muted-2)}
+.aac-log .frow .h{font-family:var(--mono);font-size:12.5px;color:var(--ink);word-break:break-all}
+.aac-log .frow .kind{font-family:var(--mono);font-size:11px;color:var(--accent);background:var(--accent-soft);padding:3px 9px;border-radius:100px;white-space:nowrap}
+.aac-log .frow .t{font-family:var(--mono);font-size:12px;color:var(--muted);white-space:nowrap}
+.aac-log .fallback{border:1px solid var(--line);border-radius:14px;background:var(--paper-2);padding:22px 24px}
+.aac-log .fallback h2{font-size:16px;font-weight:600;margin-bottom:8px}
+.aac-log .fallback p{font-size:14.5px;color:var(--muted);max-width:64ch}
+.aac-log .fallback a{color:var(--accent);text-decoration:none}
+.aac-log .note{font-size:13.5px;color:var(--muted);margin-top:16px}
+@media(max-width:760px){ .aac-log .stats{grid-template-columns:1fr} .aac-log .frow{grid-template-columns:48px 1fr} .aac-log .frow .kind{display:none} }

@@ -1,0 +1,42 @@
+---
+title: "The evidence layer"
+description: "Ask for evidence, answer with a bundle that states what it left out, reveal only some fields, and settle a payment from both sides' records."
+---
+
+import { ReceiptHalfVerify, heading } from "../components/receipt-half-verify";
+
+# The evidence layer: ask, answer, reveal, settle
+
+<p className="lede">The first three stories make records checkable. The evidence layer is how they're used between parties: one side asks for evidence, the other answers in a form anyone can check, reveals only what it chooses, and a payment settles from both sides' records.</p>
+
+## The problem
+
+Ask an operator for evidence today and you get what they choose to send, in whatever shape. You can't tell what was left out. Showing one fact often means handing over everything around it. A payment dispute is still my log against yours.
+
+## How the specifications answer it
+
+Five verbs carry it: record, ask, show, verify, check.
+
+-   **Record.** Every act is sealed as a capsule into the holder's own checkpointed log (stories 1 and 3).
+-   **Ask.** An Evidence Request names a subject (one record, a range, a whole history), the coverage it needs and how fresh. A holder answers with an artifact, or with a signed refusal carrying exactly one registered reason. A refusal is an answer too.
+-   **Show.** The answer is an Evidence Bundle: the records unchanged, the records they cite, the proofs that place each one in the log, and the signed checkpoint. It states completeness as three separate claims (citation closure, interval coverage, per-record membership), and declares anything missing. A disclosure overlay reveals single fields. Every other field reads WITHHELD, and the signature over the record still checks.
+-   **Verify.** The asker checks the bundle offline under keys it pinned, and gets each claim reported on its own.
+-   **Check.** For a payment, each side seals only its own leg. The verifier derives whether they agree, to the unit, with the receive fee accounted for. No leg states the outcome.
+
+## On a real run
+
+<div className="run"><p>For this page we ran the guide examples of one implementation, EvidenceBook, from its main branch (commit <code>5e231e2acfeb9f02f85acd95e5c2119b7a7c0c14</code>, Go 1.27.4). Two books, <code>alice</code> and <code>bob</code>. Alice records an act and signs a checkpoint. Bob sends an Evidence Request for her full history. Alice answers him as a stranger, with no transport authentication. Bob checks the reply under Alice's pinned keys and records it. The outcome is <code>artifact</code>. Alice's own health check reports the checkpoint <code>present</code> and its witness status <code>unwitnessed</code>: that run registered nothing, and the result says so.</p><p>The same run sent 22 malformed requests from the request vectors. All 22 were refused with the reason the vector expects, and each refusal is signed over the digest of the request bytes as received.</p><p className="src">Source: <a className="ln" href="https://github.com/action-state-group/evidencebook">action-state-group/evidencebook ↗</a>, <code>example_guide_test.go</code> (<code>Example_joinTheLoop</code>, <code>ExampleBook_Respond</code>): <code>go test -run 'ExampleBook_Respond$|Example_joinTheLoop$' -v .</code> → both PASS, run 2026-11-29.</p><p>Settlement, from the conformance vectors: a payer's leg says it sent 1000, and the payee's leg says it received 995 with a receive fee of 5. A verifier derives <code>agreed</code>. In the sibling vector the payee's leg states a receive fee of 0, and the verifier derives <code>mismatch</code> with <code>amount</code> named as the field that differs. With no fee stated at all, the pair is <code>unjoined</code>.</p><p className="src">Source: <code>action-state-group/agent-action-capsule</code>, <code>vectors/settlement/cases.json</code>, at commit <code>2ef8aeb49e2334e24c404bd62d3fdb161770873c</code>.</p></div>
+
+## {heading} [#receipt-other-half-verify]
+
+<ReceiptHalfVerify />
+
+<figure className="fig"><div className="sc"><svg viewBox="0 0 720 400" role="img" aria-label="An asker sends an Evidence Request to a holder. The holder returns an Evidence Bundle or a signed refusal with one reason. The bundle holds records, proofs and the signed checkpoint, three completeness claims, and a disclosure overlay where each field is revealed or withheld. The asker verifies it offline under pinned keys. Below, a payer leg of 1000 and a payee leg of 995 plus a fee of 5 lead to the derived state agreed."><defs><marker id="ah" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path className="ah" d="M0 0L10 5L0 10z"></path></marker></defs><rect className="b" x="20" y="20" width="200" height="150" rx="10"></rect><text className="hd" x="38" y="48">Asker</text> <text className="mu" x="38" y="72">a counterparty or</text><text className="mu" x="38" y="92">an auditor</text> <text className="okt" x="38" y="132">✓ verifies offline</text><text className="mu" x="38" y="152">under pinned keys</text> <rect className="b" x="500" y="20" width="200" height="150" rx="10"></rect><text className="hd" x="518" y="48">Holder</text> <text className="mu" x="518" y="72">its own capsules</text><text className="mu" x="518" y="92">in its own log</text> <path className="l" d="M222 60 H496" markerEnd="url(#ah)"></path><text x="236" y="50">1 · Evidence Request</text> <path className="l" d="M496 130 H226" markerEnd="url(#ah)"></path><text x="236" y="120">2 · Evidence Bundle, or a</text><text x="236" y="152">signed refusal with one reason</text> <rect className="a" x="160" y="190" width="400" height="110" rx="10"></rect><text className="hd" x="178" y="216">Inside the bundle</text> <text x="178" y="240">records, proofs, the signed checkpoint</text> <text x="178" y="262">completeness: closure, coverage, membership</text> <text x="178" y="284">disclosure: each field REVEALED or WITHHELD</text> <rect className="s" x="20" y="320" width="200" height="60" rx="8"></rect><text className="mono" x="36" y="346">payer leg</text><text className="mono" x="36" y="368">1000</text> <rect className="s" x="250" y="320" width="200" height="60" rx="8"></rect><text className="mono" x="266" y="346">payee leg</text><text className="mono" x="266" y="368">995 + fee 5</text> <path className="l" d="M452 350 H486" markerEnd="url(#ah)"></path><rect className="g" x="492" y="320" width="208" height="60" rx="8"></rect><text className="okt" x="508" y="346">agreed</text><text className="mu" x="508" y="368">derived, never stated</text></svg></div><figcaption>The asker asks, the holder answers with a bundle or a signed refusal, and the asker verifies offline. Below: a payment settles from two legs, and the verifier derives the result.</figcaption></figure>
+
+## What it does not show
+
+Anything beyond the depth a bundle declares, or what a withheld field contains. Coverage and membership checked against a checkpoint nobody registered are only relative to that checkpoint, and the bundle says so. Settlement agreement is about the payment: whether a fee was fair, or the delivered work good, is outside it.
+
+## Read the drafts
+
+[Evidence Request](https://datatracker.ietf.org/doc/draft-mih-agent-evidence-request/) · [Evidence Bundle](https://datatracker.ietf.org/doc/draft-mih-zhang-agent-disclosure-bundle/) · [disclosure envelope](https://datatracker.ietf.org/doc/draft-mih-agent-disclosure-envelope/) · [settlement records](https://datatracker.ietf.org/doc/draft-mih-agent-settlement-records/) · [evidence layer](https://datatracker.ietf.org/doc/draft-mih-agent-evidence-layer/)

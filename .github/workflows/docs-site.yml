@@ -1,0 +1,35 @@
+# SPDX-License-Identifier: Apache-2.0
+# The /docs/ build (docs-site/, Nextra): pull the repository pages at the commits pinned in
+# docs-sources.json, build, index for search, generate llms.txt, llms-full.txt and the .md twins,
+# then check the result (docs-site/scripts/check-site.mjs). No secrets: the reserved-vocabulary and
+# leak scans of the pulled pages run in neutrality.yml and leak-lint-pulled-docs.yml.
+name: docs-site
+
+on:
+  pull_request:
+  push:
+    branches: [main]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  docs-site:
+    runs-on: ubuntu-latest
+    defaults:
+      run:
+        working-directory: docs-site
+    steps:
+      - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683  # v4.2.2
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@v4
+        with:
+          node-version: "22"
+      - name: Install (versions pinned by package-lock.json)
+        run: npm ci --no-audit --no-fund
+      - name: Pull sources, build, index, generate llms outputs
+        run: npm run build
+      - name: Check the build (manifest pins, no copied text, outputs, search, passthrough)
+        run: node scripts/check-site.mjs

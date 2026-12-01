@@ -1,0 +1,40 @@
+---
+title: "Witness directory"
+description: "Transparency services that accept a checkpointed-local-log checkpoint and return a receipt a verifier can check offline. Alphabetical; none privileged."
+---
+
+import { Witnesses } from "../components/data";
+
+# Witness directory
+
+<p className="lede">A witness is a SCITT Transparency Service that registers checkpoints under a [published consistency policy](https://github.com/action-state-group/capsule-anchor/blob/main/OPERATOR_GUIDE.md#registration-policy) and returns a Receipt anyone can check offline. The list below is alphabetical by name and ordered by nothing else.</p>
+
+A Receipt shows that the checkpoint is included in that service’s log. It does not mean the service agrees with anything the checkpointed log contains.
+
+A checkpoint is witnessed more than once when it carries receipts from more than one operator. How many it needs is the *verifier's* choice: a policy such as “two receipts, from two different operators”, applied to the receipts that verify. No row is privileged: the reference verifier reads every row’s keys the same way and has no key built in for any service. A verifier chooses which directory to use, and so which keys it accepts; being listed here is not that choice made for you.
+
+<div className="tw"><Witnesses /></div>
+
+## What a receipt grade says
+
+<div className="tw"><table className="t"><tbody><tr><th><code>countersigned-observed</code></th><td>The service verified the checkpoint’s signature and registered these exact bytes. It did not check the checkpoint against an earlier one from the same log. The name is the identifier the service emits in its Receipts; despite the word, it is not a second party’s countersignature or co-signature: it records only what this one service checked.</td></tr><tr><th><code>mmr-verified</code></th><td>The log is enrolled with the service, under a pinned key, as a native CLL log: an accumulator the service can check consistency proofs against. The checkpoint’s signature verified under that key. A checkpoint that carries a consistency proof is registered only if the proof shows it extends the last checkpoint the service accepted for that log. The label itself does not say a proof was checked (the JSON form of a checkpoint never carries one); that is reported separately, as the continuity grade <code>continuity-witnessed</code>. The service does not hold the log’s entries and does not rebuild its tree.</td></tr></tbody></table></div>
+
+The grade is a label the service puts in its own Receipt, and a verifier reads it only from a Receipt that verifies. It says what that one service checked. Some Receipts carry no grade: the reference witness, `capsule-anchor`, grades only checkpoints from logs enrolled with it, `mmr-verified` for a native CLL log and `countersigned-observed` for a foreign one whose accumulator it cannot check, and never checks a consistency proof for a foreign log.
+
+A grade is not a refusal. Under the [published policy](https://github.com/action-state-group/capsule-anchor/blob/main/OPERATOR_GUIDE.md#registration-policy), a checkpoint from a log the service has never seen registers without a consistency check, because there is nothing yet to be consistent with. A later checkpoint that carries no consistency proof can also register, at a lower grade than one whose proof was checked, unless the service is set to refuse it. That is this service’s own policy, and it is looser than CLL -02 §4.5, under which such a checkpoint is refused. A checkpoint whose proof does not verify is refused.
+
+A Rekor entry is always `countersigned-observed`: Rekor records that the bytes existed, signed by the log’s key, at Rekor’s integrated time, and never checks the log’s consistency.
+
+## Using more than one
+
+With `capsule-emit`, the binding is the URL's scheme, so one setting takes all three:
+
+```
+export CAPSULE_WITNESS_URL="https://witness.example,rekor+https://rekor.sigstore.dev,scrapi+https://ts.example"
+```
+
+Each checkpoint goes to each witness independently. One failing never blocks the others, and a failed one is retried later from the log itself.
+
+## Adding a row
+
+Open a pull request that adds one row to [`witnesses.json` ↗](https://github.com/action-state-group/capsule-emit/blob/main/witnesses.json) in `capsule-emit`, using its directory-row template. The fields are described in [the schema ↗](https://github.com/action-state-group/capsule-emit/blob/main/docs/schemas/witnesses.schema.json).

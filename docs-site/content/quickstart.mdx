@@ -1,0 +1,70 @@
+---
+title: "Quickstart: seal your first capsule"
+description: "Seal an agent action as a verifiable capsule with one seal() call, witness it via a transparency log, and verify the result. Copy-paste-runnable."
+---
+
+# Quickstart: seal your first capsule
+
+<p className="lede">From install to a signed, verified record in a few minutes — using `seal()`, the canonical one-call API — and to a witnessed one with one setting.</p>
+
+## 1\. Install
+
+```
+pip install capsule-emit
+```
+
+<div className="callout"><strong>Where you start matters.</strong> <code>seal()</code> signs by default, async and non-blocking — no signup, no key. Out of the box nothing leaves your process: you get a signed, structured record in a local ledger store you can verify offline, and your checkpoints stay self-attested until you name a witness. One config change, <code>CAPSULE_WITNESS_URL</code>, sends them to a witness when you’re ready. See <a className="ln" href="/#adopt-ladder">the adoption ladder</a>.</div>
+
+## 2\. Seal an action
+
+Call `seal()` once at each consequential action — the payload is the first positional argument, never a keyword. `action`, `operator`, `developer`, and `agent_output` are what you'll always pass; `model`, `verdict`, and `effect` are optional (adapters fill in what they can — the MCP adapter, for example, sees the tool boundary, not the LLM, so pass `model` explicitly there if you want it sealed).
+
+```
+from capsule_emit import seal
+
+def place(vendor, total, po_number):  # stand-in for your tool logic
+    return {"po_number": po_number, "status": "accepted"}
+
+result = place("Frobozz Supply", "4210.00", "PO-0047")
+
+cap = seal(
+    {"vendor": "Frobozz Supply", "total": "4210.00"},  # payload — first arg; monetary values are strings, not floats
+    action="submit_order",
+    operator="acme-co",                # accountable tenant
+    developer="po-agent@v1",           # agent identity + version
+    agent_output=result,
+    model={"provider": "example-provider", "model_id": "example-model"},
+    verdict="executed",               # a verdict_class: executed | blocked | denied | …
+    effect={"type": "submit_order", "status": "dispatched"},
+)
+print(cap.capsule_id, cap.signature)   # sealed and signed; recorded in ./capsule-ledger/
+```
+
+<div className="callout"><strong>Adapter shortcut:</strong> if you use MCP, LangChain, CrewAI, or Goose, a thin adapter seals on every tool call — the fields above are what every adapter fills in automatically. See the <a className="ln" href="https://github.com/action-state-group/capsule-emit/tree/main/docs/adapters">capsule-emit adapter docs</a>.</div>
+
+## 3\. Where it's witnessed
+
+Every `seal()` folds the capsule into your ledger's checkpoint stream: roughly every 100 entries (or 15 minutes), a signed checkpoint of the whole ledger — never capsule content — is cut. Where it goes is your choice: with no witness named, it stays in your process, self-attested, and `seal()` prints a one-time notice saying so. Set `CAPSULE_WITNESS_URL` (or pass `witness_url=…`) to a witness you choose — the public one, a SCITT Transparency Service at [witness.agentactioncapsule.org](https://witness.agentactioncapsule.org) (`CAPSULE_WITNESS_URL=https://witness.agentactioncapsule.org`, no signup, no key), or your own. Set `CAPSULE_WITNESS=off` (or pass `witness=False`) to seal fully offline and silence the notice. The older per-capsule *anchor* channel (`cap.anchored`, `anchor=True` / `CAPSULE_ANCHOR=legacy-on`) is a legacy, explicit opt-in kept only as a rollback path — it has not been the default egress path since 0.5.0. See the [adoption ladder](/#adopt-ladder) for the full rung-by-rung path.
+
+## 4\. Verify
+
+Each `seal()` also writes the sealed capsule to a ledger store directory, `./capsule-ledger/` by default (its signing key sits beside it as `capsule-ledger.signing_key.pem`) — that’s what you verify, offline:
+
+```
+# verify the ledger store, offline — no keys or network needed
+capsule-emit verify --store ./capsule-ledger
+
+  VALID
+
+1/1 VALID
+```
+
+<div className="callout warn"><strong>Two verify surfaces, not one:</strong> <code>agent-action-capsule verify</code> (the spec package's own CLI, bundled as a <code>capsule-emit</code> dependency) checks structural/digest conformance only. <code>capsule-emit verify</code> runs that same check <em>plus</em> the producer-envelope check: a capsule with an altered <code>signature</code> but an otherwise-untouched digest still reads <code>ok</code> under <code>agent-action-capsule verify</code> and fails <code>INVALID</code> under <code>capsule-emit verify</code>. Use <code>capsule-emit verify --store</code> for the full check.</div>
+
+## Adapters: seal from your framework
+
+You don’t have to call `seal()` by hand. Thin adapters seal one capsule per tool call across the framework you already use — MCP / any callable (a decorator), LangChain / LangGraph (a callback), CrewAI (a tool wrap), and **Goose** (companion MCP server or `@emitter.tool()` decorator, verified against Goose v1.39.0). A gateway integration (**agentgateway**) seals at the chokepoint every consequential action flows through — one policy point instead of N integrations (via the gateway's `mcpGuardrails` ExtMcp hook). Any custom loop works via one call at the tool boundary. Per-framework guides: [docs/adapters/](https://github.com/action-state-group/capsule-emit/tree/main/docs/adapters) — including the [Goose extension](https://github.com/action-state-group/capsule-emit/blob/main/docs/adapters/goose.md) and the [agentgateway adapter](https://github.com/action-state-group/capsule-emit/blob/main/docs/adapters/agentgateway.md).
+
+<div className="callout">Next: <a className="ln" href="/docs/verify-a-capsule">verify a capsule</a> in detail — the hosted verifier, command line, and what each check covers.</div>
+
+<div className="callout deeper"><strong>Go deeper</strong> — implementation & usage docs in <code>capsule-emit</code>: <a className="ln" href="https://github.com/action-state-group/capsule-emit/blob/main/docs/tutorials/01-your-first-capsule.md">Tutorial: your first capsule ↗</a> · <a className="ln" href="https://github.com/action-state-group/capsule-emit/blob/main/docs/tutorials/02-confirming-and-chaining.md">Confirming & chaining ↗</a></div>

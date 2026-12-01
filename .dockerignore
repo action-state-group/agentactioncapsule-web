@@ -1,0 +1,9 @@
+.git
+docs-site/node_modules
+docs-site/.next
+docs-site/out
+docs-site/.sources
+docs-site/content/drafts
+docs-site/content/spec
+docs-site/content/notes
+tools/vendor/node_modules

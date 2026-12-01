@@ -1,0 +1,32 @@
+---
+title: "Mesh-LLM walkthrough"
+description: "A network of strangers' machines serving inference: each node seals every exchange it serves or asks for, and both sides seal their settlement legs."
+---
+
+# Mesh-LLM: records for strangers' machines
+
+<p className="lede">Mesh-LLM joins ordinary machines, mostly strangers' computers, into a shared inference network. A requester sends a prompt and a provider serves it on its own hardware. No central operator runs the mesh, and by design nobody keeps a central ledger.</p>
+
+## The gap
+
+Everything a node says about itself is a claim: which model, at what precision, on what hardware. Without a record, a dispute is one party's logs against the other's, and the design rules out a platform that keeps the ledger.
+
+## The four slots
+
+<table className="t legs"><thead><tr><th>Slot</th><th>The question</th><th>In this example</th></tr></thead><tbody><tr><th>CAN</th><td>Was the agent permitted to act?</td><td>The requester's request and, for a paid exchange, the terms of the invoice it pays.</td></tr><tr><th>WHO</th><td>Which accountable human authorized this exact action?</td><td>Empty. Nodes run unattended, and no named person approves each exchange.</td></tr><tr><th>WHAT</th><td>What outcome was recorded at the effect boundary?</td><td>A capsule per exchange, on each node's own disk, for every exchange it serves or asks for. From plugin <code>v0.1.16</code> a failed exchange is sealed too, labelled FAILED, with no price.</td></tr><tr><th>AUDIT</th><td>Did the runtime enforce correctly, in order?</td><td>Each node's hash-chained local record, and both sides' settlement-record legs beside the payment trail, so a verifier can derive whether they agree.</td></tr></tbody></table>
+
+<p className="src">The four slots are the composition draft’s (<a className="ln" href="https://datatracker.ietf.org/doc/draft-mih-sato-agent-accountability-composition/">draft-mih-sato-agent-accountability-composition</a>, section 6). Each slot is answered by its own profile and joins the others on a shared subject digest of the action, or through a signed cross-reference between their own digests. A digest match is a join key. It does not by itself show that anything recorded is true.</p>
+
+## As the evidence layer
+
+-   **Record.** The [capsules plugin ↗](https://github.com/Mesh-LLM/capsules-plugin) seals on the node, at the moment of serving, on an unmodified mesh-llm 0.77 or newer. An exchange confirmed by the other side needs 0.78 or later.
+-   **Show.** The node's console gets an Evidence page: each paid exchange's charge and who paid, read from the records the node sealed. It saves the receipt as a page that checks itself with no network.
+-   **Check.** From plugin `v0.1.4`, for two answers to one request at temperature 0, which a client marks as a pair, the plugin compares them word by word. A difference is grounds to look, not a verdict: different hardware can differ honestly. A matching pair doesn't show which model ran.
+
+<p className="src">Source: <a className="ln" href="https://github.com/Mesh-LLM/capsules-plugin/blob/v0.1.16/CHANGELOG.md">capsules-plugin CHANGELOG at v0.1.16 ↗</a>. The <a className="ln" href="/docs/problem">problem page</a> shows one sealed record from a demo node, and the <a className="ln" href="/docs/composition">composition story</a> shows both halves of one live exchange.</p>
+
+## What it does not show
+
+That a node served the model it named, or that an answer was right. The record says which key said what, and when. Settling a content dispute takes a second answer or a referee.
+
+<p className="src">A technology walkthrough of how the record layer applies to one decentralized network's stated problem. Not an endorsement or a commercial relationship.</p>

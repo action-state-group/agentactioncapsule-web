@@ -1,0 +1,38 @@
+{
+  "$comment": "The only way content from another repository reaches this site. scripts/pull-sources.mjs fetches each source at its pinned full commit SHA and renders the listed paths. To change a page, change the source repository, then bump ref here. Sources must also be listed in site.config.json sourceAllowlist (neutral repositories only on this site).",
+  "sources": [
+    {
+      "id": "agent-action-capsule",
+      "repo": "action-state-group/agent-action-capsule",
+      "ref": "563dcb8010e5942c07c14453bd22bbc397cca0e3",
+      "mounts": [
+        {
+          "from": "spec",
+          "to": "drafts",
+          "kind": "drafts",
+          "title": "Internet-Drafts",
+          "exclude": [
+            "^draft-mih-sokolov-scitt-payload-binding-"
+          ],
+          "$comment": "CPB moved to its own repository and site (canonicalpayloadbinding.org); the copy here is a stale -00."
+        },
+        {
+          "from": "spec",
+          "to": "spec",
+          "kind": "markdown",
+          "title": "Profiles, registries and bindings",
+          "exclude": [
+            "^draft-",
+            "^\\.refcache/"
+          ]
+        },
+        {
+          "from": "docs",
+          "to": "notes",
+          "kind": "markdown",
+          "title": "Interop and design notes"
+        }
+      ]
+    }
+  ]
+}
