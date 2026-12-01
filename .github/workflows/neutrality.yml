@@ -132,3 +132,31 @@ jobs:
         # checkout directory works unmodified. Only base's copy of the script is
         # ever invoked.
         run: python .github/neutrality_scan.py "$SCAN_ROOT"
+
+      # The docs pages pulled from other repositories at build time (docs-site/docs-sources.json) are
+      # not in this repository, so the scan above never sees them. The BASE branch's pull script
+      # fetches what the manifest names into a scratch directory -- the pull request's manifest is
+      # read as data and validated against the base's allowlist (docs-site/site.config.json) -- and
+      # the same trusted scanner reads the result. Nothing from ./pr is executed. Skipped while the
+      # base branch has no docs-site (the pull request that adds it is checked by workflow_dispatch).
+      - uses: actions/setup-node@v4
+        if: hashFiles('docs-site/scripts/pull-sources.mjs') != ''
+        with:
+          node-version: "22"
+
+      - name: Pull the docs sources (base script; manifest read as data)
+        if: hashFiles('docs-site/scripts/pull-sources.mjs') != ''
+        env:
+          SCAN_ROOT: ${{ github.event_name == 'pull_request_target' && 'pr' || '.' }}
+        run: |
+          node docs-site/scripts/pull-sources.mjs --manifest "$SCAN_ROOT/docs-site/docs-sources.json" --out "$RUNNER_TEMP/pulled"
+          git -C "$RUNNER_TEMP/pulled" init -q
+          git -C "$RUNNER_TEMP/pulled" add -A
+          git -C "$RUNNER_TEMP/pulled" -c user.name=ci -c user.email=ci@invalid commit -q -m pulled
+
+      - name: Reserved-vocabulary scan of the pulled docs pages (term list from secret)
+        if: hashFiles('docs-site/scripts/pull-sources.mjs') != ''
+        env:
+          NEUTRALITY_TERMS: ${{ secrets.NEUTRALITY_TERMS }}
+          NEUTRALITY_REVEAL: ${{ github.event_name != 'pull_request_target' || github.event.pull_request.head.repo.full_name == github.repository }}
+        run: python .github/neutrality_scan.py "$RUNNER_TEMP/pulled"
