@@ -1,0 +1,129 @@
+#!/usr/bin/env node
+// SPDX-License-Identifier: Apache-2.0
+// Checks on the docs build, run after `npm run build` (CI: .github/workflows/docs-site.yml).
+//
+//   1. manifest   every source in docs-sources.json is pinned at a full 40-character SHA and allowlisted
+//   2. no-copy    no line of a pulled source file (60+ characters) appears anywhere in the committed
+//                 tree: repository pages reach the site only through the manifest
+//   3. pulled     every pulled page is in the build, and every page in the provenance list names the
+//                 manifest's repo and ref
+//   4. outputs    llms.txt, llms-full.txt and a .md twin for every built page exist in out/, and none
+//                 of them is committed
+//   5. search     the Pagefind index exists and holds every built page
+//   6. passthrough the verifier page is not built by Next (it is served byte-identical from docs/)
+//
+// --no-git skips the two checks that read the git index (no-copy, committed outputs): the image
+// build has no .git; CI runs them in full.
+// Exit 1 on any failure, listing every one.
+import { execFileSync } from "node:child_process";
+import { existsSync, readFileSync, readdirSync, statSync } from "node:fs";
+import { dirname, join, relative, resolve } from "node:path";
+import { fileURLToPath } from "node:url";
+import { validateManifest } from "./pull-sources.mjs";
+
+const ROOT = resolve(dirname(fileURLToPath(import.meta.url)), "..");
+const REPO = resolve(ROOT, "..");
+const OUT = join(ROOT, "out");
+const SITE = JSON.parse(readFileSync(join(ROOT, "site.config.json"), "utf8"));
+const MANIFEST = JSON.parse(readFileSync(join(ROOT, "docs-sources.json"), "utf8"));
+const PROV = JSON.parse(readFileSync(join(ROOT, ".sources", "provenance.json"), "utf8"));
+const NO_GIT = process.argv.includes("--no-git");
+const failures = [];
+const fail = (check, msg) => failures.push(`${check}: ${msg}`);
+
+// 1. manifest (nothing else can be checked against a manifest that does not validate)
+for (const e of validateManifest(MANIFEST, SITE.sourceAllowlist || [])) fail("manifest", e);
+if (failures.length) {
+  console.error(`check-site: ${failures.length} failure(s)\n  ` + failures.join("\n  "));
+  process.exit(1);
+}
+
+// 2. no-copy
+const norm = (l) => l.replace(/\s+/g, " ").trim();
+const tracked = (NO_GIT ? "" : execFileSync("git", ["ls-files", "-z"], { cwd: REPO }))
+  .toString()
+  .split("\0")
+  .filter(Boolean)
+  .filter((f) => !/\.(png|ico|jpg|jpeg|gif|webp|woff2?|pdf)$/i.test(f));
+const committedLines = new Map();
+for (const f of tracked) {
+  const p = join(REPO, f);
+  if (!existsSync(p) || statSync(p).isDirectory()) continue;
+  for (const l of readFileSync(p, "utf8").split("\n")) {
+    const n = norm(l);
+    if (n.length >= 60 && !committedLines.has(n)) committedLines.set(n, f);
+  }
+}
+let sourceLines = 0;
+for (const s of NO_GIT ? [] : MANIFEST.sources) {
+  const dir = join(ROOT, ".sources", `${s.id}-${s.ref}`);
+  for (const pg of PROV.pages.filter((p) => p.repo === s.repo)) {
+    // the source as written, and as this site renders it (references and anchors expanded)
+    const raw = readFileSync(join(dir, pg.path), "utf8").split("\n");
+    const rendered = readFileSync(join(ROOT, pg.file), "utf8").split("\n");
+    for (const l of new Set([...raw, ...rendered])) {
+      const n = norm(l);
+      if (n.length < 60 || n.startsWith("> Rendered from ")) continue;
+      sourceLines++;
+      if (committedLines.has(n)) fail("no-copy", `${committedLines.get(n)} carries a line of ${s.repo}:${pg.path}: "${n.slice(0, 90)}…"`);
+    }
+  }
+}
+
+// 3. pulled
+for (const pg of PROV.pages) {
+  const src = MANIFEST.sources.find((s) => s.repo === pg.repo);
+  if (!src || src.ref !== pg.ref) fail("pulled", `${pg.route} names ${pg.repo}@${pg.ref}, not the manifest's pin`);
+  if (!existsSync(join(OUT, pg.route.replace(/^\//, "") + ".html"))) fail("pulled", `${pg.route} is not in the build`);
+}
+
+// 4. outputs
+function htmlPages(dir = OUT) {
+  const r = [];
+  for (const name of readdirSync(dir)) {
+    const p = join(dir, name);
+    if (name.startsWith("_") || name === "404.html") continue;
+    if (statSync(p).isDirectory()) r.push(...htmlPages(p));
+    else if (name.endsWith(".html")) r.push(relative(OUT, p));
+  }
+  return r;
+}
+const pages = htmlPages();
+for (const f of ["llms.txt", "llms-full.txt"]) if (!existsSync(join(OUT, f))) fail("outputs", `out/${f} missing`);
+for (const pg of pages) if (!existsSync(join(OUT, pg.replace(/\.html$/, ".md")))) fail("outputs", `no twin for ${pg}`);
+for (const pt of SITE.passthroughPages || []) if (!existsSync(join(OUT, pt.route + ".md"))) fail("outputs", `no twin for passthrough ${pt.route}`);
+const committedOutputs = tracked.filter((f) => /(^|\/)llms(-full)?\.txt$/.test(f) || (f.startsWith("docs-site/out/")));
+for (const f of committedOutputs) fail("outputs", `${f} is committed; it is a build output`);
+const llms = existsSync(join(OUT, "llms.txt")) ? readFileSync(join(OUT, "llms.txt"), "utf8") : "";
+for (const pg of pages) {
+  const url = `${SITE.origin}${SITE.basePath}/${pg.replace(/\.html$/, ".md")}`;
+  if (!llms.includes(`](${url})`)) fail("outputs", `llms.txt does not link ${url}`);
+}
+
+// 5. search
+const entry = join(OUT, "_pagefind", "pagefind-entry.json");
+if (!existsSync(entry)) fail("search", "out/_pagefind/pagefind-entry.json missing");
+else {
+  const e = JSON.parse(readFileSync(entry, "utf8"));
+  const indexed = Object.values(e.languages || {}).reduce((n, l) => n + (l.page_count || 0), 0);
+  // every page that opts into search (older draft revisions opt out with front matter searchable: false)
+  const searchable = pages.filter((pg) => readFileSync(join(OUT, pg), "utf8").includes('<main data-pagefind-body="true">'));
+  const archived = pages.filter((pg) => /(^|\/)archive\//.test(pg));
+  if (indexed !== searchable.length) fail("search", `Pagefind indexed ${indexed} page(s), ${searchable.length} are searchable`);
+  if (searchable.length !== pages.length - archived.length) fail("search", `${pages.length - archived.length} current page(s) should be searchable, ${searchable.length} are`);
+}
+
+// 6. passthrough
+for (const pt of SITE.passthroughPages || []) {
+  if (existsSync(join(OUT, pt.route + ".html"))) fail("passthrough", `${pt.route}.html is built by Next; it must come only from ${pt.file}`);
+  if (!existsSync(resolve(ROOT, pt.file))) fail("passthrough", `${pt.file} missing`);
+}
+
+if (failures.length) {
+  console.error(`check-site: ${failures.length} failure(s)\n  ` + failures.join("\n  "));
+  process.exit(1);
+}
+console.log(
+  `check-site: ok${NO_GIT ? " (--no-git: no-copy and committed-output checks skipped)" : ""} — ${MANIFEST.sources.length} source(s) at full SHAs; ${sourceLines} source and rendered lines, none in the committed tree; ` +
+    `${PROV.pages.length} pulled page(s) built; ${pages.length} page(s) with twins, all in llms.txt; Pagefind index present; passthrough intact`,
+);

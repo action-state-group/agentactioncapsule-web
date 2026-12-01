@@ -1,8 +1,8 @@
 #!/usr/bin/env bash
 # SPDX-License-Identifier: Apache-2.0
 # Local check run before every push: the commands the pull_request and main CI jobs run.
-# Not run here: dco (commit sign-off) and the neutrality term scan, which needs the
-# NEUTRALITY_TERMS secret; the scanner's self-test runs.
+# Not run here: dco (commit sign-off) and the term scans (neutrality.yml, leak-lint.yml), which
+# need the NEUTRALITY_TERMS and LEAK_LINT_TERMS secrets; the neutrality scanner's self-test runs.
 set -euo pipefail
 cd "$(dirname "$0")/.."
 
@@ -13,3 +13,5 @@ python3 tools/check_schemas.py --upstream
 # verify-bundle.yml
 node --test tests/*.test.mjs
 tools/vendor_verifier.sh --check
+# docs-site.yml
+(cd docs-site && npm ci --no-audit --no-fund && npm run build && node scripts/check-site.mjs)
