@@ -13,6 +13,8 @@
 //   6. passthrough the verifier page is not built by Next (it is served byte-identical from docs/)
 //   7. sitemap    out/sitemap.xml lists exactly every built page, passthrough page and sitemapPages
 //                 entry, and no sitemap.xml is committed
+//   8. fragments  each shared section (site.config.json fragments) is spliced into its page outside the
+//                 docs exactly as the fragment file reads, so the generated copy cannot drift
 //
 // --no-git skips the two checks that read the git index (no-copy, committed outputs): the image
 // build has no .git; CI runs them in full.
@@ -134,11 +136,20 @@ else {
   if (new Set(listed).size !== listed.length) fail("sitemap", "sitemap.xml lists a URL twice");
 }
 
+// 8. fragments: the copy tools/build_docs.py splices between <!--chrome:NAME--> markers
+for (const f of SITE.fragments || []) {
+  const frag = readFileSync(resolve(ROOT, f.file), "utf8").replace(/^(?:<!--[\s\S]*?-->\s*)+/, "");
+  const page = readFileSync(resolve(ROOT, f.splicedInto), "utf8");
+  const m = page.match(new RegExp(`<!--chrome:${f.marker}-->([\\s\\S]*?)<!--/chrome:${f.marker}-->`));
+  if (!m) fail("fragments", `${f.splicedInto} has no chrome:${f.marker} block`);
+  else if (m[1] !== frag) fail("fragments", `${f.splicedInto} chrome:${f.marker} differs from ${f.file}; run python3 tools/build_docs.py`);
+}
+
 if (failures.length) {
   console.error(`check-site: ${failures.length} failure(s)\n  ` + failures.join("\n  "));
   process.exit(1);
 }
 console.log(
   `check-site: ok${NO_GIT ? " (--no-git: no-copy and committed-output checks skipped)" : ""} — ${MANIFEST.sources.length} source(s) at full SHAs; ${sourceLines} source and rendered lines, none in the committed tree; ` +
-    `${PROV.pages.length} pulled page(s) built; ${pages.length} page(s) with twins, all in llms.txt; Pagefind index present; passthrough intact; sitemap lists all ${smCount} URLs`,
+    `${PROV.pages.length} pulled page(s) built; ${pages.length} page(s) with twins, all in llms.txt; Pagefind index present; passthrough intact; sitemap lists all ${smCount} URLs; ${(SITE.fragments || []).length} shared fragment(s) in step`,
 );

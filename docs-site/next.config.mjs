@@ -23,4 +23,9 @@ export default withNextra({
   images: {
     unoptimized: true,
   },
+  // HTML fragments shared with the pages outside the docs (../fragments/) import as strings.
+  webpack(config) {
+    config.module.rules.push({ test: /[\\/]fragments[\\/][^\\/]+\.html$/, type: "asset/source" });
+    return config;
+  },
 });

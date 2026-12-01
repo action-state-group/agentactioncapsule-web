@@ -365,6 +365,16 @@ table.legs th {
   overflow-wrap: anywhere;
 }
 
+/* Sections rendered from an HTML fragment (components/receipt-half-verify.tsx): the paragraph
+   rhythm the theme gives markdown paragraphs */
+.fragment > p {
+  margin-top: 1.5rem;
+  line-height: 1.75rem;
+}
+.fragment > figure.fig {
+  margin-top: 1.5rem;
+}
+
 /* Overview cards */
 .idx-group {
   margin-bottom: 34px;

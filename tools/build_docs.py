@@ -844,21 +844,14 @@ r = verify_receipt(receipt, leaf_entry_hex=leaf,
 """,
 )
 
+# The receipt / other half / verify section on the home page. Its one copy is the fragment file;
+# docs-site renders the same file on /docs/evidence-layer.
+FRAGMENT_RHV = OUT.parent / "fragments" / "receipt-other-half-verify.html"
 
-# The receipt / other half / verify block on the home page (tools/build_docs.py splices it in).
-SHARED_FIG_ALT = ("One agent order between a buyer's side and a seller's side. Each side keeps its own record, its receipt, "
-                  "and holds the other side's signed half. Nobody sits in the middle. Anyone verifies both halves offline.")
 
-
-def receipt_half_verify_html(h: str = "h2") -> str:
-    """The receipt / other half / verify mechanism, its figure and its limits (used by the home page; docs-site/content/evidence-layer.mdx carries the story's copy)."""
-    return f"""<{h} id="receipt-other-half-verify">The receipt, the other half, and verify</{h}>
-<p>The <strong>capsule is the receipt</strong>: each side seals its own record of an agent order. The <strong>bilateral record is the other half</strong>: the counterparty's signed record of the same order, which each side keeps. <strong>Verify</strong> is the <a class="ln" href="{VERIFY_URL}">public verifier</a> and the <a class="ln" href="https://github.com/action-state-group/agent-action-capsule/tree/main/vectors">test vectors</a>: anyone can check both halves offline. Nothing sits in the middle.</p>
-<figure class="fig"><div class="sc"><img src="/figures/receipt-other-half-verify.svg" width="720" height="400" alt="{SHARED_FIG_ALT}"></div>
-<figcaption>One agent order. Each side keeps its half, the counterparty holds the other, anyone verifies, nobody in the middle.</figcaption></figure>
-<p><strong>What it settles.</strong> A record invented after the fact: both halves were sealed, and their checkpoints registered, before any dispute. A term denied later: the other side holds the signed half.</p>
-<p><strong>What it doesn't.</strong> A false statement made at the time is still false once it's signed. A signature shows who said it, not that it is true. Who is behind a key is the verifier's own policy, not something the record settles. And it can't show something both sides left out.</p>
-"""
+def receipt_half_verify_html() -> str:
+    """The receipt / other half / verify section, read from its fragment (leading comments dropped)."""
+    return re.sub(r"\A(?:<!--.*?-->\s*)+", "", FRAGMENT_RHV.read_text(encoding="utf-8"), flags=re.S)
 
 
 def main():
