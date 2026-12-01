@@ -1,0 +1,75 @@
+{
+  "$comment": "Everything site-specific lives here, so a second site reuses the template by swapping this file and docs-sources.json. Read by next.config.mjs, app/layout.tsx and scripts/*.mjs. sourceAllowlist: the only repositories docs-sources.json may pull from (this site: neutral repositories only). passthroughPages: pages served byte-identical from the repository (not built by Next) that still get a markdown twin and an llms.txt line.",
+  "name": "Agent Action Capsule",
+  "titleTemplate": "%s · Agent Action Capsule",
+  "defaultTitle": "Agent Action Capsule docs",
+  "description": "The Agent Action Capsule: an open, individual Internet-Draft profile on the SCITT Architecture for verifiable records of agent actions. The problem, four stories, how to verify, and every Internet-Draft in the family.",
+  "origin": "https://agentactioncapsule.org",
+  "basePath": "/docs",
+  "accentHue": 227,
+  "accentSaturation": 68,
+  "projectLink": "https://github.com/action-state-group",
+  "docsRepositoryBase": "https://github.com/action-state-group/agentactioncapsule-web/tree/main/docs-site",
+  "navLinks": [
+    {
+      "title": "Standard",
+      "href": "/"
+    },
+    {
+      "title": "Specifications",
+      "href": "/docs/specifications"
+    },
+    {
+      "title": "Verify",
+      "href": "/docs/verify-a-capsule"
+    },
+    {
+      "title": "Implementations",
+      "href": "/docs/implementations"
+    },
+    {
+      "title": "Governance",
+      "href": "/docs/governance"
+    }
+  ],
+  "footer": {
+    "blurb": "An open, individual profile (an IETF Internet-Draft; not WG-adopted) built on the SCITT Architecture (RFC 9943), for verifiable records of agent actions. Stewarded today by Action State Group, built to be donated to a neutral home.",
+    "links": [
+      {
+        "title": "Standard",
+        "href": "/"
+      },
+      {
+        "title": "Patent posture",
+        "href": "/ip"
+      },
+      {
+        "title": "llms.txt",
+        "href": "/llms.txt"
+      },
+      {
+        "title": "Source",
+        "href": "https://github.com/action-state-group"
+      }
+    ],
+    "license": "Apache-2.0. Content from the specification repository is rendered from its markdown at the commit named on each page."
+  },
+  "llms": {
+    "title": "Agent Action Capsule",
+    "summary": "Open IETF Internet-Drafts for recording what an AI agent did, so a party who trusts no one can verify it offline. A capsule commits to an action's content by digest; its id is the hash of its own canonical bytes. Apache-2.0 code, built to be donated to a neutral foundation.",
+    "twinNote": "Every page below has a markdown twin at the same URL with .md in place of .html. llms-full.txt is every page concatenated, except older revisions of a draft.",
+    "notesHeading": "Notes for automated readers",
+    "notes": "The record is a \"capsule,\" never a \"receipt\" (a receipt is what a Transparency Service returns for a registered checkpoint). A capsule is self-attested (signed by its producer) and, once its checkpoint is registered, witnessed. A witness receipt is not a countersignature: the grade label \"countersigned-observed\" is an identifier a service emits and means only that the service checked the checkpoint's signature and registered it. Describe what a check establishes (a signature, an inclusion proof, a consistency proof) rather than labelling the project or its outcomes; verification runs from the bytes and says nothing about whether an outcome was correct."
+  },
+  "sourceAllowlist": [
+    "action-state-group/agent-action-capsule"
+  ],
+  "passthroughPages": [
+    {
+      "route": "verify-a-capsule",
+      "file": "../docs/verify-a-capsule.html",
+      "title": "Verify a capsule",
+      "description": "Verify an Evidence Bundle in this page, a receipt with the hosted verifier, or a capsule on the command line or as a library."
+    }
+  ]
+}

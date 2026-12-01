@@ -1,0 +1,8 @@
+.next/
+node_modules/
+out/
+# Pulled at build time from the repositories pinned in docs-sources.json. Never committed.
+content/drafts/
+content/spec/
+content/notes/
+.sources/
