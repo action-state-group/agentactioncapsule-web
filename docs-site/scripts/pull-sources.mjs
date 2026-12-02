@@ -15,6 +15,7 @@ import { execFileSync } from "node:child_process";
 import { existsSync, mkdirSync, readFileSync, readdirSync, rmSync, statSync, writeFileSync } from "node:fs";
 import { dirname, join, posix, relative, resolve } from "node:path";
 import { fileURLToPath } from "node:url";
+import { buildVectorIndex } from "./vector-index.mjs";
 
 const HERE = dirname(fileURLToPath(import.meta.url));
 const ROOT = resolve(HERE, "..");
@@ -57,7 +58,22 @@ export function validateManifest(manifest, allowlist) {
       if (mounts.has(m.to)) errors.push(`${where}: mount ${m.to} used twice`);
       mounts.add(m.to);
     }
+    const v = s.vectorIndex;
+    if (v) {
+      const relPath = (x) => typeof x === "string" && x.length > 0 && !x.includes("..") && !x.startsWith("/");
+      if (!MOUNT.test(v.page || "")) errors.push(`${where}: vectorIndex.page must be a lowercase slug`);
+      for (const k of ["index", "sets"]) if (!relPath(v[k])) errors.push(`${where}: bad vectorIndex.${k}`);
+      if (typeof v.runSection !== "string") errors.push(`${where}: vectorIndex.runSection must name a section`);
+      const ids = new Set();
+      for (const x of v.samples || []) {
+        if (!/^[a-z][a-z0-9-]*$/.test(x.id || "") || ids.has(x.id)) errors.push(`${where}: vectorIndex sample id ${JSON.stringify(x.id)} missing or repeated`);
+        ids.add(x.id);
+        if (!relPath(x.path)) errors.push(`${where}: bad vectorIndex sample path ${JSON.stringify(x.path)}`);
+        if (x.pointer !== undefined && !/^\/\S*$/.test(x.pointer)) errors.push(`${where}: vectorIndex sample pointer must be a JSON pointer`);
+      }
+    }
   }
+  if ((manifest.sources || []).filter((s) => s.vectorIndex).length > 1) errors.push("only one source may carry vectorIndex");
   return errors;
 }
 
@@ -299,7 +315,7 @@ async function main() {
     return;
   }
   const datatracker = existsSync(DATATRACKER) ? JSON.parse(readFileSync(DATATRACKER, "utf8")).drafts || {} : {};
-  const provenance = { manifest: relative(ROOT, MANIFEST), pages: [] };
+  const provenance = { manifest: relative(ROOT, MANIFEST), pages: [], inputs: [] };
   mkdirSync(CACHE, { recursive: true });
 
   for (const s of manifest.sources) {
@@ -364,6 +380,18 @@ async function main() {
         path: p.f,
         title: (text.match(/^title:\s*(".*")$/m) || [])[1] ? JSON.parse(text.match(/^title:\s*(".*")$/m)[1]) : p.f,
       });
+    }
+
+    // The conformance page's tables and excerpts (components/conformance.tsx reads them).
+    if (s.vectorIndex) {
+      const draftRoutes = new Map(
+        plan.filter((p) => p.kind === "drafts").map((p) => [`${p.base}-${p.rev}`, routeOf.get(p.f)]),
+      );
+      const data = buildVectorIndex({ dir, source: s, cfg: s.vectorIndex, routeOf, draftRoutes, srcFiles });
+      writeFileSync(join(CACHE, "conformance.json"), JSON.stringify(data, null, 2) + "\n");
+      for (const path of [s.vectorIndex.index, s.vectorIndex.sets, ...s.vectorIndex.samples.map((x) => x.path)])
+        provenance.inputs.push({ route: "/" + s.vectorIndex.page, repo: s.repo, ref: s.ref, path });
+      console.log(`pull-sources: ${data.total.sets} vector set(s), ${data.total.cases} case(s), ${data.samples.length} excerpt(s) -> .sources/conformance.json`);
     }
 
     // Sidebar order and labels for each mount.

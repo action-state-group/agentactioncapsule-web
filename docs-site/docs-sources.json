@@ -32,7 +32,30 @@
           "kind": "markdown",
           "title": "Interop and design notes"
         }
-      ]
+      ],
+      "vectorIndex": {
+        "$comment": "The /docs/conformance tables, run commands and vector excerpts, read from the source at ref by scripts/vector-index.mjs. A sample is the whole lines of the file that hold the JSON value at pointer (the whole file without one).",
+        "page": "conformance",
+        "index": "VECTORS.md",
+        "sets": "scripts/vector_sets.json",
+        "runSection": "Run the vectors",
+        "samples": [
+          {
+            "id": "constraint",
+            "path": "vectors/minimum-necessary/capsule-policy-fail/expected.json",
+            "pointer": "/capsule"
+          },
+          {
+            "id": "judge",
+            "path": "vectors/judge/evaluation-report/pos-example-org-evaluation-report.json"
+          },
+          {
+            "id": "judgment",
+            "path": "vectors/judgment/vectors.json",
+            "pointer": "/cases/0/capsule"
+          }
+        ]
+      }
     }
   ]
 }

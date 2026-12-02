@@ -9,7 +9,7 @@ import { Implementations, ArchivedImplementations } from "../components/data";
 
 <p className="lede">Code that implements one of the drafts, runs their vectors, or interoperates with another implementation. Listed alphabetically by repository, all the same way. A row states only what its linked files show. It is not an endorsement by anyone.</p>
 
-Start from a row's repository. Its README says what it is, how to install it and how to run it. The shared test vectors are the fastest way to check your own: [capsule vectors ↗](https://github.com/action-state-group/agent-action-capsule/tree/main/vectors), [CLL vectors ↗](https://github.com/action-state-group/checkpointed-local-log), [CPB vectors ↗](https://github.com/action-state-group/scitt-payload-binding) and the SCITT working group's [receipt examples ↗](https://github.com/ietf-wg-scitt/examples/tree/main/test-vectors/scitt-cose).
+Start from a row's repository. Its README says what it is, how to install it and how to run it. A row without public source links its published vector run output instead. The shared test vectors are the fastest way to check your own: [capsule vectors ↗](https://github.com/action-state-group/agent-action-capsule/tree/main/vectors), [CLL vectors ↗](https://github.com/action-state-group/checkpointed-local-log), [CPB vectors ↗](https://github.com/action-state-group/scitt-payload-binding) and the SCITT working group's [receipt examples ↗](https://github.com/ietf-wg-scitt/examples/tree/main/test-vectors/scitt-cose). For the capsule repository's sets, [Conformance vectors](/docs/conformance) lists each one, the command that runs them and how to state a result.
 
 <div className="tw"><Implementations /></div>
 
@@ -23,4 +23,4 @@ Adapters that seal a capsule from inside an agent framework, by implementation. 
 
 ## Add yours
 
-Implemented one of these drafts? Open a pull request on [this site’s repository](https://github.com/action-state-group/agentactioncapsule-web) that adds a row to `data/specifications.json`, linking the public code.
+Implemented one of these drafts? Open a pull request on [this site’s repository](https://github.com/action-state-group/agentactioncapsule-web) that adds a row to `data/specifications.json`, linking the public code. A row can also cite a vector run, and a row without public source can cite only its published run output: see [Get listed](/docs/conformance#list).

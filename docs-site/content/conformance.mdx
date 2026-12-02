@@ -1,0 +1,107 @@
+---
+title: "Conformance vectors"
+description: "The conformance vector sets for the Agent Action Capsule drafts: what each set tests, how to run them, how to state a result and how to get it listed."
+---
+
+import { VectorSource, VectorIntro, VectorTotals, VectorCommit, VectorSets, VectorNotes, VectorRun, VectorSample, PostedDraft } from "../components/conformance";
+
+# Conformance vectors
+
+<p className="lede">The vectors are files: inputs, and what a correct implementation must produce from them. Run them against your own code, then state the result as a claim anyone can re-run at the same commit.</p>
+
+<VectorSource />
+
+## Run them [#run]
+
+These commands run the sets listed below through the four implementations kept in that repository. Check it out at commit <VectorCommit />, set up one language once, and run its command from the repository root. Your own implementation reads the same files and must reach the same outputs; report each set with the same four words.
+
+<VectorRun />
+
+## What the vectors are [#sets]
+
+<VectorIntro />
+
+The tables below hold <VectorTotals />. Each set is listed under the first verb in its row. The owning specification names the draft revision or document the set tests; a draft name links to that revision on this site. *Tests in* names the languages of the four implementations in that repository whose tests the runner maps to the set; for any other language the runner reports the set as `SKIP`.
+
+### Record [#record]
+
+<VectorSets group="record" />
+
+### Request and respond [#request-respond]
+
+<VectorSets group="request and respond" />
+
+### Verify [#verify]
+
+<VectorSets group="verify" />
+
+### Evaluate [#evaluate]
+
+<VectorSets group="evaluate" />
+
+### Pack [#pack]
+
+<VectorSets group="pack" />
+
+### Report [#report]
+
+<VectorSets group="report" />
+
+<VectorNotes />
+
+## State a result [#state]
+
+A result is your own claim. Nobody grants it: it holds because anyone can check out the same commit, run the same sets and get the same lines. Say it in one line:
+
+```text
+passes sets <set>, <set>, … at agent-action-capsule <tag or full commit SHA>, draft rev -NN
+```
+
+- **Sets:** the set paths from the tables above. A set you did not run stays in your output as `SKIP`; a `PARTIAL` keeps its printed reason.
+- **At:** the agent-action-capsule tag, or the full commit SHA, whose vector files you ran.
+- **Draft rev:** the revision the set's owning specification names, such as `-05` for `draft-mih-scitt-agent-action-capsule-05`.
+- **Output:** publish the runner's `PASS`, `FAIL`, `PARTIAL` and `SKIP` lines unedited with the result: in your implementation's own repository, or, if its source is not public, at a stable URL you publish.
+
+The Internet-Draft on conformance and verification for this family is <PostedDraft name="draft-mih-agent-accountability-conformance" />.
+
+## Get listed [#list]
+
+Open a pull request on [this site's repository](https://github.com/action-state-group/agentactioncapsule-web) that adds your row to `data/specifications.json`, or adds a `vector_run` member to your existing row, citing your published output:
+
+```json
+"vector_run": {
+  "at": "<agent-action-capsule tag or full commit SHA>",
+  "rev": "<draft name and revision, such as draft-mih-scitt-agent-action-capsule-05>",
+  "sets": ["<set path>", "<set path>"],
+  "output": "<https URL of the runner output you published>"
+}
+```
+
+The [Implementations](/docs/implementations) page then shows the sets run, the commit or tag and the draft revision on that row, linked to the output.
+
+- **With public source**, the row's first link is the repository.
+- **Without public source**, the row has `"source": "none"`, a `name`, and its first link is the published runner output. The page marks the row "vector run output, no public source".
+
+Both kinds of row are listed the same way, in the same table. The site's build refuses a `vector_run` that names a set not in the tables above, or that has no output link.
+
+## Verdicts [#verdicts]
+
+Three records from the vectors, each shown exactly as it is in the file, with its path and line numbers.
+
+### A deterministic check [#constraint]
+
+A capsule whose constraint check failed and blocked the action. The check is a rule over the record: the same input gives the same verdict every time.
+
+<VectorSample id="constraint" />
+
+### A model judge's verdict [#judge]
+
+An evaluation report from the [judge record family](/docs/spec/judge-record-family-v1): a per-case verdict reached by interpretation, with the judge pinned by `judge_pin` (its `model_id`, its `prompt_digest` and its sampling). No language runner maps tests to this set; that repository checks it with `schemas/check_judge_record_examples.py`, so the runner reports it as `SKIP`.
+
+<VectorSample id="judge" />
+
+### The judgment extension, provisional [#judgment]
+
+A capsule carrying a judgment in the [`x-judgment-v1`](/docs/spec/judgment-extension-v1) member. This extension is provisional: it is held for ratification and not registered, and its digest rules are proposed, as the set's own status line says.
+
+<VectorSample id="judgment" />

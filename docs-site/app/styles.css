@@ -435,3 +435,74 @@ article main blockquote:first-of-type code {
     scroll-behavior: auto;
   }
 }
+
+/* Conformance page (components/conformance.tsx): text generated from the pinned vector index, and
+   verbatim vector excerpts */
+.gen > p {
+  margin-top: 1.5rem;
+  line-height: 1.75rem;
+}
+.gen code,
+table.vsets code,
+.vfig figcaption code,
+.impl-run code {
+  font-family: var(--mono);
+  font-size: 0.9em;
+  overflow-wrap: anywhere;
+}
+.gen p code,
+.gen td code {
+  padding: 0.1em 0.3em;
+  border-radius: 4px;
+  background: var(--paper-2);
+  border: 1px solid var(--line);
+}
+table.vsets tbody th code {
+  overflow-wrap: normal;
+}
+table.vsets caption {
+  caption-side: top;
+  text-align: left;
+  padding: 8px 14px;
+  font-size: 13px;
+  color: var(--muted);
+  background: var(--paper-2);
+  border-bottom: 1px solid var(--line);
+}
+table.vsets tbody th {
+  white-space: normal;
+}
+table.t .num {
+  text-align: right;
+  white-space: nowrap;
+}
+.vfig {
+  margin: 1.25rem 0 1.75rem;
+}
+.vfig figcaption {
+  font-size: 13px;
+  color: var(--muted);
+  margin-bottom: 8px;
+  overflow-wrap: anywhere;
+}
+pre.vsample {
+  margin-top: 1rem;
+  max-height: 32rem;
+  overflow: auto;
+  padding: 12px 14px;
+  border: 1px solid var(--line);
+  border-radius: 10px;
+  background: var(--paper-2);
+  font-family: var(--mono);
+  font-size: 12.5px;
+  line-height: 1.5;
+}
+.impl-note,
+.impl-run {
+  display: block;
+  margin-top: 6px;
+  font-size: 12.5px;
+  font-weight: 400;
+  color: var(--muted);
+  white-space: normal;
+}
