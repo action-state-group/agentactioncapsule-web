@@ -62,10 +62,16 @@
 #
 # To make this a required pre-merge gate, enable branch protection on `main`
 # and require the "neutrality" status check (repo Settings → Branches).
+# 2026-12-03: runs on pull_request, not pull_request_target. GitHub now refuses
+# pull_request_target on our public repositories (every run ended in startup_failure),
+# as in agent-action-capsule #760. The base checkout pins the base commit, so the scanner
+# and allowlist still come from main; the PR's files are read as data in ./pr. Fork and
+# Dependabot PRs get no secrets and fail closed. Matched terms are never printed in CI.
+# Comments below that explain pull_request_target describe the earlier design.
 name: neutrality
 
 on:
-  pull_request_target:
+  pull_request:
   push:
     branches: [main]
   workflow_dispatch:
@@ -81,11 +87,12 @@ jobs:
       - name: Checkout base (trusted — provides the scanner)
         uses: actions/checkout@v4
         with:
+          ref: ${{ github.event.pull_request.base.sha || github.sha }}
           persist-credentials: false
 
       # PR head — UNTRUSTED, checked out as data only. Never executed.
       - name: Checkout pull request head into ./pr (inert data — never executed)
-        if: github.event_name == 'pull_request_target'
+        if: github.event_name == 'pull_request'
         uses: actions/checkout@v4
         with:
           repository: ${{ github.event.pull_request.head.repo.full_name }}
@@ -113,7 +120,7 @@ jobs:
       - name: Reserved-vocabulary neutrality scan (term list from secret)
         env:
           NEUTRALITY_TERMS: ${{ secrets.NEUTRALITY_TERMS }}
-          SCAN_ROOT: ${{ github.event_name == 'pull_request_target' && 'pr' || '.' }}
+          SCAN_ROOT: ${{ github.event_name == 'pull_request' && 'pr' || '.' }}
           # Print the matched term ONLY when the run is trusted — i.e. not a
           # pull_request_target run from a fork. The scanner redacts by default;
           # this is the sole opt-in. On an untrusted run the log still carries
@@ -127,7 +134,7 @@ jobs:
           # than the fork-PR red this workflow exists to fix. Actions' log
           # masking does not cover it — it masks the whole NEUTRALITY_TERMS JSON,
           # not the individual terms the scanner parses out and re-emits.
-          NEUTRALITY_REVEAL: ${{ github.event_name != 'pull_request_target' || github.event.pull_request.head.repo.full_name == github.repository }}
+          NEUTRALITY_REVEAL: "false"
         # The scanner enumerates via `git ls-files` with cwd=ROOT, so a separate
         # checkout directory works unmodified. Only base's copy of the script is
         # ever invoked.
@@ -147,7 +154,7 @@ jobs:
       - name: Pull the docs sources (base script; manifest read as data)
         if: hashFiles('docs-site/scripts/pull-sources.mjs') != ''
         env:
-          SCAN_ROOT: ${{ github.event_name == 'pull_request_target' && 'pr' || '.' }}
+          SCAN_ROOT: ${{ github.event_name == 'pull_request' && 'pr' || '.' }}
         run: |
           node docs-site/scripts/pull-sources.mjs --manifest "$SCAN_ROOT/docs-site/docs-sources.json" --out "$RUNNER_TEMP/pulled"
           git -C "$RUNNER_TEMP/pulled" init -q
@@ -158,5 +165,5 @@ jobs:
         if: hashFiles('docs-site/scripts/pull-sources.mjs') != ''
         env:
           NEUTRALITY_TERMS: ${{ secrets.NEUTRALITY_TERMS }}
-          NEUTRALITY_REVEAL: ${{ github.event_name != 'pull_request_target' || github.event.pull_request.head.repo.full_name == github.repository }}
+          NEUTRALITY_REVEAL: "false"
         run: python .github/neutrality_scan.py "$RUNNER_TEMP/pulled"
