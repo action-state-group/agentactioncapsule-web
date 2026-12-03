@@ -19,6 +19,7 @@ export default {
   log: "The public log, live",
   witnesses: "Witness directory",
   implementations: "Implementations",
+  conformance: "Conformance vectors",
   quickstart: "Quickstart (capsule-emit)",
   "-- reference": { type: "separator", title: "Reference" },
   specifications: "Specifications",

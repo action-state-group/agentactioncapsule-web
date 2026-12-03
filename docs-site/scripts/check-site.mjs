@@ -15,6 +15,12 @@
 //                 entry, and no sitemap.xml is committed
 //   8. fragments  each shared section (site.config.json fragments) is spliced into its page outside the
 //                 docs exactly as the fragment file reads, so the generated copy cannot drift
+//   9. conformance the conformance page shows the pinned commit, one table row per set in the pulled
+//                 index, and each vector excerpt byte for byte as the lines of the pulled file it names
+//  10. listing    every data/specifications.json implementation row has a first link; a row with no
+//                 public source ("source": "none") has a name and a vector_run whose output is that
+//                 link; a vector_run names sets of the pulled index, a tag or full SHA, a draft
+//                 revision and an https output
 //
 // --no-git skips the two checks that read the git index (no-copy, committed outputs): the image
 // build has no .git; CI runs them in full.
@@ -71,6 +77,18 @@ for (const s of NO_GIT ? [] : MANIFEST.sources) {
       if (n.length < 60 || n.startsWith("> Rendered from ")) continue;
       sourceLines++;
       if (committedLines.has(n)) fail("no-copy", `${committedLines.get(n)} carries a line of ${s.repo}:${pg.path}: "${n.slice(0, 90)}…"`);
+    }
+  }
+}
+
+for (const s of NO_GIT ? [] : MANIFEST.sources) {
+  const dir = join(ROOT, ".sources", `${s.id}-${s.ref}`);
+  for (const inp of (PROV.inputs || []).filter((p) => p.repo === s.repo)) {
+    for (const l of new Set(readFileSync(join(dir, inp.path), "utf8").split("\n"))) {
+      const n = norm(l);
+      if (n.length < 60) continue;
+      sourceLines++;
+      if (committedLines.has(n)) fail("no-copy", `${committedLines.get(n)} carries a line of ${s.repo}:${inp.path}: "${n.slice(0, 90)}…"`);
     }
   }
 }
@@ -145,11 +163,71 @@ for (const f of SITE.fragments || []) {
   else if (m[1] !== frag) fail("fragments", `${f.splicedInto} chrome:${f.marker} differs from ${f.file}; run python3 tools/build_docs.py`);
 }
 
+// 9. conformance
+const vsrc = MANIFEST.sources.find((x) => x.vectorIndex);
+let conf = null;
+if (vsrc) {
+  const cpath = join(ROOT, ".sources", "conformance.json");
+  const page = join(OUT, vsrc.vectorIndex.page + ".html");
+  if (!existsSync(cpath)) fail("conformance", ".sources/conformance.json missing; run npm run pull");
+  else if (!existsSync(page)) fail("conformance", `${vsrc.vectorIndex.page}.html is not in the build`);
+  else {
+    conf = JSON.parse(readFileSync(cpath, "utf8"));
+    const html = readFileSync(page, "utf8");
+    // React's text escaping
+    const esc = (t) => t.replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;").replace(/"/g, "&quot;").replace(/'/g, "&#x27;");
+    if (conf.ref !== vsrc.ref || conf.repo !== vsrc.repo) fail("conformance", `conformance.json is ${conf.repo}@${conf.ref}, the manifest pins ${vsrc.repo}@${vsrc.ref}`);
+    // an anchor inside an anchor is invalid HTML; the browser splits it and the page fails to hydrate
+    if (/<a [^>]*>(?:(?!<\/a>)[\s\S])*?<a /.test(html.match(/<main[\s\S]*<\/main>/)?.[0] || "")) fail("conformance", "the page nests a link inside a link");
+    if (!html.includes(`<code>${vsrc.ref}</code>`)) fail("conformance", `the page does not show the pinned commit ${vsrc.ref}`);
+    const rows = [...html.matchAll(/<table class="t vsets"[\s\S]*?<\/table>/g)].map((m) => [...m[0].matchAll(/<tr><th><a [^>]*><code>([\s\S]*?)<\/code><\/a><\/th>(?:<td>[\s\S]*?<\/td>){2}<td class="num">([\d,]+)<\/td>/g)]).flat();
+    const shown = new Map(rows.map((m) => [m[1].replace(/<[^>]*>/g, ""), Number(m[2].replace(/,/g, ""))]));
+    if (rows.length !== conf.sets.length) fail("conformance", `the page has ${rows.length} set row(s), the index ${conf.sets.length}`);
+    for (const st of conf.sets) if (shown.get(st.path) !== st.cases) fail("conformance", `${st.path}: page shows ${shown.get(st.path)} case(s), the index ${st.cases}`);
+    const dir = join(ROOT, ".sources", `${vsrc.id}-${vsrc.ref}`);
+    for (const x of vsrc.vectorIndex.samples) {
+      const sm = conf.samples.find((y) => y.id === x.id);
+      if (!sm) {
+        fail("conformance", `sample ${x.id} missing from conformance.json`);
+        continue;
+      }
+      const lines = readFileSync(join(dir, x.path), "utf8").split("\n").slice(sm.lines[0] - 1, sm.lines[1]).join("\n");
+      if (sm.path !== x.path || sm.text !== lines) fail("conformance", `sample ${x.id} is not lines ${sm.lines[0]}-${sm.lines[1]} of ${x.path} byte for byte`);
+      if (!html.includes(`<code>${esc(sm.text)}</code>`)) fail("conformance", `the page does not show sample ${x.id} verbatim`);
+    }
+  }
+}
+
+// 10. listing
+const SPECS = JSON.parse(readFileSync(join(REPO, "data", "specifications.json"), "utf8"));
+const setPaths = new Set((conf?.sets || []).map((x) => x.path));
+const HTTPS = /^https:\/\/[^\s"<>]+$/;
+let runs = 0;
+for (const i of SPECS.implementations || []) {
+  const where = `implementation ${JSON.stringify(i.id)}`;
+  if (!Array.isArray(i.links) || !i.links.length || !HTTPS.test(i.links[0][1] || "")) fail("listing", `${where}: no https first link`);
+  if (i.source !== undefined && i.source !== "none") fail("listing", `${where}: source is "none" or absent`);
+  if (i.source === "none") {
+    if (typeof i.name !== "string" || !i.name.trim()) fail("listing", `${where}: a row with no public source needs a name`);
+    if (!i.vector_run) fail("listing", `${where}: a row with no public source needs a vector_run`);
+    else if (i.links?.[0]?.[1] !== i.vector_run.output) fail("listing", `${where}: its first link must be its vector run output`);
+  }
+  const r = i.vector_run;
+  if (!r) continue;
+  runs++;
+  if (!/^[0-9a-f]{40}$/.test(r.at || "") && !/^[A-Za-z0-9._/-]*v\d+\.\d+\.\d+$/.test(r.at || "")) fail("listing", `${where}: vector_run.at ${JSON.stringify(r.at)} is not a tag or a full commit SHA`);
+  if (!/^draft-[a-z0-9-]+-\d\d$/.test(r.rev || "")) fail("listing", `${where}: vector_run.rev ${JSON.stringify(r.rev)} is not a draft name with its revision`);
+  if (!HTTPS.test(r.output || "")) fail("listing", `${where}: vector_run.output is not an https URL`);
+  if (!Array.isArray(r.sets) || !r.sets.length) fail("listing", `${where}: vector_run.sets is empty`);
+  for (const x of r.sets || []) if (!setPaths.has(x)) fail("listing", `${where}: vector_run names ${x}, not a set of the pulled index`);
+}
+
 if (failures.length) {
   console.error(`check-site: ${failures.length} failure(s)\n  ` + failures.join("\n  "));
   process.exit(1);
 }
 console.log(
   `check-site: ok${NO_GIT ? " (--no-git: no-copy and committed-output checks skipped)" : ""} — ${MANIFEST.sources.length} source(s) at full SHAs; ${sourceLines} source and rendered lines, none in the committed tree; ` +
-    `${PROV.pages.length} pulled page(s) built; ${pages.length} page(s) with twins, all in llms.txt; Pagefind index present; passthrough intact; sitemap lists all ${smCount} URLs; ${(SITE.fragments || []).length} shared fragment(s) in step`,
+    `${PROV.pages.length} pulled page(s) built; ${pages.length} page(s) with twins, all in llms.txt; Pagefind index present; passthrough intact; sitemap lists all ${smCount} URLs; ${(SITE.fragments || []).length} shared fragment(s) in step; ` +
+    `conformance page: ${conf ? `${conf.sets.length} sets, ${conf.samples.length} excerpts byte for byte` : "none"}; ${(SPECS.implementations || []).length} implementation row(s), ${runs} with a vector run`,
 );

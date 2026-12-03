@@ -13,7 +13,8 @@ docs-site/              The docs: Nextra 4, static export, served at /docs/
   docs-sources.json     The repositories whose pages the build pulls, each pinned at a full commit SHA
   content/*.mdx         This site's own pages (the problem, the four stories, walkthroughs, reference)
   components/           Data tables (from data/*.json), the explore and live-log widgets
-  scripts/              pull-sources.mjs, ai-outputs.mjs (llms.txt, llms-full.txt, .md twins), check-site.mjs
+  scripts/              pull-sources.mjs, vector-index.mjs (the conformance page's data), ai-outputs.mjs
+                        (llms.txt, llms-full.txt, .md twins), check-site.mjs
 docs/verify-a-capsule.html  The in-page bundle verifier, served as it is (connect-src 'none'), and docs/vendor/
 tools/build_docs.py     Generator for the pages outside /docs/ (home, /ip, extensions) and the verifier
                         page; refreshes data/datatracker.json
@@ -57,6 +58,9 @@ The docs alone, with live reload: `cd docs-site && npm ci && npm run pull && npm
   a full commit SHA and the paths; the build fetches them at that commit and renders them. To change
   one, change it in its repository, then bump `ref`. Each draft's latest revision is a page, its
   older revisions are under Archive, and each links its canonical copy on the IETF Datatracker.
+- **The conformance page** (`/docs/conformance`) is `content/conformance.mdx` plus tables, run
+  commands and vector excerpts generated from `VECTORS.md`, `scripts/vector_sets.json` and the sample
+  files named under `vectorIndex` in `docs-sources.json`, at the same pinned commit.
 - **Tables** (drafts, citations, implementations, witnesses) are rendered from `data/*.json` at build
   time. `python3 tools/build_docs.py` refreshes `data/datatracker.json` from the Datatracker.
 - `llms.txt`, `llms-full.txt`, `sitemap.xml` and a `.md` twin of every page are build outputs; never
@@ -66,7 +70,8 @@ The docs alone, with live reload: `cd docs-site && npm ci && npm run pull && npm
 cd docs-site
 npm ci
 npm run build                # pull sources, build, index (Pagefind), llms outputs
-node scripts/check-site.mjs  # manifest pins, no copied text, outputs, search, passthrough
+node scripts/check-site.mjs  # manifest pins, no copied text, outputs, search, passthrough,
+                             # sitemap, fragments, conformance page, implementation rows
 ```
 
 The pages outside `/docs/` (home, `/ip`, the extension and profile pages) and the verifier page take

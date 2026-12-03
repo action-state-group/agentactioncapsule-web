@@ -12,7 +12,10 @@ import witnessDir from "../../data/witnesses.json";
 
 type Link = [string, string];
 type Draft = { name: string | null; short: string; role: string; vectors: Link[]; impls: string[] };
-type Impl = { id: string; language: string; what: string; links: Link[]; archived?: boolean };
+// vector_run: a result stated as /docs/conformance#state says, citing the runner output.
+type VectorRun = { at: string; rev: string; sets: string[]; output: string };
+// source "none": no public source; the row's first link is its published vector run output.
+type Impl = { id: string; name?: string; source?: "none"; language: string; what: string; links: Link[]; vector_run?: VectorRun; archived?: boolean };
 type Posted = { rev: string; title: string; state: string | null; stream: string | null; expires: string; updated: string };
 type Citer = { title: string; cites: Record<string, string> };
 
@@ -27,7 +30,7 @@ const DT_DOC = "https://datatracker.ietf.org/doc/";
 const CITE_RELS: Record<string, string> = { refnorm: "normative", refinfo: "informative" };
 
 const posted = (d: Draft): Posted | undefined => (d.name ? DT.drafts[d.name] : undefined);
-const repoName = (i: Impl) => i.links[0][1].replace(/^https:\/\/github\.com\//, "");
+const repoName = (i: Impl) => (i.source === "none" ? i.name! : i.links[0][1].replace(/^https:\/\/github\.com\//, ""));
 const liveImpls = () => IMPLS.filter((i) => !i.archived);
 
 function draftStatus(dt: Posted) {
@@ -177,13 +180,31 @@ export function CitedBy() {
   );
 }
 
+function VectorRunLine({ run }: { run: VectorRun }) {
+  return (
+    <span className="impl-run">
+      Vector sets run:{" "}
+      {run.sets.map((x, n) => (
+        <span key={x}>
+          {n ? ", " : ""}
+          <code>{x}</code>
+        </span>
+      ))}{" "}
+      at agent-action-capsule <code>{run.at}</code>, <code>{run.rev}</code>.{" "}
+      <a className="ln" href={run.output}>
+        Runner output ↗
+      </a>
+    </span>
+  );
+}
+
 export function Implementations() {
   const rows = liveImpls().sort((a, b) => (repoName(a).toLowerCase() < repoName(b).toLowerCase() ? -1 : 1));
   return (
     <table className="t" id="impls">
       <thead>
         <tr>
-          <th>Repository</th>
+          <th>Implementation</th>
           <th>Language</th>
           <th>What it does</th>
           <th>Drafts</th>
@@ -195,10 +216,16 @@ export function Implementations() {
           const drafts = DRAFTS.filter((d) => d.impls.includes(i.id) && posted(d)).map((d) => d.short);
           return (
             <tr key={i.id} id={`impl-${i.id}`}>
-              <th>{repoName(i)}</th>
+              <th>
+                {repoName(i)}
+                {i.source === "none" ? <span className="impl-note">vector run output, no public source</span> : null}
+              </th>
               <td>{i.language}</td>
-              {/* trusted repository data: data/specifications.json carries inline markup */}
-              <td dangerouslySetInnerHTML={{ __html: i.what }} />
+              <td>
+                {/* trusted repository data: data/specifications.json carries inline markup */}
+                <span dangerouslySetInnerHTML={{ __html: i.what }} />
+                {i.vector_run ? <VectorRunLine run={i.vector_run} /> : null}
+              </td>
               <td>{drafts.join(", ") || "—"}</td>
               <td>
                 {joinBr(
