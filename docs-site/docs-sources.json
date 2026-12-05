@@ -12,9 +12,10 @@
           "kind": "drafts",
           "title": "Internet-Drafts",
           "exclude": [
-            "^draft-mih-sokolov-scitt-payload-binding-"
+            "^draft-mih-sokolov-scitt-payload-binding-",
+            "^draft-mih-agent-evidence-request-04"
           ],
-          "$comment": "CPB moved to its own repository and site (canonicalpayloadbinding.org); the copy here is a stale -00."
+          "$comment": "CPB moved to its own repository and site (canonicalpayloadbinding.org); the copy here is a stale -00. evidence-request -04 is cut but not yet on the Datatracker; drop its exclude once it is posted."
         },
         {
           "from": "spec",
