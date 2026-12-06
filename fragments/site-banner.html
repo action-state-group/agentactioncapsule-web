@@ -1,0 +1,8 @@
+<!-- SPDX-License-Identifier: Apache-2.0 -->
+<!-- The site-wide banner: the one copy. tools/build_docs.py splices it into every page it writes or
+     re-chromes (home, /ip, the extension and profile pages, the in-page verifier) and into 404.html;
+     docs-site renders it above the navbar of every /docs page (app/layout.tsx). check-site fails if a
+     served page lacks it. Styles are inline so the one copy also carries its look on every page,
+     including the verifier, whose Content-Security-Policy allows inline styles and blocks connections
+     (the banner is a plain link and connects to nothing). -->
+<div class="site-banner" role="region" aria-label="Site notice" style="background:#0B0E14;color:#FCFCFA;font-family:Inter,system-ui,sans-serif;font-size:14px;line-height:1.5;text-align:center;padding:9px 16px;margin:0"><strong style="font-weight:600">Post-quantum:</strong> Agent Action Capsule records are moving to ML-DSA signatures. <a href="/docs/post-quantum" style="color:#FCFCFA;font-weight:600;text-decoration:underline;text-underline-offset:3px">Read our position</a></div>

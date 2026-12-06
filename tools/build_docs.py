@@ -563,6 +563,7 @@ def rechrome(rel: str, active: str, key: str | None) -> None:
     html = path.read_text(encoding="utf-8")
     html = _splice(html, "head", CHROME_HEAD, None, insert_before="</head>")
     html = _splice(html, "nav", nav_html(active), r'<nav>\s*<div class="nav-in">.*?</nav>')
+    html = _splice(html, "banner", banner_html(), None, insert_before="<!--chrome:nav-->")
     has_side = 'class="side"' in html or "<!--chrome:side-->" in html
     if has_side:
         html = _splice(html, "side", sidebar_html(key or ""), r'<nav class="side"[^>]*>.*?</nav>')
@@ -603,6 +604,7 @@ PAGE = """<!DOCTYPE html>
 </head>
 <body>
 <a class="skip" href="#main">Skip to content</a>
+{banner}
 {nav}
 <main class="wrap" id="main">
   <div class="docs">
@@ -636,7 +638,8 @@ def render(slug, title, desc, crumb, body, *, is_index=False, css="", head="", j
     url = "https://agentactioncapsule.org/docs/" if is_index else f"https://agentactioncapsule.org/docs/{slug}.html"
     return PAGE.format(
         title=title, desc=desc, css=CSS + css, url=url,
-        chrome_head=_mark("head", CHROME_HEAD), nav=_mark("nav", nav_html(NAV_KEY.get(slug, "docs"))),
+        chrome_head=_mark("head", CHROME_HEAD), banner=_mark("banner", banner_html()),
+        nav=_mark("nav", nav_html(NAV_KEY.get(slug, "docs"))),
         footer=_mark("footer", FOOTER), chrome_js=_mark("js", CHROME_JS),
         sidebar=_mark("side", sidebar_html("index" if is_index else slug)),
         crumb=crumb, body=body, extra_head=head, extra_js=js,
@@ -854,9 +857,20 @@ def receipt_half_verify_html() -> str:
     return re.sub(r"\A(?:<!--.*?-->\s*)+", "", FRAGMENT_RHV.read_text(encoding="utf-8"), flags=re.S)
 
 
+# The site-wide banner (one line, above the header of every served page). Its one copy is the
+# fragment file; docs-site renders the same file above the navbar of every /docs page.
+FRAGMENT_BANNER = OUT.parent / "fragments" / "site-banner.html"
+PAGE_404 = OUT.parent / "404.html"
+
+
+def banner_html() -> str:
+    """The site-wide banner, read from its fragment (leading comments dropped)."""
+    return re.sub(r"\A(?:<!--.*?-->\s*)+", "", FRAGMENT_BANNER.read_text(encoding="utf-8"), flags=re.S)
+
+
 def main():
     # The docs pages are MDX in docs-site/ (Nextra), built into /docs/. This generator keeps the pages
-    # outside it: the home page, /ip, the extension and profile pages, and the in-page verifier
+    # outside it: the home page, /ip, the extension and profile pages, 404.html, and the in-page verifier
     # (docs/verify-a-capsule.html), which is served byte-identical next to the Nextra build because
     # its Content-Security-Policy blocks every network connection. It also refreshes
     # data/datatracker.json, which docs-site's tables and draft pages read.
@@ -870,6 +884,9 @@ def main():
     home = OUT.parent / "index.html"
     home_html = _splice(home.read_text(encoding="utf-8"), "specs", spec_home_html(), None)
     home.write_text(_splice(home_html, "halves", receipt_half_verify_html(), None), encoding="utf-8")
+    # 404.html carries no other chrome; it gets the banner above its message
+    PAGE_404.write_text(_splice(PAGE_404.read_text(encoding="utf-8"), "banner", banner_html(), None,
+                                insert_before="<main"), encoding="utf-8")
     print(f"wrote {len(PAGES)} docs page(s) to {OUT}; re-chromed {len(HAND_PAGES)} hand-written pages")
 
 

@@ -13,8 +13,10 @@
 //   6. passthrough the verifier page is not built by Next (it is served byte-identical from docs/)
 //   7. sitemap    out/sitemap.xml lists exactly every built page, passthrough page and sitemapPages
 //                 entry, and no sitemap.xml is committed
-//   8. fragments  each shared section (site.config.json fragments) is spliced into its page outside the
-//                 docs exactly as the fragment file reads, so the generated copy cannot drift
+//   8. fragments  each shared section (site.config.json fragments) is spliced into its pages outside the
+//                 docs exactly as the fragment file reads, so the generated copy cannot drift; the
+//                 site-wide banner (everyPage) is also on every HTML file the docs build writes, and
+//                 on every page served outside it
 //   9. conformance the conformance page shows the pinned commit, one table row per set in the pulled
 //                 index, and each vector excerpt byte for byte as the lines of the pulled file it names
 //  10. listing    every data/specifications.json implementation row has a first link; a row with no
@@ -154,13 +156,34 @@ else {
   if (new Set(listed).size !== listed.length) fail("sitemap", "sitemap.xml lists a URL twice");
 }
 
-// 8. fragments: the copy tools/build_docs.py splices between <!--chrome:NAME--> markers
+// 8. fragments: the copy tools/build_docs.py splices between <!--chrome:NAME--> markers. An everyPage
+// fragment (the site-wide banner) must also be on every HTML file of the docs build, and its
+// splicedInto must name every page served outside it, so a new page cannot ship without it.
+const allHtml = (dir) => readdirSync(dir).flatMap((n) => {
+  const p = join(dir, n);
+  if (statSync(p).isDirectory()) return n.startsWith("_") ? [] : allHtml(p);
+  return n.endsWith(".html") ? [p] : [];
+});
+let everyPageCount = 0;
 for (const f of SITE.fragments || []) {
   const frag = readFileSync(resolve(ROOT, f.file), "utf8").replace(/^(?:<!--[\s\S]*?-->\s*)+/, "");
-  const page = readFileSync(resolve(ROOT, f.splicedInto), "utf8");
-  const m = page.match(new RegExp(`<!--chrome:${f.marker}-->([\\s\\S]*?)<!--/chrome:${f.marker}-->`));
-  if (!m) fail("fragments", `${f.splicedInto} has no chrome:${f.marker} block`);
-  else if (m[1] !== frag) fail("fragments", `${f.splicedInto} chrome:${f.marker} differs from ${f.file}; run python3 tools/build_docs.py`);
+  const targets = [].concat(f.splicedInto);
+  for (const t of targets) {
+    const page = readFileSync(resolve(ROOT, t), "utf8");
+    const m = page.match(new RegExp(`<!--chrome:${f.marker}-->([\\s\\S]*?)<!--/chrome:${f.marker}-->`));
+    if (!m) fail("fragments", `${t} has no chrome:${f.marker} block`);
+    else if (m[1] !== frag) fail("fragments", `${t} chrome:${f.marker} differs from ${f.file}; run python3 tools/build_docs.py`);
+  }
+  if (f.everyPage) {
+    const outside = [...(SITE.passthroughPages || []), ...(SITE.sitemapPages || [])].map((p) => p.file);
+    if (SITE.notFoundPage) outside.push(SITE.notFoundPage);
+    for (const o of outside) if (!targets.some((t) => resolve(ROOT, t) === resolve(ROOT, o))) fail("fragments", `${f.file} is on every page, but splicedInto does not name ${o}`);
+    const body = frag.trim();
+    for (const h of existsSync(OUT) ? allHtml(OUT) : []) {
+      everyPageCount++;
+      if (!readFileSync(h, "utf8").includes(body)) fail("fragments", `${relative(ROOT, h)} does not carry ${f.file}`);
+    }
+  }
 }
 
 // 9. conformance
@@ -228,6 +251,6 @@ if (failures.length) {
 }
 console.log(
   `check-site: ok${NO_GIT ? " (--no-git: no-copy and committed-output checks skipped)" : ""} — ${MANIFEST.sources.length} source(s) at full SHAs; ${sourceLines} source and rendered lines, none in the committed tree; ` +
-    `${PROV.pages.length} pulled page(s) built; ${pages.length} page(s) with twins, all in llms.txt; Pagefind index present; passthrough intact; sitemap lists all ${smCount} URLs; ${(SITE.fragments || []).length} shared fragment(s) in step; ` +
+    `${PROV.pages.length} pulled page(s) built; ${pages.length} page(s) with twins, all in llms.txt; Pagefind index present; passthrough intact; sitemap lists all ${smCount} URLs; ${(SITE.fragments || []).length} shared fragment(s) in step, the banner on ${everyPageCount} built HTML file(s) and every page outside the build; ` +
     `conformance page: ${conf ? `${conf.sets.length} sets, ${conf.samples.length} excerpts byte for byte` : "none"}; ${(SPECS.implementations || []).length} implementation row(s), ${runs} with a vector run`,
 );
