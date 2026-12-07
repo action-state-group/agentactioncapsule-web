@@ -4,7 +4,7 @@
     {
       "id": "agent-action-capsule",
       "repo": "action-state-group/agent-action-capsule",
-      "ref": "563dcb8010e5942c07c14453bd22bbc397cca0e3",
+      "ref": "2821c56d40325fecfb767881960083e018b0c249",
       "mounts": [
         {
           "from": "spec",
@@ -12,9 +12,10 @@
           "kind": "drafts",
           "title": "Internet-Drafts",
           "exclude": [
-            "^draft-mih-sokolov-scitt-payload-binding-"
+            "^draft-mih-sokolov-scitt-payload-binding-",
+            "^draft-mih-agent-evidence-request-04"
           ],
-          "$comment": "CPB moved to its own repository and site (canonicalpayloadbinding.org); the copy here is a stale -00."
+          "$comment": "CPB moved to its own repository and site (canonicalpayloadbinding.org); the copy here is a stale -00. evidence-request -04 is cut but not yet on the Datatracker; drop its exclude once it is posted."
         },
         {
           "from": "spec",
