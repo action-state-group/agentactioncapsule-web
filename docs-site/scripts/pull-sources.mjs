@@ -29,6 +29,8 @@ const OUT = resolve(opt("--out", join(ROOT, "content")));
 const CACHE = join(ROOT, ".sources");
 const SITE = JSON.parse(readFileSync(join(ROOT, "site.config.json"), "utf8"));
 const DATATRACKER = join(ROOT, "..", "data", "datatracker.json");
+// The specifications outside the proposal (one list, in data/redirects.json): no page, link or vector set of theirs.
+const REDIRECTS = join(ROOT, "..", "data", "redirects.json");
 
 const FULL_SHA = /^[0-9a-f]{40}$/;
 const REPO = /^[A-Za-z0-9_.-]+\/[A-Za-z0-9_.-]+$/;
@@ -46,6 +48,7 @@ export function validateManifest(manifest, allowlist) {
   const errors = [];
   const mounts = new Set();
   if (!Array.isArray(manifest.sources) || manifest.sources.length === 0) errors.push("no sources");
+  for (const r of manifest.retiredMounts || []) if (!MOUNT.test(r)) errors.push(`retiredMounts: ${JSON.stringify(r)} is not a lowercase slug`);
   for (const s of manifest.sources || []) {
     const where = `source ${JSON.stringify(s.id)}`;
     if (!REPO.test(s.repo || "")) errors.push(`${where}: repo must be owner/name`);
@@ -64,6 +67,8 @@ export function validateManifest(manifest, allowlist) {
       if (!MOUNT.test(v.page || "")) errors.push(`${where}: vectorIndex.page must be a lowercase slug`);
       for (const k of ["index", "sets"]) if (!relPath(v[k])) errors.push(`${where}: bad vectorIndex.${k}`);
       if (typeof v.runSection !== "string") errors.push(`${where}: vectorIndex.runSection must name a section`);
+      if (v.excludeSets !== undefined && !(Array.isArray(v.excludeSets) && v.excludeSets.every((x) => typeof x === "string" && x.length > 0)))
+        errors.push(`${where}: vectorIndex.excludeSets must be a list of path patterns`);
       const ids = new Set();
       for (const x of v.samples || []) {
         if (!/^[a-z][a-z0-9-]*$/.test(x.id || "") || ids.has(x.id)) errors.push(`${where}: vectorIndex sample id ${JSON.stringify(x.id)} missing or repeated`);
@@ -317,6 +322,9 @@ async function main() {
   const datatracker = existsSync(DATATRACKER) ? JSON.parse(readFileSync(DATATRACKER, "utf8")).drafts || {} : {};
   const provenance = { manifest: relative(ROOT, MANIFEST), pages: [], inputs: [] };
   mkdirSync(CACHE, { recursive: true });
+  // Mounts that were pulled once and are retired: their directories may linger in a checkout that built
+  // before, and Next would build them again, so they go first.
+  for (const r of manifest.retiredMounts || []) rmSync(join(OUT, r), { recursive: true, force: true });
 
   for (const s of manifest.sources) {
     const dir = await fetchSource(s);
@@ -387,7 +395,7 @@ async function main() {
       const draftRoutes = new Map(
         plan.filter((p) => p.kind === "drafts").map((p) => [`${p.base}-${p.rev}`, routeOf.get(p.f)]),
       );
-      const data = buildVectorIndex({ dir, source: s, cfg: s.vectorIndex, routeOf, draftRoutes, srcFiles });
+      const data = buildVectorIndex({ dir, source: s, cfg: s.vectorIndex, routeOf, draftRoutes, srcFiles, companySpecs: existsSync(REDIRECTS) ? JSON.parse(readFileSync(REDIRECTS, "utf8")).companySpecs || [] : [] });
       writeFileSync(join(CACHE, "conformance.json"), JSON.stringify(data, null, 2) + "\n");
       for (const path of [s.vectorIndex.index, s.vectorIndex.sets, ...s.vectorIndex.samples.map((x) => x.path)])
         provenance.inputs.push({ route: "/" + s.vectorIndex.page, repo: s.repo, ref: s.ref, path });

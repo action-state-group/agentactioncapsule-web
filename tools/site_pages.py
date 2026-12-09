@@ -31,7 +31,7 @@ ROOT = pathlib.Path(__file__).resolve().parent.parent
 SRC = ROOT / "site-src"
 ORIGIN = "https://agentactioncapsule.org"
 # Order is the order of the sources' build and of /llms.txt's "Site" section.
-PAGES = ["home", "how-it-works", "why", "attacks"]
+PAGES = ["home", "how-it-works", "why", "attacks", "specs"]
 PROPOSAL_URL = "https://github.com/aaif/project-proposals/issues/80"
 
 # The five repositories of the proposal (aaif/project-proposals#80, "GitHub Repository URL") and the
@@ -191,6 +191,14 @@ PAGE_CSS = """
   .tag.part{background:var(--warn-soft);color:var(--warn)}
   .tag.none{background:var(--paper-2);color:var(--muted)}
 
+  /* specs */
+  .dt{width:100%;border-collapse:collapse;font-size:14.5px;margin-top:14px;max-width:960px}
+  .dt th,.dt td{text-align:left;padding:10px 12px 10px 0;border-bottom:1px solid var(--line);vertical-align:baseline}
+  .dt th{font-family:var(--mono);font-size:12px;letter-spacing:.5px;text-transform:uppercase;color:var(--muted);font-weight:500}
+  .dt td:first-child a{font-family:var(--mono);font-size:13px;overflow-wrap:anywhere}
+  .dt td.m{color:var(--muted);white-space:nowrap}
+  .tw{overflow-x:auto}
+
   /* FAQ */
   .faq{max-width:780px;margin-top:14px;border-top:1px solid var(--line)}
   details.qa{border-bottom:1px solid var(--line)}
@@ -272,10 +280,12 @@ def twin_path(meta: dict) -> str:
 def render(name: str, chrome: dict) -> tuple[str, str]:
     """(output file relative to the repository root, the page's HTML)."""
     meta, body = load(name)
+    # data blocks the build computes (the drafts table, read from the Datatracker snapshot)
+    body = re.sub(r"<!--data:([a-z-]+)-->", lambda m: chrome["data"][m.group(1)], body)
     page = HEAD.format(
         title=html.escape(meta["title"], quote=True), desc=html.escape(meta["description"], quote=True),
         url=ORIGIN + meta["path"], twin=ORIGIN + twin_path(meta), css=PAGE_CSS, ld=json_ld(meta, body),
-        name=name, body=body.strip(), **{k: v(meta) if callable(v) else v for k, v in chrome.items()},
+        name=name, body=body.strip(), **{k: v(meta) if callable(v) else v for k, v in chrome.items() if k != "data"},
     )
     return meta["out"], page
 

@@ -1,0 +1,45 @@
+<!--meta
+{"title": "Specifications · Agent Action Capsule", "description": "The Internet-Drafts, read from the IETF Datatracker at build, the five repositories that implement them, and the conformance vectors.", "path": "/specs", "out": "specs.html", "maxWords": 300, "nav": "specifications"}
+-->
+<header class="hero" data-part="why">
+  <div class="wrap">
+    <p class="eyebrow">Specifications</p>
+    <h1>The drafts, the code, the vectors.</h1>
+    <p class="sub">The formats are individual IETF Internet-Drafts. This project is the code, schemas and test vectors that implement them.</p>
+    <figure class="fig fig-wide" style="max-width:720px"><img src="/figures/four-verbs.svg" width="640" height="420" alt="Four verbs map to the five repositories: RECORD in capsule-evidence, ASK in agent-action-capsule and capsule-evidence, VERIFY in agent-action-capsule, checkpointed-local-log, scitt-cose and scitt-payload-binding, SHOW in the capsule-evidence and scitt-cose viewers."></figure>
+  </div>
+</header>
+
+<section class="part" data-part="what" id="drafts">
+  <div class="wrap">
+    <h2>Internet-Drafts</h2>
+    <!--data:drafts-->
+  </div>
+</section>
+
+<section class="part" data-part="how" id="repositories">
+  <div class="wrap">
+    <h2>Five repositories</h2>
+    <ul class="rows">
+      <li><a class="ln" href="https://github.com/action-state-group/capsule-evidence">capsule-evidence</a><span class="muted">RECORD, the store library that answers ASK, and a viewer</span></li>
+      <li><a class="ln" href="https://github.com/action-state-group/agent-action-capsule">agent-action-capsule</a><span class="muted">The format, the Evidence Request, verifiers and vectors</span></li>
+      <li><a class="ln" href="https://github.com/action-state-group/checkpointed-local-log">checkpointed-local-log</a><span class="muted">An append-only log whose signed checkpoints go to witnesses</span></li>
+      <li><a class="ln" href="https://github.com/action-state-group/scitt-cose">scitt-cose</a><span class="muted">COSE receipts and a viewer</span></li>
+      <li><a class="ln" href="https://github.com/action-state-group/scitt-payload-binding">scitt-payload-binding</a><span class="muted">Payload binding, so a record means the same bytes to every verifier</span></li>
+    </ul>
+    <p style="margin-top:16px"><a class="ln" href="/docs/conformance">Conformance vectors &rarr;</a> &nbsp; <a class="ln" href="/docs/specifications">Drafts with their vectors &rarr;</a></p>
+  </div>
+</section>
+
+<section class="part" data-part="faq" id="faq">
+  <div class="wrap">
+    <h2>FAQ</h2>
+    <div class="faq">
+      <details class="qa"><summary>Are these standards?</summary><p>No. They are individual Internet-Drafts, not working-group documents and not RFCs. They build on RFC 9943 (SCITT architecture) and RFC 9942 (COSE Receipts).</p></details>
+      <details class="qa"><summary>Who holds change control?</summary><p>The drafts' authors, today. If an IETF working group adopts a draft, change control passes to that working group.</p></details>
+      <details class="qa"><summary>Where are older revisions?</summary><p>On the IETF Datatracker, linked from each draft's row.</p></details>
+      <details class="qa"><summary>How do I contribute?</summary><p>Code, schemas and test vectors take pull requests under the Developer Certificate of Origin, as each repository's CONTRIBUTING.md describes.</p></details>
+      <details class="qa"><summary>Where are the drafts discussed?</summary><p>On the SCITT and COSE working-group mailing lists.</p></details>
+    </div>
+  </div>
+</section>

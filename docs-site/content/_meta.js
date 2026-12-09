@@ -1,5 +1,5 @@
 // Sidebar order. The groups and titles are the ones the hand-built docs used (tools/build_docs.py TOC);
-// drafts, spec and notes are pulled from the repositories in docs-sources.json at build time.
+// Nothing is pulled into the sidebar: the drafts link to the Datatracker, specifications and notes to GitHub.
 export default {
   index: "Overview",
   "-- walkthroughs": { type: "separator", title: "Walkthroughs" },
@@ -18,9 +18,6 @@ export default {
   "-- reference": { type: "separator", title: "Reference" },
   specifications: "Specifications",
   glossary: "Glossary",
-  drafts: "Internet-Drafts",
-  spec: "Profiles, registries and bindings",
-  notes: "Interop and design notes",
   "-- project": { type: "separator", title: "Project" },
   governance: "Governance",
   ip: { title: "Patent posture", href: "/ip" },

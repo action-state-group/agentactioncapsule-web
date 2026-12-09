@@ -39,3 +39,5 @@ jobs:
         run: npm run build
       - name: Check the build (manifest pins, no copied text, outputs, search, passthrough)
         run: node scripts/check-site.mjs
+      - name: Check retired URLs (every old URL served or redirected; no company-side spec served)
+        run: python3 ../tools/check_redirects.py

@@ -29,7 +29,7 @@
     },
     {
       "title": "Specifications",
-      "href": "/docs/specifications"
+      "href": "/specs"
     },
     {
       "title": "Implementations",
@@ -91,6 +91,10 @@
     },
     {
       "file": "../attacks.html",
+      "site": true
+    },
+    {
+      "file": "../specs.html",
       "site": true
     },
     {

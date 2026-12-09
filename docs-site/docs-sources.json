@@ -1,41 +1,13 @@
 {
-  "$comment": "The only way content from another repository reaches this site. scripts/pull-sources.mjs fetches each source at its pinned full commit SHA and renders the listed paths. To change a page, change the source repository, then bump ref here. Sources must also be listed in site.config.json sourceAllowlist (neutral repositories only on this site).",
+  "$comment": "The only way content from another repository reaches this site. scripts/pull-sources.mjs fetches each source at its pinned full commit SHA and renders the listed paths. To change a page, change the source repository, then bump ref here. Sources must also be listed in site.config.json sourceAllowlist (neutral repositories only on this site). retiredMounts: directories once pulled into content/ and now retired (2026-12-08: the drafts link to the Datatracker, the specifications and notes to GitHub; data/redirects.json); the pull deletes them.",
   "sources": [
     {
       "id": "agent-action-capsule",
       "repo": "action-state-group/agent-action-capsule",
       "ref": "2821c56d40325fecfb767881960083e018b0c249",
-      "mounts": [
-        {
-          "from": "spec",
-          "to": "drafts",
-          "kind": "drafts",
-          "title": "Internet-Drafts",
-          "exclude": [
-            "^draft-mih-sokolov-scitt-payload-binding-",
-            "^draft-mih-agent-evidence-request-04"
-          ],
-          "$comment": "CPB moved to its own repository and site (canonicalpayloadbinding.org); the copy here is a stale -00. evidence-request -04 is cut but not yet on the Datatracker; drop its exclude once it is posted."
-        },
-        {
-          "from": "spec",
-          "to": "spec",
-          "kind": "markdown",
-          "title": "Profiles, registries and bindings",
-          "exclude": [
-            "^draft-",
-            "^\\.refcache/"
-          ]
-        },
-        {
-          "from": "docs",
-          "to": "notes",
-          "kind": "markdown",
-          "title": "Interop and design notes"
-        }
-      ],
+      "mounts": [],
       "vectorIndex": {
-        "$comment": "The /docs/conformance tables, run commands and vector excerpts, read from the source at ref by scripts/vector-index.mjs. A sample is the whole lines of the file that hold the JSON value at pointer (the whole file without one).",
+        "$comment": "The /docs/conformance tables, run commands and vector excerpts, read from the source at ref by scripts/vector-index.mjs. A sample is the whole lines of the file that hold the JSON value at pointer (the whole file without one). excludeSets: the vector sets of specifications outside the proposal (Steven 2026-12-09, u448), left off the page.",
         "page": "conformance",
         "index": "VECTORS.md",
         "sets": "scripts/vector_sets.json",
@@ -45,18 +17,24 @@
             "id": "constraint",
             "path": "vectors/minimum-necessary/capsule-policy-fail/expected.json",
             "pointer": "/capsule"
-          },
-          {
-            "id": "judge",
-            "path": "vectors/judge/evaluation-report/pos-example-org-evaluation-report.json"
-          },
-          {
-            "id": "judgment",
-            "path": "vectors/judgment/vectors.json",
-            "pointer": "/cases/0/capsule"
           }
+        ],
+        "excludeSets": [
+          "^vectors/judge(/|$)",
+          "^vectors/judgment(/|$)",
+          "^vectors/deal-reconcile-v0(/|$)",
+          "^vectors/history-frame-v0(/|$)",
+          "^vectors/standard-history",
+          "^vectors/personal-history",
+          "^vectors/inference-service-history"
         ]
-      }
+      },
+      "$comment_mounts": "No pages are pulled any more (2026-12-08): the drafts link to the Datatracker and the specifications and notes to GitHub (data/redirects.json). The source stays for the conformance page."
     }
+  ],
+  "retiredMounts": [
+    "drafts",
+    "spec",
+    "notes"
   ]
 }

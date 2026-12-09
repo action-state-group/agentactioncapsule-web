@@ -1,0 +1,561 @@
+{
+  "_comment": "Retired URLs and where each one now answers 301, by group. tools/build_docs.py writes the nginx map from this file; tools/check_redirects.py checks that every URL of the last live sitemap (data/sitemap-2026-12-08.txt) still serves or redirects to a target that exists, and that no company-side spec name is served. Each from matches the path, with or without .html, .md, a trailing slash or /index.html. Groups: stories folded into /how-it-works and /why (2026-12-08); the retired map of 2026-11-28 with its targets resolved through the stories; the Internet-Drafts to the Datatracker (an older revision to that revision); the specifications the proposal donates (aaif/project-proposals#80) to the same file on GitHub; the company-side specifications, which get no page, link or redirect into the file on this site (Steven 2026-12-09, u448), to /specs; specifications in neither list, to /specs until decided; interop and design notes to GitHub.",
+  "companySpecs": [
+    "judge-record-family-v1",
+    "judgment-extension-v1",
+    "deal-reconcile-contract-v0",
+    "contract-report-v1",
+    "evidence-plan-ir-v0",
+    "presentation-builder-v0",
+    "presentation-contract-v0",
+    "verification-display-v0",
+    "standard-history-v0",
+    "history-frame-v0",
+    "personal-agent-history-profile-v0",
+    "personal-agent-history-outcome-v0",
+    "inference-service-history-profile-v0",
+    "shelf-forms-v0"
+  ],
+  "groups": [
+    {
+      "name": "stories",
+      "rules": [
+        {
+          "from": "/docs/problem",
+          "to": "/why"
+        },
+        {
+          "from": "/docs/capsule",
+          "to": "/how-it-works#record"
+        },
+        {
+          "from": "/docs/composition",
+          "to": "/why#questions"
+        },
+        {
+          "from": "/docs/local-log",
+          "to": "/how-it-works#verify"
+        },
+        {
+          "from": "/docs/evidence-layer",
+          "to": "/how-it-works#ask"
+        }
+      ]
+    },
+    {
+      "name": "retired-2026-11-28",
+      "rules": [
+        {
+          "from": "/docs/what-is-a-capsule",
+          "to": "/how-it-works#record"
+        },
+        {
+          "from": "/docs/how-verification-works",
+          "to": "/how-it-works#record"
+        },
+        {
+          "from": "/docs/whats-consequential",
+          "to": "/how-it-works#record"
+        },
+        {
+          "from": "/docs/use-cases",
+          "to": "/why"
+        },
+        {
+          "from": "/docs/bilateral",
+          "to": "/why#questions"
+        },
+        {
+          "from": "/docs/trust-map",
+          "to": "/docs/verify-a-capsule.html"
+        },
+        {
+          "from": "/docs/statement-vs-transparency-layer",
+          "to": "/how-it-works#verify"
+        },
+        {
+          "from": "/docs/what-is-a-transparency-service",
+          "to": "/how-it-works#verify"
+        },
+        {
+          "from": "/docs/verifiable-data-structures",
+          "to": "/how-it-works#verify"
+        },
+        {
+          "from": "/docs/interop/trace-registry",
+          "to": "/how-it-works#verify"
+        },
+        {
+          "from": "/docs/witness-anywhere",
+          "to": "/docs/witnesses.html"
+        },
+        {
+          "from": "/docs/anchor-anywhere",
+          "to": "/docs/witnesses.html"
+        },
+        {
+          "from": "/docs/witness-landing",
+          "to": "/docs/witnesses.html"
+        },
+        {
+          "from": "/docs/translation",
+          "to": "/docs/glossary.html"
+        },
+        {
+          "from": "/explain/01-problem",
+          "to": "/why"
+        },
+        {
+          "from": "/explain/02-aac",
+          "to": "/how-it-works#record"
+        },
+        {
+          "from": "/explain/03-cose-deterministic",
+          "to": "/how-it-works#record"
+        },
+        {
+          "from": "/explain/04-cpb",
+          "to": "/why#questions"
+        },
+        {
+          "from": "/explain/05-scitt",
+          "to": "/how-it-works#verify"
+        },
+        {
+          "from": "/explain/06-cll-mmr",
+          "to": "/how-it-works#verify"
+        },
+        {
+          "from": "/explain/07-bilateral-settlement",
+          "to": "/how-it-works#ask"
+        },
+        {
+          "from": "/explain/08-bundles-disclosure",
+          "to": "/how-it-works#ask"
+        },
+        {
+          "from": "/explain/09-grades",
+          "to": "/how-it-works#record"
+        },
+        {
+          "from": "/explain/10-mesh-llm",
+          "to": "/docs/case-study-mesh-llm.html"
+        },
+        {
+          "from": "/explain/11-limits",
+          "to": "/why"
+        },
+        {
+          "from": "/explain/12-vantage-points",
+          "to": "/why#questions"
+        },
+        {
+          "from": "/explain/13-capsule-types",
+          "to": "/how-it-works#record"
+        },
+        {
+          "from": "/explain/14-verdict-and-history",
+          "to": "/how-it-works#ask"
+        },
+        {
+          "from": "/explain/15-evidence-report",
+          "to": "/how-it-works#ask"
+        },
+        {
+          "from": "/explain/16-split-model-stages",
+          "to": "/docs/case-study-mesh-llm.html"
+        },
+        {
+          "from": "/build/b1-seams",
+          "to": "/why"
+        },
+        {
+          "from": "/build/b2-record-format",
+          "to": "/how-it-works#record"
+        },
+        {
+          "from": "/build/b3-local-log",
+          "to": "/how-it-works#verify"
+        },
+        {
+          "from": "/build/b4-use-case-evidence",
+          "to": "/how-it-works#ask"
+        },
+        {
+          "from": "/build/b5-portable",
+          "to": "/why#questions"
+        },
+        {
+          "from": "/build/b6-personal-agents",
+          "to": "/docs/implementations.html"
+        },
+        {
+          "from": "/build/b7-agent-work",
+          "to": "/how-it-works#ask"
+        },
+        {
+          "from": "/build/b8-checklist",
+          "to": "/docs/implementations.html"
+        },
+        {
+          "from": "/build/b9-judge",
+          "to": "/how-it-works#ask"
+        },
+        {
+          "from": "/build/b10-report",
+          "to": "/how-it-works#ask"
+        },
+        {
+          "from": "/build/b11-history-loop",
+          "to": "/how-it-works#ask"
+        },
+        {
+          "from": "/explain",
+          "to": "/docs/"
+        },
+        {
+          "from": "/build",
+          "to": "/docs/implementations.html"
+        },
+        {
+          "from": "/map",
+          "to": "/docs/"
+        }
+      ]
+    },
+    {
+      "name": "drafts",
+      "rules": [
+        {
+          "from": "/docs/drafts/archive/draft-mih-agent-bilateral-attestation-00",
+          "to": "https://datatracker.ietf.org/doc/draft-mih-agent-bilateral-attestation/00/"
+        },
+        {
+          "from": "/docs/drafts/archive/draft-mih-agent-bilateral-attestation-01",
+          "to": "https://datatracker.ietf.org/doc/draft-mih-agent-bilateral-attestation/01/"
+        },
+        {
+          "from": "/docs/drafts/archive/draft-mih-agent-bilateral-attestation-02",
+          "to": "https://datatracker.ietf.org/doc/draft-mih-agent-bilateral-attestation/02/"
+        },
+        {
+          "from": "/docs/drafts/draft-mih-agent-bilateral-attestation",
+          "to": "https://datatracker.ietf.org/doc/draft-mih-agent-bilateral-attestation/"
+        },
+        {
+          "from": "/docs/drafts/draft-mih-agent-disclosure-envelope",
+          "to": "https://datatracker.ietf.org/doc/draft-mih-agent-disclosure-envelope/"
+        },
+        {
+          "from": "/docs/drafts/archive/draft-mih-agent-evidence-layer-00",
+          "to": "https://datatracker.ietf.org/doc/draft-mih-agent-evidence-layer/00/"
+        },
+        {
+          "from": "/docs/drafts/draft-mih-agent-evidence-layer",
+          "to": "https://datatracker.ietf.org/doc/draft-mih-agent-evidence-layer/"
+        },
+        {
+          "from": "/docs/drafts/archive/draft-mih-agent-evidence-request-00",
+          "to": "https://datatracker.ietf.org/doc/draft-mih-agent-evidence-request/00/"
+        },
+        {
+          "from": "/docs/drafts/archive/draft-mih-agent-evidence-request-01",
+          "to": "https://datatracker.ietf.org/doc/draft-mih-agent-evidence-request/01/"
+        },
+        {
+          "from": "/docs/drafts/archive/draft-mih-agent-evidence-request-02",
+          "to": "https://datatracker.ietf.org/doc/draft-mih-agent-evidence-request/02/"
+        },
+        {
+          "from": "/docs/drafts/draft-mih-agent-evidence-request",
+          "to": "https://datatracker.ietf.org/doc/draft-mih-agent-evidence-request/"
+        },
+        {
+          "from": "/docs/drafts/archive/draft-mih-agent-settlement-records-00",
+          "to": "https://datatracker.ietf.org/doc/draft-mih-agent-settlement-records/00/"
+        },
+        {
+          "from": "/docs/drafts/draft-mih-agent-settlement-records",
+          "to": "https://datatracker.ietf.org/doc/draft-mih-agent-settlement-records/"
+        },
+        {
+          "from": "/docs/drafts/archive/draft-mih-scitt-agent-action-capsule-00",
+          "to": "https://datatracker.ietf.org/doc/draft-mih-scitt-agent-action-capsule/00/"
+        },
+        {
+          "from": "/docs/drafts/archive/draft-mih-scitt-agent-action-capsule-01",
+          "to": "https://datatracker.ietf.org/doc/draft-mih-scitt-agent-action-capsule/01/"
+        },
+        {
+          "from": "/docs/drafts/archive/draft-mih-scitt-agent-action-capsule-02",
+          "to": "https://datatracker.ietf.org/doc/draft-mih-scitt-agent-action-capsule/02/"
+        },
+        {
+          "from": "/docs/drafts/archive/draft-mih-scitt-agent-action-capsule-03",
+          "to": "https://datatracker.ietf.org/doc/draft-mih-scitt-agent-action-capsule/03/"
+        },
+        {
+          "from": "/docs/drafts/archive/draft-mih-scitt-agent-action-capsule-04",
+          "to": "https://datatracker.ietf.org/doc/draft-mih-scitt-agent-action-capsule/04/"
+        },
+        {
+          "from": "/docs/drafts/archive/draft-mih-scitt-agent-action-capsule-05",
+          "to": "https://datatracker.ietf.org/doc/draft-mih-scitt-agent-action-capsule/05/"
+        },
+        {
+          "from": "/docs/drafts/draft-mih-scitt-agent-action-capsule",
+          "to": "https://datatracker.ietf.org/doc/draft-mih-scitt-agent-action-capsule/"
+        },
+        {
+          "from": "/docs/drafts/draft-mih-scitt-agent-action-capsule-sel-disc",
+          "to": "https://datatracker.ietf.org/doc/draft-mih-scitt-agent-action-capsule-sel-disc/"
+        },
+        {
+          "from": "/docs/drafts/archive/draft-mih-zhang-agent-disclosure-bundle-00",
+          "to": "https://datatracker.ietf.org/doc/draft-mih-zhang-agent-disclosure-bundle/00/"
+        },
+        {
+          "from": "/docs/drafts/archive/draft-mih-zhang-agent-disclosure-bundle-01",
+          "to": "https://datatracker.ietf.org/doc/draft-mih-zhang-agent-disclosure-bundle/01/"
+        },
+        {
+          "from": "/docs/drafts/archive/draft-mih-zhang-agent-disclosure-bundle-02",
+          "to": "https://datatracker.ietf.org/doc/draft-mih-zhang-agent-disclosure-bundle/02/"
+        },
+        {
+          "from": "/docs/drafts/archive/draft-mih-zhang-agent-disclosure-bundle-03",
+          "to": "https://datatracker.ietf.org/doc/draft-mih-zhang-agent-disclosure-bundle/03/"
+        },
+        {
+          "from": "/docs/drafts/draft-mih-zhang-agent-disclosure-bundle",
+          "to": "https://datatracker.ietf.org/doc/draft-mih-zhang-agent-disclosure-bundle/"
+        }
+      ]
+    },
+    {
+      "name": "spec-donated",
+      "rules": [
+        {
+          "from": "/docs/spec/REGISTRY",
+          "to": "https://github.com/action-state-group/agent-action-capsule/blob/main/spec/REGISTRY.md"
+        },
+        {
+          "from": "/docs/spec/adapters",
+          "to": "https://github.com/action-state-group/agent-action-capsule/blob/main/spec/adapters/README.md"
+        },
+        {
+          "from": "/docs/spec/adapters/acp-v0",
+          "to": "https://github.com/action-state-group/agent-action-capsule/blob/main/spec/adapters/acp-v0.md"
+        },
+        {
+          "from": "/docs/spec/adapters/erc-8183-v0",
+          "to": "https://github.com/action-state-group/agent-action-capsule/blob/main/spec/adapters/erc-8183-v0.md"
+        },
+        {
+          "from": "/docs/spec/adapters/nostr-mailbox-v0",
+          "to": "https://github.com/action-state-group/agent-action-capsule/blob/main/spec/adapters/nostr-mailbox-v0.md"
+        },
+        {
+          "from": "/docs/spec/adapters/ucp-v0",
+          "to": "https://github.com/action-state-group/agent-action-capsule/blob/main/spec/adapters/ucp-v0.md"
+        },
+        {
+          "from": "/docs/spec/adapters/x402-v0",
+          "to": "https://github.com/action-state-group/agent-action-capsule/blob/main/spec/adapters/x402-v0.md"
+        },
+        {
+          "from": "/docs/spec/bindings/evidence-commitment-carriers-v0",
+          "to": "https://github.com/action-state-group/agent-action-capsule/blob/main/spec/bindings/evidence-commitment-carriers-v0.md"
+        },
+        {
+          "from": "/docs/spec/bindings/nostr-mailbox-v0",
+          "to": "https://github.com/action-state-group/agent-action-capsule/blob/main/spec/bindings/nostr-mailbox-v0.md"
+        },
+        {
+          "from": "/docs/spec/bindings/record-push-v0",
+          "to": "https://github.com/action-state-group/agent-action-capsule/blob/main/spec/bindings/record-push-v0.md"
+        },
+        {
+          "from": "/docs/spec/controller-binding-v0",
+          "to": "https://github.com/action-state-group/agent-action-capsule/blob/main/spec/controller-binding-v0.md"
+        },
+        {
+          "from": "/docs/spec/cpb-provisional-registry",
+          "to": "https://github.com/action-state-group/agent-action-capsule/blob/main/spec/cpb-provisional-registry.md"
+        },
+        {
+          "from": "/docs/spec/evidence-result-v0",
+          "to": "https://github.com/action-state-group/agent-action-capsule/blob/main/spec/evidence-result-v0.md"
+        },
+        {
+          "from": "/docs/spec/host-log-witness-v0",
+          "to": "https://github.com/action-state-group/agent-action-capsule/blob/main/spec/host-log-witness-v0.md"
+        },
+        {
+          "from": "/docs/spec/interop-profile-v0",
+          "to": "https://github.com/action-state-group/agent-action-capsule/blob/main/spec/interop-profile-v0.md"
+        },
+        {
+          "from": "/docs/spec/interop-profile-v1",
+          "to": "https://github.com/action-state-group/agent-action-capsule/blob/main/spec/interop-profile-v1.md"
+        },
+        {
+          "from": "/docs/spec/interop-profile-v2",
+          "to": "https://github.com/action-state-group/agent-action-capsule/blob/main/spec/interop-profile-v2.md"
+        },
+        {
+          "from": "/docs/spec/person-signature-v0",
+          "to": "https://github.com/action-state-group/agent-action-capsule/blob/main/spec/person-signature-v0.md"
+        },
+        {
+          "from": "/docs/spec/witnessed-checkpoint-v0",
+          "to": "https://github.com/action-state-group/agent-action-capsule/blob/main/spec/witnessed-checkpoint-v0.md"
+        }
+      ]
+    },
+    {
+      "name": "spec-company",
+      "rules": [
+        {
+          "from": "/docs/spec/contract-report-v1",
+          "to": "/specs"
+        },
+        {
+          "from": "/docs/spec/deal-reconcile-contract-v0",
+          "to": "/specs"
+        },
+        {
+          "from": "/docs/spec/evidence-plan-ir-v0",
+          "to": "/specs"
+        },
+        {
+          "from": "/docs/spec/history-frame-v0",
+          "to": "/specs"
+        },
+        {
+          "from": "/docs/spec/inference-service-history-profile-v0",
+          "to": "/specs"
+        },
+        {
+          "from": "/docs/spec/judge-record-family-v1",
+          "to": "/specs"
+        },
+        {
+          "from": "/docs/spec/judgment-extension-v1",
+          "to": "/specs"
+        },
+        {
+          "from": "/docs/spec/personal-agent-history-outcome-v0",
+          "to": "/specs"
+        },
+        {
+          "from": "/docs/spec/personal-agent-history-profile-v0",
+          "to": "/specs"
+        },
+        {
+          "from": "/docs/spec/presentation-builder-v0",
+          "to": "/specs"
+        },
+        {
+          "from": "/docs/spec/presentation-contract-v0",
+          "to": "/specs"
+        },
+        {
+          "from": "/docs/spec/shelf-forms-v0",
+          "to": "/specs"
+        },
+        {
+          "from": "/docs/spec/standard-history-v0",
+          "to": "/specs"
+        },
+        {
+          "from": "/docs/spec/verification-display-v0",
+          "to": "/specs"
+        }
+      ]
+    },
+    {
+      "name": "spec-unlisted",
+      "rules": [
+        {
+          "from": "/docs/spec/bilateral-attestation-mapping-v0",
+          "to": "/specs"
+        },
+        {
+          "from": "/docs/spec/section-map",
+          "to": "/specs"
+        }
+      ]
+    },
+    {
+      "name": "notes",
+      "rules": [
+        {
+          "from": "/docs/notes/interop/aac-aep-digest-binding",
+          "to": "https://github.com/action-state-group/agent-action-capsule/blob/main/docs/interop/aac-aep-digest-binding.md"
+        },
+        {
+          "from": "/docs/notes/interop/aac-aep-digest-threading-figure",
+          "to": "https://github.com/action-state-group/agent-action-capsule/blob/main/docs/interop/aac-aep-digest-threading-figure.md"
+        },
+        {
+          "from": "/docs/notes/interop/aac-aep-interop-artifacts",
+          "to": "https://github.com/action-state-group/agent-action-capsule/blob/main/docs/interop/aac-aep-interop-artifacts.md"
+        },
+        {
+          "from": "/docs/notes/interop/aac-eatf-cross-verify-notes",
+          "to": "https://github.com/action-state-group/agent-action-capsule/blob/main/docs/interop/aac-eatf-cross-verify-notes.md"
+        },
+        {
+          "from": "/docs/notes/interop/aac-trace-digest-agreement",
+          "to": "https://github.com/action-state-group/agent-action-capsule/blob/main/docs/interop/aac-trace-digest-agreement.md"
+        },
+        {
+          "from": "/docs/notes/interop/aac-trace-references",
+          "to": "https://github.com/action-state-group/agent-action-capsule/blob/main/docs/interop/aac-trace-references.md"
+        },
+        {
+          "from": "/docs/notes/interop/aac-vs-aep-comparison",
+          "to": "https://github.com/action-state-group/agent-action-capsule/blob/main/docs/interop/aac-vs-aep-comparison.md"
+        },
+        {
+          "from": "/docs/notes/interop/draft-hardware-tee-effect-attestation",
+          "to": "https://github.com/action-state-group/agent-action-capsule/blob/main/docs/interop/draft-hardware-tee-effect-attestation.md"
+        },
+        {
+          "from": "/docs/notes/ledger-grade",
+          "to": "https://github.com/action-state-group/agent-action-capsule/blob/main/docs/ledger-grade.md"
+        },
+        {
+          "from": "/docs/notes/regulatory-crosswalk",
+          "to": "https://github.com/action-state-group/agent-action-capsule/blob/main/docs/regulatory-crosswalk.md"
+        },
+        {
+          "from": "/docs/notes/telemetry-binding-profile",
+          "to": "https://github.com/action-state-group/agent-action-capsule/blob/main/docs/telemetry-binding-profile.md"
+        }
+      ]
+    },
+    {
+      "name": "indexes",
+      "rules": [
+        {
+          "from": "/docs/drafts",
+          "to": "/specs"
+        },
+        {
+          "from": "/docs/drafts/archive",
+          "to": "/specs"
+        },
+        {
+          "from": "/docs/spec",
+          "to": "/specs"
+        },
+        {
+          "from": "/docs/notes",
+          "to": "/specs"
+        }
+      ]
+    }
+  ]
+}
