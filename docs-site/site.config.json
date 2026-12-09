@@ -1,5 +1,5 @@
 {
-  "$comment": "Everything site-specific lives here, so a second site reuses the template by swapping this file and docs-sources.json. Read by next.config.mjs, app/layout.tsx and scripts/*.mjs. sourceAllowlist: the only repositories docs-sources.json may pull from (this site: neutral repositories only). passthroughPages: pages served byte-identical from the repository (not built by Next) that still get a markdown twin and an llms.txt line. sitemapPages: pages outside the docs build that the generated sitemap.xml also lists (each at its rel=canonical URL). fragments: sections with one copy in ../fragments/, rendered by a docs page and spliced into a page outside the docs by tools/build_docs.py (check-site keeps the two in step).",
+  "$comment": "Everything site-specific lives here, so a second site reuses the template by swapping this file and docs-sources.json. Read by next.config.mjs, app/layout.tsx and scripts/*.mjs. sourceAllowlist: the only repositories docs-sources.json may pull from (this site: neutral repositories only). passthroughPages: pages served byte-identical from the repository (not built by Next) that still get a markdown twin and an llms.txt line. sitemapPages: pages outside the docs build that the generated sitemap.xml also lists (each at its rel=canonical URL). fragments: sections with one copy in ../fragments/, rendered by a docs page and spliced into one or more pages outside the docs by tools/build_docs.py (check-site keeps them in step); everyPage: the fragment must also be on every built docs page, and splicedInto must name every page served outside the docs build (passthroughPages, sitemapPages and notFoundPage).",
   "name": "Agent Action Capsule",
   "titleTemplate": "%s · Agent Action Capsule",
   "defaultTitle": "Agent Action Capsule docs",
@@ -91,6 +91,20 @@
       "file": "../fragments/receipt-other-half-verify.html",
       "splicedInto": "../index.html",
       "marker": "halves"
+    },
+    {
+      "file": "../fragments/site-banner.html",
+      "splicedInto": [
+        "../index.html",
+        "../ip.html",
+        "../404.html",
+        "../docs/verify-a-capsule.html",
+        "../extensions/a2a-task-evidence/v1/index.html",
+        "../profiles/a2a-task-evidence/aac-cll-scitt/v1/index.html"
+      ],
+      "marker": "banner",
+      "everyPage": true
     }
-  ]
+  ],
+  "notFoundPage": "../404.html"
 }

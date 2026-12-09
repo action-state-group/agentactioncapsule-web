@@ -1,0 +1,43 @@
+---
+title: "Post-quantum position"
+description: "Agent Action Capsule records are moving to post-quantum signatures: ML-DSA as the planned baseline, re-anchoring for existing records, unchanged hashes, and the standards behind each choice."
+---
+
+# Post-quantum position
+
+<p className="lede">Agent Action Capsule records must stay checkable for years. A quantum computer able to break today's elliptic-curve signatures would let anyone forge an old record that was never anchored. So the record format is moving to post-quantum signatures now, before the 2030 deprecation date, rather than waiting for a break.</p>
+
+## The plan [#plan]
+
+1. **ML-DSA is the planned baseline.** Every verifier is to check ML-DSA-65 and ML-DSA-87 (FIPS 204; COSE algorithms -49 and -50, RFC 9964), as well as Ed25519 for existing records. New records are planned to be signed with ML-DSA-65 by default. Deployments under CNSA 2.0 are to sign with ML-DSA-87 and use SHA-384.
+2. **Old records stay valid by re-anchoring.** An Ed25519 record can be re-anchored under a post-quantum transparency receipt. The chain proves the record existed before Ed25519 could be broken. The [cross-algorithm re-anchoring section](/docs/drafts/draft-mih-scitt-agent-action-capsule#reanchoring) of the Agent Action Capsule draft defines the mechanism, and [bilateral attestation](/docs/drafts/draft-mih-agent-bilateral-attestation) is planned to use the same one. Re-anchor before the end of 2030.
+3. **Hashes do not change.** SHA-256 digests, Merkle proofs and payload binding stay as they are. SHA-384 is to be added for CNSA 2.0 profiles.
+4. **Encryption in transit is already hybrid.** Records carry digests, not secrets. The project's reference tooling uses hybrid ML-KEM key exchange (X25519MLKEM768, RFC 10024) where the TLS stack supports it, and the remaining gaps are being closed.
+5. **What the record format does not control.** Some objects a record carries come from other protocols and keep their own classical signatures: Nostr events ([the Nostr mailbox binding](/docs/spec/bindings/nostr-mailbox-v0)) and Lightning payments ([settlement records](/docs/drafts/draft-mih-agent-settlement-records)) use secp256k1, and hardware attestation quotes use P-256. These are listed as classical dependencies. Evidence that needs a long life is also anchored in a SCITT receipt.
+
+## Why these choices [#why]
+
+- NIST IR 8547 (final, October 2026) deprecates ECDSA, EdDSA and RSA after 2030 and disallows them after 2035.
+- US Executive Order 14412 requires post-quantum signatures on high-value and high-impact federal systems by 2031-12-31.
+- NSA CNSA 2.0 allows only ML-DSA-87 for signatures.
+- ML-DSA-65 as the default is our choice: NIST names no default ML-DSA parameter set, and European agencies recommend at least Security Level 3.
+- SCITT (RFC 9943) and COSE Receipts (RFC 9942) inherit COSE's algorithm agility. The drafts use the IANA COSE registry and define no algorithms of their own.
+
+## Cost [#cost]
+
+Verifying is about as fast as Ed25519. The cost is size: an ML-DSA-65 signature is 3,309 bytes and an ML-DSA-87 signature is 4,627 bytes, compared with 64 bytes for Ed25519. Records are not to be signed twice. Long-lived evidence is protected by countersignature or re-anchoring.
+
+## Status [#status]
+
+The work is tracked in the agent-action-capsule repository. The specification changes are to come with the next revisions of the Agent Action Capsule and Checkpointed Local Log drafts, with test vectors; libraries and the viewer follow. Until those revisions are posted, the [posted drafts](/docs/specifications) are unchanged. This page changes as each part ships.
+
+## Sources [#sources]
+
+- FIPS 204: [csrc.nist.gov/pubs/fips/204/final](https://csrc.nist.gov/pubs/fips/204/final)
+- NIST IR 8547: [csrc.nist.gov/pubs/ir/8547/final](https://csrc.nist.gov/pubs/ir/8547/final)
+- RFC 9964 (ML-DSA in JOSE and COSE): [rfc-editor.org/rfc/rfc9964](https://www.rfc-editor.org/rfc/rfc9964)
+- RFC 9943 (SCITT architecture): [rfc-editor.org/rfc/rfc9943](https://www.rfc-editor.org/rfc/rfc9943)
+- RFC 9942 (COSE Receipts): [rfc-editor.org/rfc/rfc9942](https://www.rfc-editor.org/rfc/rfc9942)
+- RFC 10024 (hybrid ML-KEM in TLS): [rfc-editor.org/rfc/rfc10024](https://www.rfc-editor.org/rfc/rfc10024)
+- CNSA 2.0 FAQ: [media.defense.gov](https://media.defense.gov/2022/Sep/07/2003071836/-1/-1/0/CSI_CNSA_2.0_FAQ_.PDF)
+- EO 14412: [federalregister.gov](https://www.federalregister.gov/documents/2026/06/25/2026-12909/securing-the-nation-against-advanced-cryptographic-attacks)

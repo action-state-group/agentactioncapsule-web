@@ -29,5 +29,6 @@ export default {
   notes: "Interop and design notes",
   "-- project": { type: "separator", title: "Project" },
   governance: "Governance",
+  "post-quantum": "Post-quantum position",
   ip: { title: "Patent posture", href: "/ip" },
 };

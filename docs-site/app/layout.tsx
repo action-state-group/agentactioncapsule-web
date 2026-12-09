@@ -5,6 +5,7 @@ import { getPageMap } from "nextra/page-map";
 import "nextra-theme-docs/style.css";
 import "./styles.css";
 import site from "../site.config.json";
+import bannerRaw from "../../fragments/site-banner.html";
 
 export const metadata: Metadata = {
   metadataBase: new URL(site.origin),
@@ -33,6 +34,11 @@ const navbar = (
     ))}
   </Navbar>
 );
+
+// The site-wide banner, from its one copy (../../fragments/site-banner.html), which
+// tools/build_docs.py also splices into every page outside the docs; check-site keeps them in step.
+const bannerHtml = bannerRaw.replace(/^(?:<!--[\s\S]*?-->\s*)+/, "");
+const banner = <div className="site-banner-slot" dangerouslySetInnerHTML={{ __html: bannerHtml }} />;
 
 const footer = (
   <Footer>
@@ -63,6 +69,7 @@ export default async function RootLayout({
       />
       <body>
         <Layout
+          banner={banner}
           navbar={navbar}
           footer={footer}
           pageMap={await getPageMap()}
