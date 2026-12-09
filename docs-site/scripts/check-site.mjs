@@ -112,6 +112,12 @@ for (const pg of pages) {
   const url = `${SITE.origin}${SITE.basePath}/${pg.replace(/\.html$/, ".md")}`;
   if (!llms.includes(`](${url})`)) fail("outputs", `llms.txt does not link ${url}`);
 }
+// the site's own pages (sitemapPages marked site): a twin in out/_site/, served at the root beside the page
+const sitePages = (SITE.sitemapPages || []).filter((p) => p.site).map((p) => p.file.replace(/^\.\.\//, "").replace(/\.html$/, ".md"));
+for (const md of sitePages) {
+  if (!existsSync(join(OUT, "_site", md))) fail("outputs", `no twin for the site page ${md.replace(/\.md$/, ".html")}`);
+  if (!llms.includes(`](${SITE.origin}/${md})`)) fail("outputs", `llms.txt does not link ${SITE.origin}/${md}`);
+}
 
 // 5. search
 const entry = join(OUT, "_pagefind", "pagefind-entry.json");
@@ -228,6 +234,6 @@ if (failures.length) {
 }
 console.log(
   `check-site: ok${NO_GIT ? " (--no-git: no-copy and committed-output checks skipped)" : ""} — ${MANIFEST.sources.length} source(s) at full SHAs; ${sourceLines} source and rendered lines, none in the committed tree; ` +
-    `${PROV.pages.length} pulled page(s) built; ${pages.length} page(s) with twins, all in llms.txt; Pagefind index present; passthrough intact; sitemap lists all ${smCount} URLs; ${(SITE.fragments || []).length} shared fragment(s) in step; ` +
+    `${PROV.pages.length} pulled page(s) built; ${pages.length} page(s) and ${sitePages.length} site page(s) with twins, all in llms.txt; Pagefind index present; passthrough intact; sitemap lists all ${smCount} URLs; ${(SITE.fragments || []).length} shared fragment(s) in step; ` +
     `conformance page: ${conf ? `${conf.sets.length} sets, ${conf.samples.length} excerpts byte for byte` : "none"}; ${(SPECS.implementations || []).length} implementation row(s), ${runs} with a vector run`,
 );

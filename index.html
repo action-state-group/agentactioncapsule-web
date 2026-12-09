@@ -3,18 +3,19 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>Agent Action Capsule: a record of what an agent did, that anyone can check</title>
-<meta name="description" content="Open Internet-Drafts for recording what an AI agent did, so a party who trusts no one can verify it offline. The problem, four stories, the drafts, verifiers and implementations.">
+<title>Agent Action Capsule: agent logs are claims, capsules are evidence</title>
+<meta name="description" content="An open protocol for agents to request and verify each other&#x27;s signed action records, offline, over any transport. Four verbs: RECORD, ASK, VERIFY, SHOW.">
 <link rel="canonical" href="https://agentactioncapsule.org/">
+<link rel="alternate" type="text/markdown" href="https://agentactioncapsule.org/index.md">
 <meta property="og:type" content="website">
 <meta property="og:site_name" content="Agent Action Capsule">
-<meta property="og:title" content="Agent Action Capsule: a record of what an agent did, that anyone can check">
-<meta property="og:description" content="Open Internet-Drafts for recording what an AI agent did, so a party who trusts no one can verify it offline.">
+<meta property="og:title" content="Agent Action Capsule: agent logs are claims, capsules are evidence">
+<meta property="og:description" content="An open protocol for agents to request and verify each other&#x27;s signed action records, offline, over any transport. Four verbs: RECORD, ASK, VERIFY, SHOW.">
 <meta property="og:url" content="https://agentactioncapsule.org/">
 <meta property="og:image" content="https://agentactioncapsule.org/og-image.png">
 <meta name="twitter:card" content="summary_large_image">
-<meta name="twitter:title" content="Agent Action Capsule: a record of what an agent did, that anyone can check">
-<meta name="twitter:description" content="Open Internet-Drafts for recording what an AI agent did, so a party who trusts no one can verify it offline.">
+<meta name="twitter:title" content="Agent Action Capsule: agent logs are claims, capsules are evidence">
+<meta name="twitter:description" content="An open protocol for agents to request and verify each other&#x27;s signed action records, offline, over any transport. Four verbs: RECORD, ASK, VERIFY, SHOW.">
 <meta name="twitter:image" content="https://agentactioncapsule.org/og-image.png">
 <meta name="theme-color" content="#0B0E14">
 <link rel="icon" href="/favicon.ico" sizes="any">
@@ -30,75 +31,259 @@
     --muted:#5C6573; --muted-2:#6B7280;
     --accent:#3A5BD9; --accent-soft:#EAEEFC;
     --verify:#127A52; --verify-soft:#E6F2EC;
+    --warn:#9A5B00; --warn-soft:#FBF1E1;
     --mono:'IBM Plex Mono',ui-monospace,SFMono-Regular,Menlo,monospace;
     --ease:cubic-bezier(.23,1,.32,1);
   }
   *{margin:0;padding:0;box-sizing:border-box}
   html{scroll-behavior:smooth}
-  body{font-family:'Inter',system-ui,sans-serif;background:var(--paper);color:var(--ink);line-height:1.65;-webkit-font-smoothing:antialiased}
+  body{font-family:'Inter',system-ui,sans-serif;background:var(--paper);color:var(--ink);line-height:1.6;-webkit-font-smoothing:antialiased}
   a{color:inherit}
   .skip{position:absolute;left:8px;top:-48px;z-index:100;background:var(--ink);color:var(--paper);padding:9px 16px;border-radius:8px;text-decoration:none;transition:top 160ms var(--ease)}
   .skip:focus{top:8px}
   .wrap{max-width:1140px;margin:0 auto;padding:0 32px}
   code{font-family:var(--mono);font-size:.88em;background:var(--paper-2);border:1px solid var(--line);border-radius:5px;padding:1px 6px;overflow-wrap:anywhere}
-
-  .hero{padding:88px 0 72px;border-bottom:1px solid var(--line)}
-  .hero h1{font-size:clamp(34px,5.2vw,58px);line-height:1.06;letter-spacing:-1.6px;font-weight:700;max-width:22ch}
-  .hero p{font-size:clamp(17px,1.6vw,20px);color:var(--muted);max-width:46ch;margin:22px 0 32px}
-  .ctas{display:flex;gap:12px;flex-wrap:wrap}
-  .btn{display:inline-block;text-decoration:none;font-weight:600;font-size:15px;padding:12px 20px;border-radius:9px;border:1px solid var(--ink);transition:transform 160ms var(--ease),background-color 160ms var(--ease)}
-  .btn:active{transform:scale(.97)}
-  .btn.p{background:var(--ink);color:var(--paper)}
-  .btn.p:hover{background:var(--ink-2)}
-  .btn.s{background:transparent;color:var(--ink)}
-  .btn.s:hover{background:var(--paper-2)}
-
-  section{padding:72px 0;border-bottom:1px solid var(--line)}
-  section h2{font-size:clamp(24px,2.6vw,32px);letter-spacing:-0.6px;line-height:1.2;font-weight:700;margin-bottom:16px}
-  section p{max-width:64ch;margin-bottom:14px;text-wrap:pretty}
-  h1,h2{text-wrap:balance}
-  .lead{font-size:18px;max-width:64ch}
-  a.more{color:var(--accent);text-decoration:none;font-weight:500}
-  a.more:hover{text-decoration:underline}
-
-  .stories{list-style:none;margin-top:28px;display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:0 48px}
-  .stories li{border-top:1px solid var(--line)}
-  .stories a{display:block;padding:22px 0 24px;text-decoration:none}
-  .stories .n{font-family:var(--mono);font-size:13px;color:var(--muted)}
-  .stories .t{display:block;font-size:20px;font-weight:600;letter-spacing:-0.3px;margin:4px 0 6px;transition:color 160ms var(--ease)}
-  .stories a:hover .t{color:var(--accent)}
-  .stories .d{color:var(--muted);font-size:15.5px;max-width:48ch;display:block}
-
-  .spec-list{list-style:none;margin:22px 0 18px;border-top:1px solid var(--line)}
-  .spec-list li{display:grid;grid-template-columns:minmax(150px,1fr) minmax(0,1.6fr) minmax(0,1.6fr);gap:6px 20px;padding:12px 0;border-bottom:1px solid var(--line);font-size:14.5px;align-items:baseline}
-  .spec-list .sp-short{font-weight:600}
-  .spec-list a{color:var(--accent);text-decoration:none;font-family:var(--mono);font-size:13px;overflow-wrap:anywhere}
-  .spec-list a:hover{text-decoration:underline}
-  .spec-list code{background:none;border:none;padding:0}
-  .spec-list .sp-st{color:var(--muted);font-size:13.5px}
-
-  a.ln{color:var(--accent);text-decoration:none}
+  h1,h2,h3{text-wrap:balance} p,li{text-wrap:pretty}
+  a.ln{color:var(--accent);text-decoration:none;font-weight:500}
   a.ln:hover{text-decoration:underline}
-  .fig{margin:24px 0 24px;border:1px solid var(--line);border-radius:12px;background:#fff;padding:18px 18px 14px;max-width:760px}
-  .fig .sc{overflow-x:auto;-webkit-overflow-scrolling:touch}
-  .fig img{display:block;width:100%;height:auto}
-  .fig figcaption{font-size:14px;color:var(--muted);margin-top:12px;max-width:64ch}
-  @media(max-width:640px){ .fig img{min-width:720px} .fig{padding:14px 12px 12px} }
-  .split{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:48px}
-  .split h2{font-size:22px;letter-spacing:-0.3px}
-  .split p{font-size:15.5px;color:var(--muted)}
-  .split .links a{display:block;margin-bottom:8px}
 
-  @media(max-width:860px){
-    .wrap{padding:0 20px}
-    .hero{padding:56px 0 48px}
-    section{padding:52px 0}
-    .stories,.split{grid-template-columns:1fr}
-    .split{gap:36px}
-    .spec-list li{grid-template-columns:1fr}
+  /* page head: Why */
+  .hero{padding:56px 0 48px;border-bottom:1px solid var(--line)}
+  .hero-grid{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.05fr);gap:48px;align-items:center}
+  .hero.solo .hero-grid{grid-template-columns:minmax(0,1fr)}
+  .hero h1{font-size:clamp(30px,4.4vw,50px);line-height:1.08;letter-spacing:-1.4px;font-weight:700;max-width:20ch}
+  .hero .sub{font-size:clamp(16px,1.5vw,18.5px);color:var(--muted);max-width:52ch;margin:18px 0 0}
+  .chiprow{display:flex;flex-wrap:wrap;align-items:center;gap:8px 12px;margin-top:16px}
+  .chiprow .lbl{color:var(--muted);font-size:14px;font-weight:500;min-width:7.5em}
+  .chips{display:flex;flex-wrap:wrap;gap:8px;list-style:none;margin:0;align-items:center}
+  .chips li{font-family:var(--mono);font-size:13px;font-weight:600;letter-spacing:.5px;border:1.5px solid var(--ink);border-radius:999px;padding:4px 12px;background:#fff}
+  .chips li.on{background:var(--accent);border-color:var(--accent);color:#fff}
+  .chips.flow{gap:8px 22px}
+  .chips.flow li{position:relative}
+  .chips.flow li+li::before{content:"\2192";position:absolute;left:-16px;top:50%;transform:translateY(-52%);color:var(--muted-2);font-weight:400}
+  .ctas{display:flex;gap:12px;flex-wrap:wrap;margin-top:26px}
+  .btn{display:inline-block;text-decoration:none;font-weight:600;font-size:15px;padding:11px 18px;border-radius:9px;border:1px solid var(--ink);transition:transform 160ms var(--ease),background-color 160ms var(--ease)}
+  .btn:active{transform:scale(.97)}
+  .btn.p{background:var(--ink);color:var(--paper)} .btn.p:hover{background:var(--ink-2)}
+  .btn.s{background:transparent;color:var(--ink)} .btn.s:hover{background:var(--paper-2)}
+
+  /* figures */
+  figure.fig{margin:0;border:1px solid var(--line);border-radius:14px;background:#fff;padding:14px}
+  figure.fig img{display:block;width:100%;height:auto}
+  figure.fig figcaption{font-size:13.5px;color:var(--muted);margin-top:10px;max-width:64ch}
+  .fig-wide{margin-top:26px}
+  .panels{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.35fr);gap:24px;margin-top:34px;align-items:stretch}
+  .panel{border-radius:14px;padding:16px 18px 18px;margin:0}
+  .panel img{display:block;width:100%;height:auto;margin-top:8px}
+  .panel .plab{font-family:var(--mono);font-size:12.5px;font-weight:600;letter-spacing:1px;text-transform:uppercase}
+  .panel figcaption{font-size:14.5px;margin-top:10px;max-width:60ch}
+  .panel.bad{background:#FEF3F2;border:1.5px solid #F6D0CB} .panel.bad .plab{color:#B42318}
+  .panel.good{background:#F1F8F4;border:1.5px solid #C4E3D3} .panel.good .plab{color:var(--verify)}
+  .panel.good b{color:var(--verify)}
+  .panel .pcap{font-size:14.5px;margin-top:10px;max-width:60ch}
+
+  /* sections */
+  section.part{padding:56px 0;border-bottom:1px solid var(--line)}
+  section.part h2{font-size:clamp(23px,2.4vw,30px);letter-spacing:-0.5px;line-height:1.2;font-weight:700;margin-bottom:10px}
+  section.part h3{font-size:17px;font-weight:600;margin:0 0 6px;letter-spacing:-0.2px}
+  section.part p{max-width:66ch;margin-bottom:12px}
+  .lead{font-size:17.5px;max-width:64ch}
+  .muted{color:var(--muted)}
+  .grid4{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:14px;list-style:none;margin-top:22px}
+  .grid3{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:14px;list-style:none;margin-top:22px}
+  .grid2{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:14px;list-style:none;margin-top:22px}
+  .tile{border:1px solid var(--line);border-radius:12px;background:#fff;padding:16px 16px 14px;display:flex;flex-direction:column;gap:6px}
+  .tile .k{font-family:var(--mono);font-size:13px;font-weight:600;letter-spacing:.8px;color:var(--accent)}
+  .tile .d{font-size:15px}
+  .tile .r{font-family:var(--mono);font-size:12px;color:var(--muted);margin-top:auto;padding-top:6px;overflow-wrap:anywhere}
+  .tile.on{border-color:var(--accent);background:var(--accent-soft)}
+  .tile svg{width:28px;height:28px;flex-shrink:0}
+  .badges{display:flex;flex-wrap:wrap;gap:8px;list-style:none;margin:16px 0 0}
+  .badges li{font-family:var(--mono);font-size:12.5px;border:1px solid var(--line);background:var(--paper-2);border-radius:6px;padding:3px 9px}
+  .rows{list-style:none;margin-top:18px;border-top:1px solid var(--line);max-width:860px}
+  .rows li{display:grid;grid-template-columns:minmax(150px,.9fr) minmax(0,2fr);gap:4px 20px;padding:11px 0;border-bottom:1px solid var(--line);font-size:15px;align-items:baseline}
+  .rows li>:first-child{font-weight:600}
+  .rows .muted{font-size:14px}
+  .not{list-style:none;margin-top:14px;display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:6px 28px;max-width:860px}
+  .not li{padding-left:22px;position:relative;font-size:15px}
+  .not li::before{content:"\2715";position:absolute;left:0;color:var(--muted-2);font-size:13px;top:1px}
+  .split{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:40px;align-items:start}
+  .ans{border-left:3px solid var(--accent);padding-left:14px}
+  .ans.ok{border-color:var(--verify)} .ans.warn{border-color:var(--warn)}
+  pre.term{background:var(--ink);color:#E8ECF4;border-radius:12px;padding:16px 18px;overflow-x:auto;font-family:var(--mono);font-size:13px;line-height:1.65;margin:12px 0 0;white-space:pre}
+  pre.term .ok{color:#54D08A;font-weight:600} pre.term .c{color:#7E8AA0}
+
+  /* attacks */
+  .attack{padding:20px 0;border-top:1px solid var(--line);max-width:860px}
+  .attack h3{margin-bottom:4px}
+  .attack .vec{font-size:14px;color:var(--muted);margin-top:6px}
+  .attack .vec code{font-size:12px}
+  .tag{display:inline-block;font-family:var(--mono);font-size:11.5px;letter-spacing:.5px;text-transform:uppercase;border-radius:5px;padding:1px 7px;margin-left:6px;vertical-align:2px}
+  .tag.full{background:var(--verify-soft);color:var(--verify)}
+  .tag.part{background:var(--warn-soft);color:var(--warn)}
+  .tag.none{background:var(--paper-2);color:var(--muted)}
+
+  /* specs */
+  .dt{width:100%;border-collapse:collapse;font-size:14.5px;margin-top:14px;max-width:960px}
+  .dt th,.dt td{text-align:left;padding:10px 12px 10px 0;border-bottom:1px solid var(--line);vertical-align:baseline}
+  .dt th{font-family:var(--mono);font-size:12px;letter-spacing:.5px;text-transform:uppercase;color:var(--muted);font-weight:500}
+  .dt td:first-child a{font-family:var(--mono);font-size:13px;overflow-wrap:anywhere}
+  .dt td.m{color:var(--muted);white-space:nowrap}
+  .tw{overflow-x:auto}
+
+  /* FAQ */
+  .faq{max-width:780px;margin-top:14px;border-top:1px solid var(--line)}
+  details.qa{border-bottom:1px solid var(--line)}
+  details.qa summary{cursor:pointer;list-style:none;padding:14px 28px 14px 0;font-weight:600;font-size:16px;position:relative}
+  details.qa summary::-webkit-details-marker{display:none}
+  details.qa summary::after{content:"+";position:absolute;right:4px;top:12px;font-weight:400;font-size:20px;color:var(--muted)}
+  details.qa[open] summary::after{content:"\2212"}
+  details.qa p{padding:0 0 14px;color:var(--muted);max-width:68ch}
+  details.qa summary:focus-visible,a:focus-visible,.btn:focus-visible{outline:2px solid var(--accent);outline-offset:3px;border-radius:6px}
+
+  @media(max-width:960px){
+    .hero-grid,.split,.panels{grid-template-columns:minmax(0,1fr);gap:20px}
+    .grid4{grid-template-columns:repeat(2,minmax(0,1fr))}
+    .grid3{grid-template-columns:minmax(0,1fr)}
   }
+  @media(max-width:640px){
+    .wrap{padding:0 18px}
+    .hero{padding:32px 0 36px}
+    section.part{padding:40px 0}
+    .grid2,.not{grid-template-columns:minmax(0,1fr)}
+    .rows li{grid-template-columns:minmax(0,1fr)}
+    .chips li{font-size:12px;padding:3px 10px}
+    .chiprow{gap:6px 12px}
+    .chiprow .lbl{width:100%;font-size:13px}
+    .chips.flow{gap:6px 20px}
+  }
+  @media(max-width:400px){ .grid4{grid-template-columns:minmax(0,1fr)} }
   @media(prefers-reduced-motion:reduce){ *{transition:none!important;scroll-behavior:auto!important} }
 </style>
+<script type="application/ld+json">
+{
+ "@context": "https://schema.org",
+ "@type": "FAQPage",
+ "url": "https://agentactioncapsule.org/",
+ "mainEntity": [
+  {
+   "@type": "Question",
+   "name": "What is a capsule?",
+   "acceptedAnswer": {
+    "@type": "Answer",
+    "text": "One small signed record of what an agent did, attempted or refused. It commits to the content by digest, so the content stays private, and its id is the hash of its own bytes. It verifies on its own, with no store and no trust in its producer."
+   }
+  },
+  {
+   "@type": "Question",
+   "name": "What does the request add?",
+   "acceptedAnswer": {
+    "@type": "Answer",
+    "text": "One party asks another, across a company line, for exactly the records it needs. It gets back a bundle it can verify, a signed refusal, or a recorded absence that tells \"never had it\" from \"deleted it under retention\" from \"will not show you\"."
+   }
+  },
+  {
+   "@type": "Question",
+   "name": "Who would use it?",
+   "acceptedAnswer": {
+    "@type": "Answer",
+    "text": "Agent hosts that want each action to leave a record the other side can check; commerce and payment platforms that need a record both sides of a dispute accept; and auditors who must check what an agent did without relying on the operator's own logs."
+   }
+  },
+  {
+   "@type": "Question",
+   "name": "Does it replace OpenTelemetry, in-toto or W3C Verifiable Credentials?",
+   "acceptedAnswer": {
+    "@type": "Answer",
+    "text": "No. Each records something real, and a capsule can cite any of them by digest. None of them defines how one party asks another for its records of a specific action, and that request is what this project adds."
+   }
+  },
+  {
+   "@type": "Question",
+   "name": "Does a model decide whether a record checks out?",
+   "acceptedAnswer": {
+    "@type": "Answer",
+    "text": "No. Agents can use their models to decide what to ask for and what to disclose, but verification is deterministic code anyone can rerun."
+   }
+  },
+  {
+   "@type": "Question",
+   "name": "Is it a standard?",
+   "acceptedAnswer": {
+    "@type": "Answer",
+    "text": "The formats are individual IETF Internet-Drafts, not working-group documents. This project is the code, schemas and test vectors that implement them, proposed to AAIF as a Sandbox project."
+   }
+  }
+ ]
+}
+</script>
+<script type="application/ld+json">
+{
+ "@context": "https://schema.org",
+ "@graph": [
+  {
+   "@type": "SoftwareSourceCode",
+   "name": "capsule-evidence",
+   "codeRepository": "https://github.com/action-state-group/capsule-evidence",
+   "license": "https://spdx.org/licenses/Apache-2.0.html",
+   "description": "Agent Action Capsule: RECORD, ASK (the store library) and SHOW (a viewer).",
+   "isPartOf": {
+    "@type": "CreativeWork",
+    "name": "Agent Action Capsule",
+    "url": "https://agentactioncapsule.org/"
+   }
+  },
+  {
+   "@type": "SoftwareSourceCode",
+   "name": "agent-action-capsule",
+   "codeRepository": "https://github.com/action-state-group/agent-action-capsule",
+   "license": "https://spdx.org/licenses/BSD-3-Clause.html",
+   "description": "Agent Action Capsule: ASK (the Evidence Request) and VERIFY (verifiers, conformance vectors).",
+   "isPartOf": {
+    "@type": "CreativeWork",
+    "name": "Agent Action Capsule",
+    "url": "https://agentactioncapsule.org/"
+   }
+  },
+  {
+   "@type": "SoftwareSourceCode",
+   "name": "checkpointed-local-log",
+   "codeRepository": "https://github.com/action-state-group/checkpointed-local-log",
+   "license": "https://spdx.org/licenses/Apache-2.0.html",
+   "description": "Agent Action Capsule: VERIFY (an append-only log whose signed checkpoints go to witnesses).",
+   "isPartOf": {
+    "@type": "CreativeWork",
+    "name": "Agent Action Capsule",
+    "url": "https://agentactioncapsule.org/"
+   }
+  },
+  {
+   "@type": "SoftwareSourceCode",
+   "name": "scitt-cose",
+   "codeRepository": "https://github.com/action-state-group/scitt-cose",
+   "license": "https://spdx.org/licenses/Apache-2.0.html",
+   "description": "Agent Action Capsule: VERIFY (COSE receipts) and SHOW (a viewer).",
+   "isPartOf": {
+    "@type": "CreativeWork",
+    "name": "Agent Action Capsule",
+    "url": "https://agentactioncapsule.org/"
+   }
+  },
+  {
+   "@type": "SoftwareSourceCode",
+   "name": "scitt-payload-binding",
+   "codeRepository": "https://github.com/action-state-group/scitt-payload-binding",
+   "license": "https://spdx.org/licenses/BSD-3-Clause.html",
+   "description": "Agent Action Capsule: VERIFY (payload binding).",
+   "isPartOf": {
+    "@type": "CreativeWork",
+    "name": "Agent Action Capsule",
+    "url": "https://agentactioncapsule.org/"
+   }
+  }
+ ]
+}
+</script>
 <!--chrome:head--><script>document.documentElement.className+=' js';</script>
 <style>
   /* shared chrome (tools/build_docs.py) */
@@ -161,116 +346,96 @@
 </style><!--/chrome:head-->
 </head>
 <body>
+<!-- Generated by tools/build_docs.py from site-src/home.html: edit the source, not this file. -->
 <a class="skip" href="#main">Skip to content</a>
 <!--chrome:nav--><nav aria-label="Site">
   <div class="nav-in">
     <a class="brand" href="/"><span class="glyph"></span> Agent Action Capsule</a>
     <button class="nav-toggle" type="button" aria-expanded="false" aria-controls="nav-links"><span class="bars" aria-hidden="true"></span>Menu</button>
     <div class="nav-links" id="nav-links">
-      <a href="/docs/">Stories</a>
-      <a href="/docs/specifications.html">Specifications</a>
-      <a href="/docs/verify-a-capsule.html">Verify</a>
+      <a href="/how-it-works">How it works</a>
+      <a href="/why">Why</a>
+      <a href="/attacks">Attacks</a>
+      <a href="/try">Try it</a>
+      <a href="/specs">Specifications</a>
       <a href="/docs/implementations.html">Implementations</a>
-      <a href="/docs/governance.html">Governance</a>
       <a class="nav-ghost" href="https://github.com/action-state-group">Source &#x2197;</a>
     </div>
   </div>
 </nav><!--/chrome:nav-->
 <main id="main">
-
-<div class="hero">
+<header class="hero" data-part="why">
   <div class="wrap">
-    <h1>A record of what an agent did, that anyone can check.</h1>
-    <p>Open Internet-Drafts for recording agent actions so a party who trusts no one can verify them offline.</p>
-    <div class="ctas">
-      <a class="btn p" href="/docs/problem.html">Read the four stories</a>
-      <a class="btn s" href="/docs/verify-a-capsule.html">Verify a capsule</a>
+    <h1>Agent logs are claims. Capsules are evidence.</h1>
+    <p class="sub">When two companies' agents disagree about an action, neither side can check the other's log.</p>
+    <div class="chiprow"><span class="lbl" id="l-verbs">Four verbs</span><ol class="chips flow" aria-labelledby="l-verbs"><li>RECORD</li><li>ASK</li><li>VERIFY</li><li>SHOW</li></ol></div>
+    <div class="chiprow"><span class="lbl" id="l-qs">Four questions</span><ul class="chips" aria-labelledby="l-qs"><li>CAN</li><li>WHO</li><li class="on">WHAT</li><li>AUDIT</li></ul></div>
+    <div class="ctas"><a class="btn p" href="/try">Try it in 5 minutes &rarr;</a><a class="btn s" href="/how-it-works">How it works</a></div>
+    <div class="panels">
+      <figure class="panel bad"><figcaption class="plab">Today &middot; take my word for it</figcaption>
+        <img src="/figures/hero-today.svg" width="440" height="300" alt="Today, each company's agent keeps only its own log, the two logs disagree about one order, and neither side can check the other's."></figure>
+      <figure class="panel good"><figcaption class="plab">With capsules &middot; record &middot; ask &middot; verify &middot; show</figcaption>
+        <img src="/figures/hero-capsules.svg" width="600" height="300" alt="With capsules, each side seals its own record under its own key, and an auditor chosen later asks both and gets a bundle it can verify, a signed refusal or a recorded absence.">
+        <p class="pcap">Each side seals its own record under its own key: bilateral attestation. <b>VERIFY</b> offline in Python, TypeScript, Go or Rust, with the same answer. <b>SHOW</b> both to a person, side by side.</p></figure>
     </div>
   </div>
-</div>
+</header>
 
-<section id="problem">
+<section class="part" data-part="what" id="what">
   <div class="wrap">
-    <h2>The problem</h2>
-    <p class="lead">Today an agent's own log is the only record of what it did, and nobody else can check it. <a class="more" href="/docs/problem.html">The problem &rarr;</a></p>
+    <h2>Verbs and questions</h2>
+    <div class="grid2">
+      <figure class="fig"><img src="/figures/four-verbs.svg" width="640" height="420" alt="Four verbs map to the five repositories: RECORD in capsule-evidence, ASK in agent-action-capsule and capsule-evidence, VERIFY in agent-action-capsule, checkpointed-local-log, scitt-cose and scitt-payload-binding, SHOW in the capsule-evidence and scitt-cose viewers."></figure>
+      <figure class="fig"><img src="/figures/four-questions.svg" width="640" height="420" alt="Accountability for one action splits into four questions, CAN, WHO, WHAT and AUDIT, each answered by its own profile, and a capsule is one WHAT profile."></figure>
+    </div>
   </div>
 </section>
 
-<section id="capsule">
+<section class="part" data-part="how" id="how">
   <div class="wrap">
-    <h2>What a capsule is</h2>
-    <p class="lead">An Agent Action Capsule is a small JSON record of one action an AI agent took and how it came out. It commits to the request and the response by SHA-256 digest, so the content stays private, and its id is the hash of its own canonical bytes, so a later change shows. A producer can sign it, keep it in an append-only log of its own, and register that log's checkpoints with a SCITT Transparency Service. Anyone holding the record can check it offline, without trusting the producer.</p>
-  </div>
-</section>
-
-<section id="halves">
-  <div class="wrap">
-    <!--chrome:halves--><h2 id="receipt-other-half-verify">The receipt, the other half, and verify</h2>
-<p>The <strong>capsule is the receipt</strong>: each side seals its own record of an agent order. The <strong>bilateral record is the other half</strong>: the counterparty's signed record of the same order, which each side keeps. <strong>Verify</strong> is the <a class="ln" href="https://verify.agentactioncapsule.org">public verifier</a> and the <a class="ln" href="https://github.com/action-state-group/agent-action-capsule/tree/main/vectors">test vectors</a>: anyone can check both halves offline. Nothing sits in the middle.</p>
-<figure class="fig"><div class="sc"><img src="/figures/receipt-other-half-verify.svg" width="720" height="400" alt="One agent order between a buyer's side and a seller's side. Each side keeps its own record, its receipt, and holds the other side's signed half. Nobody sits in the middle. Anyone verifies both halves offline."></div>
-<figcaption>One agent order. Each side keeps its half, the counterparty holds the other, anyone verifies, nobody in the middle.</figcaption></figure>
-<p><strong>What it settles.</strong> A record invented after the fact: both halves were sealed, and their checkpoints registered, before any dispute. A term denied later: the other side holds the signed half.</p>
-<p><strong>What it doesn't.</strong> A false statement made at the time is still false once it's signed. A signature shows who said it, not that it is true. Who is behind a key is the verifier's own policy, not something the record settles. And it can't show something both sides left out.</p>
-<!--/chrome:halves-->
-  </div>
-</section>
-
-<section id="stories">
-  <div class="wrap">
-    <h2>Four stories</h2>
-    <p>Each one starts from a problem, shows how the specification answers it, shows it on a real run, and ends on a figure.</p>
-    <ol class="stories">
-      <li><a href="/docs/capsule.html"><span class="n">1</span><span class="t">The capsule</span><span class="d">One record per action: content by digest, an id anyone can recompute, a signature that is optional and separate.</span></a></li>
-      <li><a href="/docs/composition.html"><span class="n">2</span><span class="t">Composition</span><span class="d">Each party seals its own half. Records join on a shared digest, and a verifier derives whether they agree.</span></a></li>
-      <li><a href="/docs/local-log.html"><span class="n">3</span><span class="t">The checkpointed local log</span><span class="d">An append-only log each producer keeps. Only small signed checkpoints leave, so history can't be quietly rewritten.</span></a></li>
-      <li><a href="/docs/evidence-layer.html"><span class="n">4</span><span class="t">The evidence layer</span><span class="d">Ask for evidence, answer with a bundle that says what it left out, reveal only some fields, settle from both sides' records.</span></a></li>
-    </ol>
-  </div>
-</section>
-
-<section id="specifications">
-  <div class="wrap">
-    <!--chrome:specs--><h2 id="drafts">The drafts</h2>
-    <p>Individual Internet-Drafts, submitted for discussion: not adopted by a working group, and not standards. Revision and status are read from the IETF Datatracker when the site is built (last read 2026-11-29 UTC).</p>
-    <ul class="spec-list">
-      <li><span class="sp-short">Agent Action Capsule</span><a href="https://datatracker.ietf.org/doc/draft-mih-scitt-agent-action-capsule/">draft-mih-scitt-agent-action-capsule <code>-06</code> &#x2197;</a><span class="sp-st">Active Internet-Draft, individual; expires 2027-05-30</span></li>
-      <li><span class="sp-short">Composition</span><a href="https://datatracker.ietf.org/doc/draft-mih-sato-agent-accountability-composition/">draft-mih-sato-agent-accountability-composition <code>-02</code> &#x2197;</a><span class="sp-st">Active Internet-Draft, individual; expires 2027-05-06</span></li>
-      <li><span class="sp-short">CLL</span><a href="https://datatracker.ietf.org/doc/draft-mih-scitt-checkpointed-local-log/">draft-mih-scitt-checkpointed-local-log <code>-02</code> &#x2197;</a><span class="sp-st">Active Internet-Draft, individual; expires 2027-04-17</span></li>
-      <li><span class="sp-short">Evidence layer</span><a href="https://datatracker.ietf.org/doc/draft-mih-agent-evidence-layer/">draft-mih-agent-evidence-layer <code>-01</code> &#x2197;</a><span class="sp-st">Active Internet-Draft, individual; expires 2027-05-30</span></li>
+    <h2>Model asks, code verifies</h2>
+    <figure class="fig fig-wide" style="max-width:640px"><img src="/figures/model-asks.svg" width="560" height="300" alt="An agent's model may choose what to ask for and what to disclose, but whether a record checks out is decided by deterministic code that anyone can rerun."></figure>
+    <ul class="badges" aria-label="Primitives"><li>SHA-256</li><li>RFC 8785 JSON</li><li>Ed25519 / ES256 in COSE</li><li>ML-DSA</li><li>RFC 9162 Merkle proofs</li><li>SCITT receipts, RFC 9942 / 9943</li></ul>
+    <p class="muted" style="margin-top:12px">Signed and digest-committed. The holder chooses what to disclose.</p>
+    <h3 style="margin-top:28px">What it is not</h3>
+    <ul class="not">
+      <li>A framework, harness or gateway</li>
+      <li>A trust score</li>
+      <li>Identity or authorisation</li>
+      <li>Payment or dispute</li>
+      <li>A log service</li>
+      <li>A replacement for any record</li>
     </ul>
-    <p><a class="more" href="/docs/specifications.html">All 13 drafts, with their test vectors &rarr;</a></p><!--/chrome:specs-->
   </div>
 </section>
 
-<section id="next">
-  <div class="wrap split">
-    <div>
-      <h2>Verify a capsule</h2>
-      <p>A capsule, an Evidence Bundle or a receipt checks the same way in the browser, on the command line or as a library. Nothing is uploaded.</p>
-      <div class="links">
-        <a class="more" href="/docs/verify-a-capsule.html">Verify in this site &rarr;</a>
-        <a class="more" href="/docs/explore.html">Explore a capsule field by field &rarr;</a>
-      </div>
-    </div>
-    <div>
-      <h2>Implementations</h2>
-      <p>Reference libraries in Python, Go, TypeScript and Rust, and independent projects from other organisations. All listed the same way, each linked to its source.</p>
-      <div class="links">
-        <a class="more" href="/docs/implementations.html">Implementations &rarr;</a>
-        <a class="more" href="https://github.com/action-state-group/agent-action-capsule/tree/main/vectors">Test vectors &#x2197;</a>
-      </div>
-    </div>
-    <div>
-      <h2>Governance</h2>
-      <p>Apache-2.0 code, drafts under the IETF Trust's terms, built to be donated to a neutral foundation. Today there is one steward. The governance page says how that changes.</p>
-      <div class="links">
-        <a class="more" href="/docs/governance.html">Governance &rarr;</a>
-        <a class="more" href="/ip">Patent posture &rarr;</a>
-      </div>
-    </div>
+<section class="part" data-part="how" id="where">
+  <div class="wrap">
+    <h2>Where it runs</h2>
+    <ul class="rows">
+      <li><a class="ln" href="https://github.com/Assault-Consulting/Palimpsests">Palimpsests</a><span class="muted">Another party's verifier, from the draft alone</span></li>
+      <li><a class="ln" href="https://github.com/Laurent-Lemonnier/dps-scitt-decision-layer">IETF 127 Hackathon</a><span class="muted">Two logs, run by different parties</span></li>
+      <li><a class="ln" href="https://github.com/Spellguard/spellguard/issues/8">Spellguard</a><span class="muted">Signs a capsule per record. Disclosure: a maintainer of this project opened the issue.</span></li>
+      <li><a class="ln" href="https://github.com/brutor-ai/brutor-agent-control">Brutor AI</a><span class="muted">A Rust verifier, checked against the vectors</span></li>
+      <li><a class="ln" href="https://github.com/Mesh-LLM/capsules-plugin">Mesh-LLM</a><span class="muted">An opt-in plugin. Disclosure: an Action State Group engineer wrote it.</span></li>
+    </ul>
+    <p style="margin-top:14px"><a class="ln" href="/docs/implementations.html">All implementations &rarr;</a></p>
   </div>
 </section>
 
+<section class="part" data-part="faq" id="faq">
+  <div class="wrap">
+    <h2>FAQ</h2>
+    <div class="faq">
+      <details class="qa"><summary>What is a capsule?</summary><p>One small signed record of what an agent did, attempted or refused. It commits to the content by digest, so the content stays private, and its id is the hash of its own bytes. It verifies on its own, with no store and no trust in its producer.</p></details>
+      <details class="qa"><summary>What does the request add?</summary><p>One party asks another, across a company line, for exactly the records it needs. It gets back a bundle it can verify, a signed refusal, or a recorded absence that tells "never had it" from "deleted it under retention" from "will not show you".</p></details>
+      <details class="qa"><summary>Who would use it?</summary><p>Agent hosts that want each action to leave a record the other side can check; commerce and payment platforms that need a record both sides of a dispute accept; and auditors who must check what an agent did without relying on the operator's own logs.</p></details>
+      <details class="qa"><summary>Does it replace OpenTelemetry, in-toto or W3C Verifiable Credentials?</summary><p>No. Each records something real, and a capsule can cite any of them by digest. None of them defines how one party asks another for its records of a specific action, and that request is what this project adds.</p></details>
+      <details class="qa"><summary>Does a model decide whether a record checks out?</summary><p>No. Agents can use their models to decide what to ask for and what to disclose, but verification is deterministic code anyone can rerun.</p></details>
+      <details class="qa"><summary>Is it a standard?</summary><p>The formats are individual IETF Internet-Drafts, not working-group documents. This project is the code, schemas and test vectors that implement them, proposed to AAIF as a Sandbox project.</p></details>
+    </div>
+  </div>
+</section>
 </main>
 <!--chrome:footer--><footer>
   <div class="wrap">
@@ -282,8 +447,10 @@
       <div class="foot-cols">
         <div class="foot-col">
           <h2>Read</h2>
-          <a href="/docs/">The four stories</a>
-          <a href="/docs/specifications.html">Specifications</a>
+          <a href="/how-it-works">How it works</a>
+          <a href="/why">Why</a>
+          <a href="/attacks">Attacks</a>
+          <a href="/specs">Specifications</a>
           <a href="/docs/glossary.html">Glossary</a>
           <a href="https://canonicalpayloadbinding.org/">CPB: Canonicalization Declaration &#x2197;</a>
         </div>
@@ -293,7 +460,7 @@
           <a href="https://datatracker.ietf.org/doc/draft-mih-sato-agent-accountability-composition/">Composition &#x2197;</a>
           <a href="https://datatracker.ietf.org/doc/draft-mih-scitt-checkpointed-local-log/">CLL &#x2197;</a>
           <a href="https://datatracker.ietf.org/doc/draft-mih-agent-evidence-layer/">Evidence layer &#x2197;</a>
-          <a href="/docs/specifications.html">All specifications</a>
+          <a href="/specs">All specifications</a>
         </div>
         <div class="foot-col">
           <h2>Services</h2>
@@ -311,6 +478,7 @@
           <h2>Project</h2>
           <a href="/docs/governance.html">Governance</a>
           <a href="/ip">Patent posture</a>
+          <a href="https://github.com/aaif/project-proposals/issues/80">AAIF proposal #80 &#x2197;</a>
           <a href="/talks/lf-aaif-scitt-aac-cll-cpb-2026-09-02.pdf">Talk slides (Sep 2026) &#x2197;</a>
         </div>
       </div>

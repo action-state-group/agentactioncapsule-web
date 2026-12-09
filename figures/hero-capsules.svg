@@ -1,0 +1,57 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 600 300" width="600" height="300" role="img" aria-labelledby="hc-t hc-d">
+<title id="hc-t">With capsules: each side seals its own record, an auditor asks both, and gets an answer it can check</title>
+<desc id="hc-d">The same order between company A and company B, with no one in the middle. Each agent seals its own capsule under its own key (RECORD). An auditor chosen later asks each side for exactly the records it needs (ASK) and gets back one of three answers: a bundle it can verify, a signed refusal, or a recorded absence.</desc>
+<style>
+  text{font-family:Inter,system-ui,-apple-system,'Segoe UI',Roboto,sans-serif;font-size:15px;fill:#0B0E14}
+  .hd{font-weight:600} .mu{fill:#5C6573;font-size:13px}
+  .vb{font-family:'IBM Plex Mono',ui-monospace,Menlo,monospace;font-size:12px;font-weight:600;letter-spacing:.6px}
+  .g{fill:#127A52} .b{fill:#3A5BD9}
+  .box{fill:#FFFFFF;stroke:#8A919C;stroke-width:1.5}
+  .cap{fill:#E6F2EC;stroke:#127A52;stroke-width:1.5}
+  .aud{fill:#FFFFFF;stroke:#3A5BD9;stroke-width:1.5}
+  .ln{stroke:#8A919C;stroke-width:1.5;fill:none}
+  .ask{stroke:#3A5BD9;stroke-width:1.5;fill:none;stroke-dasharray:5 4}
+  .pill{fill:#F4F4F0;stroke:#E3E3DC}
+  .pok{fill:#E6F2EC;stroke:#B9DCCB}
+</style>
+<defs>
+  <marker id="hc-a" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0 0L10 5L0 10z" fill="#3A5BD9"/></marker>
+  <g id="hc-lock"><rect x="-6" y="-2" width="12" height="9" rx="2" fill="#127A52"/><path d="M-3.5 -2V-5a3.5 3.5 0 0 1 7 0V-2" fill="none" stroke="#127A52" stroke-width="1.6"/></g>
+</defs>
+<rect class="box" x="10" y="12" width="170" height="62" rx="10"/>
+<text class="hd" x="95" y="38" text-anchor="middle">Buyer's agent</text>
+<text class="mu" x="95" y="58" text-anchor="middle">Company A</text>
+<rect class="box" x="420" y="12" width="170" height="62" rx="10"/>
+<text class="hd" x="505" y="38" text-anchor="middle">Seller's agent</text>
+<text class="mu" x="505" y="58" text-anchor="middle">Company B</text>
+<path class="ln" d="M182 43H418"/>
+<text class="mu" x="300" y="34" text-anchor="middle">one order, no one in the middle</text>
+
+<path class="ln" d="M95 76V104M505 76V104"/>
+<text class="vb g" x="104" y="95">RECORD</text>
+<text class="vb g" x="496" y="95" text-anchor="end">RECORD</text>
+<rect class="cap" x="22" y="106" width="146" height="52" rx="9"/>
+<use href="#hc-lock" x="44" y="128"/>
+<text class="hd g" x="104" y="129" text-anchor="middle">A's capsule</text>
+<text class="mu" x="95" y="148" text-anchor="middle">sealed under A's key</text>
+<rect class="cap" x="432" y="106" width="146" height="52" rx="9"/>
+<use href="#hc-lock" x="454" y="128"/>
+<text class="hd g" x="514" y="129" text-anchor="middle">B's capsule</text>
+<text class="mu" x="505" y="148" text-anchor="middle">sealed under B's key</text>
+
+<rect class="aud" x="222" y="176" width="156" height="52" rx="10"/>
+<text class="hd" x="300" y="198" text-anchor="middle">Auditor</text>
+<text class="mu" x="300" y="217" text-anchor="middle">chosen later</text>
+<path class="ask" d="M222 194C180 184 140 176 108 162" marker-end="url(#hc-a)"/>
+<path class="ask" d="M378 194C420 184 460 176 492 162" marker-end="url(#hc-a)"/>
+<text class="vb b" x="160" y="200">ASK</text>
+<text class="vb b" x="440" y="200" text-anchor="end">ASK</text>
+
+<rect class="pok" x="10" y="248" width="184" height="38" rx="19"/>
+<path d="M26 267l5 5 9-10" fill="none" stroke="#127A52" stroke-width="2"/>
+<text x="116" y="272" text-anchor="middle" style="font-size:14px">a bundle it can verify</text>
+<rect class="pill" x="208" y="248" width="184" height="38" rx="19"/>
+<text x="300" y="272" text-anchor="middle" style="font-size:14px">or a signed refusal</text>
+<rect class="pill" x="406" y="248" width="184" height="38" rx="19"/>
+<text x="498" y="272" text-anchor="middle" style="font-size:14px">or a recorded absence</text>
+</svg>

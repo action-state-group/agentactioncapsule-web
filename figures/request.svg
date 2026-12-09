@@ -1,0 +1,52 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 600 380" width="600" height="380" role="img" aria-labelledby="rq-t rq-d">
+<title id="rq-t">One request, three answers</title>
+<desc id="rq-d">An asker sends an Evidence Request to the holder of the records. The holder answers in one of three ways: a bundle the asker can verify, a signed refusal, or a recorded absence. A recorded absence tells three cases apart: never had it, deleted it under retention, or will not show you.</desc>
+<style>
+  text{font-family:Inter,system-ui,-apple-system,'Segoe UI',Roboto,sans-serif;font-size:17px;fill:#0B0E14}
+  .hd{font-weight:600} .mu{fill:#5C6573;font-size:15px}
+  .vb{font-family:'IBM Plex Mono',ui-monospace,Menlo,monospace;font-size:13px;font-weight:600;letter-spacing:.6px;fill:#3A5BD9}
+  .box{fill:#FFFFFF;stroke:#8A919C;stroke-width:1.5}
+  .ok{fill:#E6F2EC;stroke:#127A52;stroke-width:1.5}
+  .ref{fill:#FFFFFF;stroke:#0B0E14;stroke-width:1.5}
+  .abs{fill:#F4F4F0;stroke:#8A919C;stroke-width:1.5;stroke-dasharray:6 4}
+  .kind{fill:#FFFFFF;stroke:#E3E3DC;stroke-width:1.2}
+  .ln{stroke:#3A5BD9;stroke-width:1.5;fill:none}
+  .lg{stroke:#8A919C;stroke-width:1.5;fill:none}
+</style>
+<defs><marker id="rq-a" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0 0L10 5L0 10z" fill="#3A5BD9"/></marker>
+<marker id="rq-g" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0 0L10 5L0 10z" fill="#8A919C"/></marker></defs>
+<rect class="box" x="8" y="10" width="170" height="64" rx="10"/>
+<text class="hd" x="93" y="38" text-anchor="middle">Asker</text>
+<text class="mu" x="93" y="59" text-anchor="middle">a party or an auditor</text>
+<rect class="box" x="422" y="10" width="170" height="64" rx="10"/>
+<text class="hd" x="507" y="38" text-anchor="middle">Holder</text>
+<text class="mu" x="507" y="59" text-anchor="middle">its own records</text>
+<path class="ln" d="M180 42H418" marker-end="url(#rq-a)"/>
+<text class="vb" x="300" y="32" text-anchor="middle">ASK: EVIDENCE REQUEST</text>
+<text class="mu" x="300" y="62" text-anchor="middle">exactly the records it needs</text>
+<path class="lg" d="M507 76V100H100V124" marker-end="url(#rq-g)"/>
+<path class="lg" d="M300 100V124" marker-end="url(#rq-g)"/>
+<path class="lg" d="M507 100V124" marker-end="url(#rq-g)"/>
+<rect class="ok" x="8" y="128" width="184" height="76" rx="10"/>
+<path d="M24 156l6 6 11-12" fill="none" stroke="#127A52" stroke-width="2.2"/>
+<text class="hd" x="50" y="161">a bundle</text>
+<text class="mu" x="24" y="188">the asker can verify</text>
+<rect class="ref" x="208" y="128" width="184" height="76" rx="10"/>
+<text class="hd" x="224" y="161">a signed refusal</text>
+<text class="mu" x="224" y="188">signed, with its reason</text>
+<rect class="abs" x="408" y="128" width="184" height="76" rx="10"/>
+<text class="hd" x="424" y="161">a recorded absence</text>
+<text class="mu" x="424" y="188">which kind of "no"</text>
+<path class="lg" d="M500 206V230"/>
+<rect x="30" y="230" width="562" height="94" rx="12" fill="none" stroke="#8A919C" stroke-width="1.2" stroke-dasharray="4 4"/>
+<text class="mu" x="46" y="252">a recorded absence tells apart:</text>
+<rect class="kind" x="40" y="260" width="200" height="54" rx="9"/>
+<text class="hd" x="140" y="292" text-anchor="middle">never had it</text>
+<rect class="kind" x="250" y="260" width="160" height="54" rx="9"/>
+<text class="hd" x="330" y="283" text-anchor="middle">deleted it</text>
+<text class="mu" x="330" y="303" text-anchor="middle">under retention</text>
+<rect class="kind" x="420" y="260" width="160" height="54" rx="9"/>
+<text class="hd" x="500" y="283" text-anchor="middle">will not</text>
+<text class="mu" x="500" y="303" text-anchor="middle">show you</text>
+<text class="mu" x="300" y="356" text-anchor="middle">the holder chooses what to disclose</text>
+</svg>

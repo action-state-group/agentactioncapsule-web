@@ -169,7 +169,7 @@ export function jsonValueSpan(text, pointer) {
 // ---------------------------------------------------------------------------------------------
 // Build
 // ---------------------------------------------------------------------------------------------
-export function buildVectorIndex({ dir, source, cfg, routeOf, draftRoutes, srcFiles }) {
+export function buildVectorIndex({ dir, source, cfg, routeOf, draftRoutes, srcFiles, companySpecs = [] }) {
   const blob = (p) => `https://github.com/${source.repo}/blob/${source.ref}/${p}`;
   const tree = (p) => `https://github.com/${source.repo}/tree/${source.ref}/${p}`;
   const indexDir = posix.dirname(cfg.index) === "." ? "" : posix.dirname(cfg.index);
@@ -205,6 +205,10 @@ export function buildVectorIndex({ dir, source, cfg, routeOf, draftRoutes, srcFi
   const map = JSON.parse(readFileSync(join(dir, cfg.sets), "utf8"));
   delete map._comment;
 
+  // Sets of specs outside the proposal (docs-sources.json vectorIndex.excludeSets, path regexes) are left
+  // off the page: no row, no link, no count.
+  const excluded = (path) => (cfg.excludeSets || []).some((re) => new RegExp(re).test(path));
+  for (const k of Object.keys(map)) if (excluded(k)) delete map[k];
   const sets = [];
   const notes = [];
   for (const sec of sections) {
@@ -215,6 +219,10 @@ export function buildVectorIndex({ dir, source, cfg, routeOf, draftRoutes, srcFi
       for (const [set, spec, verbs, cases] of b.rows) {
         const path = set.match(/^`([^`]+)`$/)?.[1];
         if (!path) throw new Error(`${cfg.index}: set cell ${set} is not one code span`);
+        if (excluded(path) || companySpecs.some((n) => spec.includes(n))) {
+          delete map[path];
+          continue;
+        }
         if (!/^\d+$/.test(cases)) throw new Error(`${cfg.index}: ${path}: case count ${cases} is not a number`);
         const verbList = verbs.split(",").map((v) => v.trim());
         const group = VERB_GROUPS.find(([, vs]) => vs.includes(verbList[0]));

@@ -1,0 +1,80 @@
+<!--meta
+{"title": "How it works · Agent Action Capsule", "description": "RECORD, ASK, VERIFY, SHOW: what each verb does, which repository does it, the three answers to a request, and showing part of a record.", "path": "/how-it-works", "out": "how-it-works.html", "maxWords": 400, "nav": "how"}
+-->
+<header class="hero" data-part="why">
+  <div class="wrap">
+    <h1>Four verbs, five repositories.</h1>
+    <p class="sub">Each party records its own actions; anyone it answers can check them offline.</p>
+    <figure class="fig fig-wide" style="max-width:720px"><img src="/figures/four-verbs.svg" width="640" height="420" alt="Four verbs map to the five repositories: RECORD in capsule-evidence, ASK in agent-action-capsule and capsule-evidence, VERIFY in agent-action-capsule, checkpointed-local-log, scitt-cose and scitt-payload-binding, SHOW in the capsule-evidence and scitt-cose viewers."></figure>
+  </div>
+</header>
+
+<section class="part" data-part="what" id="record">
+  <div class="wrap split">
+    <figure class="fig"><img src="/figures/capsule-card.svg" width="560" height="400" alt="A capsule is one small signed record that says who acted, under what authority, what was done and what backs it, commits to the content by digest, and verifies on its own."></figure>
+    <div>
+      <h2>RECORD: the capsule</h2>
+      <p>One small signed record of what an agent did, attempted or refused. It commits to the content by digest, so the content stays private, and its id is the hash of its own bytes.</p>
+      <p>Each party to a cross-company action seals its own capsule under its own key (bilateral attestation). A capsule cites the records other systems already produce, such as mandates, payment receipts, tool calls and traces, by digest.</p>
+      <p class="muted">In <a class="ln" href="https://github.com/action-state-group/capsule-evidence">capsule-evidence</a>: one pip install, one capsule per tool call, adapters for 15 frameworks.</p>
+    </div>
+  </div>
+</section>
+
+<section class="part" data-part="what" id="ask">
+  <div class="wrap split">
+    <figure class="fig"><img src="/figures/request.svg" width="600" height="380" alt="An Evidence Request gets one of three answers, a bundle the asker can verify, a signed refusal or a recorded absence, and a recorded absence tells never had it from deleted under retention from will not show you."></figure>
+    <div>
+      <h2>ASK: one request, three answers</h2>
+      <p>One party asks another for exactly the records it needs, over HTTP, MCP, A2A or a Nostr mailbox. Any store can answer.</p>
+      <p>The answer is a bundle it can verify, a signed refusal, or a recorded absence. Answers from several parties join into one object a third party checks.</p>
+      <p class="muted">The Evidence Request is in <a class="ln" href="https://github.com/action-state-group/agent-action-capsule">agent-action-capsule</a>; a store library that answers it is in capsule-evidence.</p>
+    </div>
+  </div>
+</section>
+
+<section class="part" data-part="how" id="verify">
+  <div class="wrap">
+    <h2>VERIFY and SHOW</h2>
+    <ol class="grid2">
+      <li class="tile"><span class="k">VERIFY</span><span class="d">Offline, without trusting the sender: verifiers in Python, TypeScript, Go and Rust that agree on shared conformance vectors, an append-only log whose signed checkpoints go to witnesses, COSE receipts, and payload binding.</span><span class="r"><a class="ln" href="https://github.com/action-state-group/agent-action-capsule">agent-action-capsule</a> · <a class="ln" href="https://github.com/action-state-group/checkpointed-local-log">checkpointed-local-log</a> · <a class="ln" href="https://github.com/action-state-group/scitt-cose">scitt-cose</a> · <a class="ln" href="https://github.com/action-state-group/scitt-payload-binding">scitt-payload-binding</a></span></li>
+      <li class="tile"><span class="k">SHOW</span><span class="d">Lets a person read the same records.</span><span class="r">the viewers in capsule-evidence and scitt-cose</span></li>
+    </ol>
+  </div>
+</section>
+
+<section class="part" data-part="how" id="disclose">
+  <div class="wrap split">
+    <figure class="fig"><img src="/figures/disclosure.svg" width="600" height="360" alt="A seller reveals an order request and withholds its agent's reply, and the auditor's verifier still reports the capsule VALID, the request as a match and the reply as WITHHELD."></figure>
+    <div>
+      <h2>Worked example: show part of a record</h2>
+      <p>An auditor asks a seller for its record of one order. The seller reveals the order request and withholds its agent's reply, which stays in the record as a digest.</p>
+      <p>The verifier reports the capsule VALID, the request as a match, and the reply as WITHHELD. The values shown are illustrative.</p>
+    </div>
+  </div>
+</section>
+
+<section class="part" data-part="how" id="where">
+  <div class="wrap split">
+    <figure class="fig"><img src="/figures/where-it-sits.svg" width="600" height="300" alt="Agent Action Capsule sits beside the agent harness and seals a record of each action through a hook, without running the agent, holding policy or blocking anything."></figure>
+    <div>
+      <h2>Where it sits</h2>
+      <p>The model decides and the agent harness acts. Agent Action Capsule sits beside the harness and seals a record of each action the harness hands it.</p>
+      <p>Adopting it adds a record without replacing a system.</p>
+    </div>
+  </div>
+</section>
+
+<section class="part" data-part="faq" id="faq">
+  <div class="wrap">
+    <h2>FAQ</h2>
+    <div class="faq">
+      <details class="qa"><summary>Can I show some fields and not others?</summary><p>Yes, per committed member. A bundle reveals a value only through its disclosure overlay, and the verifier checks each revealed value against the digest the capsule committed to. A member left out stays WITHHELD, which is neither blank nor a failure.</p></details>
+      <details class="qa"><summary>Who can answer a request?</summary><p>Any store can answer an Evidence Request, over HTTP, MCP, A2A or a Nostr mailbox. The store that answers can be anyone's.</p></details>
+      <details class="qa"><summary>What does a check establish?</summary><p>That a record is intact, that it was signed under a key the verifier's trust policy accepts, that it is in a log where proofs exist, and whether two parties' records agree or conflict. Every verifier reports what it checked, what failed and what it did not check.</p></details>
+      <details class="qa"><summary>What does a check not establish?</summary><p>It does not by itself show that the reported event happened, that every action was captured, or that the action was authorised. A valid record can still carry an inaccurate claim.</p></details>
+      <details class="qa"><summary>How is a capsule different from a trace?</summary><p>A trace shows that something ran; a capsule is a party's signed record of what was done. A capsule can carry a trace reference by digest.</p></details>
+      <details class="qa"><summary>Do the four languages agree?</summary><p>Yes, on the same conformance vectors. Either party, or an auditor they both choose later, can verify the records offline and get the same answer in Python, TypeScript, Go or Rust.</p></details>
+    </div>
+  </div>
+</section>

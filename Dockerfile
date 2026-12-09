@@ -7,24 +7,25 @@ RUN npm ci --no-audit --no-fund
 # data/ holds the Datatracker snapshot, specifications and witness directory the docs tables read
 COPY data/ /src/data/
 # pages served outside the docs build: the docs build reads them for their markdown twin and
-# sitemap entry (their rel=canonical); fragments/ holds sections both builds render
+# sitemap entry (their rel=canonical)
 COPY docs/verify-a-capsule.html /src/docs/verify-a-capsule.html
-COPY index.html ip.html /src/
+COPY index.html how-it-works.html why.html attacks.html specs.html ip.html /src/
 COPY extensions/ /src/extensions/
 COPY profiles/ /src/profiles/
-COPY fragments/ /src/fragments/
 COPY docs-site/ ./
 RUN npm run build && node scripts/check-site.mjs --no-git
 
 FROM nginx:alpine
 COPY nginx.conf /etc/nginx/conf.d/default.conf
-COPY index.html ip.html 404.html robots.txt /usr/share/nginx/html/
+COPY index.html how-it-works.html why.html attacks.html specs.html ip.html 404.html robots.txt /usr/share/nginx/html/
 COPY favicon.ico favicon-32.png apple-touch-icon.png icon-192.png og-image.png /usr/share/nginx/html/
 # The docs, then the in-page bundle verifier and its vendored JS, served byte-identical beside them
 # (its Content-Security-Policy blocks every connection, so it stays outside the Next build)
 COPY --from=docs /src/docs-site/out/ /usr/share/nginx/html/docs/
 COPY docs/verify-a-capsule.html /usr/share/nginx/html/docs/
 COPY docs/vendor/ /usr/share/nginx/html/docs/vendor/
+# The site's own pages' markdown twins (/index.md, /why.md, ...), made by the docs build
+COPY --from=docs /src/docs-site/out/_site/ /usr/share/nginx/html/
 # llms.txt, llms-full.txt and sitemap.xml are build outputs, served at the site root (and the llms
 # files under /docs/ too)
 COPY --from=docs /src/docs-site/out/llms.txt /src/docs-site/out/llms-full.txt /src/docs-site/out/sitemap.xml /usr/share/nginx/html/
@@ -33,7 +34,7 @@ COPY extensions/ /usr/share/nginx/html/extensions/
 COPY profiles/ /usr/share/nginx/html/profiles/
 # JSON Schemas served at their $id; bytes pinned in data/schemas-pin.json, checked by tools/check_schemas.py
 COPY schemas/ /usr/share/nginx/html/schemas/
-# The receipt / other half / verify figure
+# The figures the site's pages show
 COPY figures/ /usr/share/nginx/html/figures/
 RUN chmod -R a+rX /usr/share/nginx/html
 EXPOSE 8080

@@ -30,6 +30,9 @@ import sys
 import urllib.error
 import urllib.request
 
+sys.path.insert(0, str(pathlib.Path(__file__).resolve().parent))
+import site_pages  # noqa: E402  (tools/site_pages.py)
+
 OUT = pathlib.Path(__file__).resolve().parent.parent / "docs"
 
 ORG_URL = "https://github.com/action-state-group"
@@ -37,6 +40,7 @@ ANCHOR_URL = "https://witness.agentactioncapsule.org"
 VERIFY_URL = "https://verify.agentactioncapsule.org"
 CPB_SITE_URL = "https://canonicalpayloadbinding.org/"
 IP_URL = "/ip"
+PROPOSAL_URL = "https://github.com/aaif/project-proposals/issues/80"
 
 # The quickstart is capsule-emit's, so it points into that library's own docs. Every other page is
 # implementation-independent and points to the Implementations page instead.
@@ -179,16 +183,10 @@ def _posted(d: dict) -> dict | None:
     return DT["drafts"].get(d.get("name") or "")
 
 
-def draft_status(dt: dict) -> str:
-    stream = "individual" if dt["stream"] is None else f'{html.escape(dt["stream"])} stream'
-    return f'{html.escape(dt["state"] or "")} Internet-Draft, {stream}; expires {dt["expires"]}'
-
-
-# The home page and the footer name four drafts, one per story, and link to the full set (PM design pass,
-# 2026-11-28: thirteen rows on the home page read as a spec index).
+# The footer names four drafts and links to the full set (design pass, 2026-11-28: thirteen rows read
+# as a spec index).
 HOME_DRAFTS = ["draft-mih-scitt-agent-action-capsule", "draft-mih-sato-agent-accountability-composition",
                "draft-mih-scitt-checkpointed-local-log", "draft-mih-agent-evidence-layer"]
-FAMILY_N = sum(1 for d in SPECS["drafts"] if d["role"] == "family" and _posted(d))
 
 
 def _home_drafts() -> list[dict]:
@@ -196,25 +194,9 @@ def _home_drafts() -> list[dict]:
     return [by_name[n] for n in HOME_DRAFTS if n in by_name and _posted(by_name[n])]
 
 
-def spec_home_html() -> str:
-    """The home page's drafts block: four drafts with revision and Datatracker status, and a link to all of them."""
-    items = []
-    for d in _home_drafts():
-        dt = _posted(d)
-        items.append(f'<li><span class="sp-short">{d["short"]}</span>'
-                     f'<a href="{DT_DOC}{d["name"]}/">{d["name"]} <code>-{dt["rev"]}</code> &#x2197;</a>'
-                     f'<span class="sp-st">{draft_status(dt)}</span></li>')
-    return (
-        '<h2 id="drafts">The drafts</h2>\n'
-        "    <p>Individual Internet-Drafts, submitted for discussion: not adopted by a working group, and not standards. "
-        f'Revision and status are read from the IETF Datatracker when the site is built (last read {DT["fetched"]} UTC).</p>\n'
-        '    <ul class="spec-list">\n      ' + "\n      ".join(items) + "\n    </ul>\n"
-        f'    <p><a class="more" href="/docs/specifications.html">All {FAMILY_N} drafts, with their test vectors &rarr;</a></p>')
-
-
 def footer_drafts_html() -> str:
     links = [f'<a href="{DT_DOC}{d["name"]}/">{d["short"]} &#x2197;</a>' for d in _home_drafts()]
-    return "\n          ".join(links + ['<a href="/docs/specifications.html">All specifications</a>'])
+    return "\n          ".join(links + ['<a href="/specs">All specifications</a>'])
 
 
 # ---------------------------------------------------------------------------
@@ -294,20 +276,8 @@ CSS = """
 # (group, index heading, [(key, href, sidebar title, card title, card description)])
 # ---------------------------------------------------------------------------
 TOC = [
-    ("Stories", "The problem, then four stories", [
-        ("problem", "/docs/problem.html", "The problem", "The problem",
-         "An agent's own log is the only record of what it did, and nobody else can check it."),
-        ("capsule", "/docs/capsule.html", "The capsule", "The capsule",
-         "One record per action: what went in and what came out, by digest, with an id anyone can recompute."),
-        ("composition", "/docs/composition.html", "Composition", "Composition",
-         "Records from several parties join on a shared digest, so no one party's log has to speak for the others."),
-        ("local-log", "/docs/local-log.html", "The checkpointed local log", "The checkpointed local log",
-         "Each producer keeps its own append-only log and registers small signed checkpoints, so history can't be quietly rewritten."),
-        ("evidence-layer", "/docs/evidence-layer.html", "The evidence layer", "The evidence layer",
-         "Ask for evidence, get a bundle that says what it left out, reveal only what you choose, and settle with both sides' records."),
-    ]),
     ("Walkthroughs", "Walkthroughs: real examples, slot by slot", [
-        ("how-it-works", "/docs/how-it-works.html", "How it works", "How it works",
+        ("how-it-works", "/docs/how-it-works.html", "A record, then a check", "A record, then a check",
          "Record at the moment of the action; later, someone who wasn't there asks and checks."),
         ("how-it-composes", "/docs/how-it-composes.html", "How it composes", "How it composes",
          "The capsule answers WHAT. CAN, WHO and AUDIT are their own profiles, joined by digest."),
@@ -354,7 +324,6 @@ SHORT = {e[0]: e[2] for e in TOC_ENTRIES}
 # The build rewrites only what sits between <!--chrome:NAME--> markers (added on first run), so the
 # page bodies stay hand-written while the header, sidebar, prev/next and footer come from here.
 HAND_PAGES = {
-    "index.html": ("standard", None),
     "ip.html": ("docs", "ip"),
     "extensions/a2a-task-evidence/v1/index.html": ("docs", None),
     "profiles/a2a-task-evidence/aac-cll-scitt/v1/index.html": ("docs", None),
@@ -449,11 +418,12 @@ def nav_html(active: str) -> str:
         '    <a class="brand" href="/"><span class="glyph"></span> Agent Action Capsule</a>',
         '    <button class="nav-toggle" type="button" aria-expanded="false" aria-controls="nav-links"><span class="bars" aria-hidden="true"></span>Menu</button>',
         '    <div class="nav-links" id="nav-links">',
-        a("docs", "/docs/", "Stories"),
-        a("specifications", "/docs/specifications.html", "Specifications"),
-        a("verify", "/docs/verify-a-capsule.html", "Verify"),
+        a("how", "/how-it-works", "How it works"),
+        a("why", "/why", "Why"),
+        a("attacks", "/attacks", "Attacks"),
+        a("try", "/try", "Try it"),
+        a("specifications", "/specs", "Specifications"),
         a("implementations", "/docs/implementations.html", "Implementations"),
-        a("governance", "/docs/governance.html", "Governance"),
         f'      <a class="nav-ghost" href="{ORG_URL}">Source &#x2197;</a>',
         "    </div>",
         "  </div>",
@@ -472,8 +442,10 @@ FOOTER = f"""<footer>
       <div class="foot-cols">
         <div class="foot-col">
           <h2>Read</h2>
-          <a href="/docs/">The four stories</a>
-          <a href="/docs/specifications.html">Specifications</a>
+          <a href="/how-it-works">How it works</a>
+          <a href="/why">Why</a>
+          <a href="/attacks">Attacks</a>
+          <a href="/specs">Specifications</a>
           <a href="/docs/glossary.html">Glossary</a>
           <a href="{CPB_SITE_URL}">CPB: Canonicalization Declaration &#x2197;</a>
         </div>
@@ -497,6 +469,7 @@ FOOTER = f"""<footer>
           <h2>Project</h2>
           <a href="/docs/governance.html">Governance</a>
           <a href="{IP_URL}">Patent posture</a>
+          <a href="{PROPOSAL_URL}">AAIF proposal #80 &#x2197;</a>
           <a href="/talks/lf-aaif-scitt-aac-cll-cpb-2026-09-02.pdf">Talk slides (Sep 2026) &#x2197;</a>
         </div>
       </div>
@@ -716,7 +689,7 @@ function show(state, result) {
       html += "<tr><td>" + esc(LABEL[c.name] || LABEL2[c.name] || c.name) + '</td><td class="' + esc(c.status) + '">' + esc(c.status) + "</td><td>" +
         (c.findings.length ? c.findings.map((f) => "<code>" + esc(f) + "</code>").join(" ") : "&mdash;") + "</td></tr>";
     }
-    html += '</tbody></table><p class="vb-note">Row names are the Evidence Bundle draft’s names for its checks; <a class="ln" href="/docs/evidence-layer.html">the evidence layer</a> explains the checks.</p>';
+    html += '</tbody></table><p class="vb-note">Row names are the Evidence Bundle draft’s names for its checks; <a class="ln" href="/how-it-works#ask">the evidence layer</a> explains the checks.</p>';
     const bad = result.records.filter((r) => !r.identityOk || r.signature !== "authored");
     if (bad.length) {
       html += '<p class="vb-note">Records without a verified signature: ' +
@@ -840,18 +813,44 @@ r = verify_receipt(receipt, leaf_entry_hex=leaf,
   <li>The leaf is included under the receipt's signed root. Its tree size and position are authenticated only against a tree head you already trust.</li>
   <li>Optionally, the log has stayed append-only between two tree heads (consistency).</li>
 </ul>
-<p>Why each check exists is in the stories: <a class="ln" href="/docs/capsule.html">the capsule</a> (its id and signature) and <a class="ln" href="/docs/local-log.html">the checkpointed local log</a> (inclusion and consistency).</p>
+<p>Why each check exists is in the stories: <a class="ln" href="/how-it-works#record">the capsule</a> (its id and signature) and <a class="ln" href="/how-it-works#verify">the checkpointed local log</a> (inclusion and consistency).</p>
 """,
 )
 
-# The receipt / other half / verify section on the home page. Its one copy is the fragment file;
-# docs-site renders the same file on /docs/evidence-layer.
-FRAGMENT_RHV = OUT.parent / "fragments" / "receipt-other-half-verify.html"
+# ---------------------------------------------------------------------------
+# Retired URLs: data/redirects.json is the one list; the nginx map between the markers is generated here.
+# ---------------------------------------------------------------------------
+REDIRECTS = OUT.parent / "data" / "redirects.json"
+NGINX = OUT.parent / "nginx.conf"
+MAP_BEGIN = "# BEGIN retired URLs: generated by tools/build_docs.py from data/redirects.json; do not edit"
+MAP_END = "# END retired URLs"
 
 
-def receipt_half_verify_html() -> str:
-    """The receipt / other half / verify section, read from its fragment (leading comments dropped)."""
-    return re.sub(r"\A(?:<!--.*?-->\s*)+", "", FRAGMENT_RHV.read_text(encoding="utf-8"), flags=re.S)
+def redirect_rules() -> list[tuple[str, str, str]]:
+    """(group, from, to) for every rule, in file order."""
+    data = json.loads(REDIRECTS.read_text(encoding="utf-8"))
+    return [(g["name"], r["from"], r["to"]) for g in data["groups"] for r in g["rules"]]
+
+
+def nginx_map() -> str:
+    lines = [MAP_BEGIN, "map $uri $retired_to {", '    default "";']
+    group = None
+    for g, frm, to in redirect_rules():
+        if g != group:
+            lines.append(f"    # {g}")
+            group = g
+        esc = re.sub(r"([.^$*+?()\[\]{}|\\])", r"\\\1", frm)
+        lines.append(f'    ~^{esc}(\\.html|\\.md|/|/index\\.html)?$ "{to}";')
+    lines += ["}", MAP_END]
+    return "\n".join(lines)
+
+
+def write_nginx_map() -> None:
+    conf = NGINX.read_text(encoding="utf-8")
+    block = re.compile(re.escape(MAP_BEGIN) + r".*?" + re.escape(MAP_END), re.S)
+    if not block.search(conf):
+        raise SystemExit("nginx.conf: no generated retired-URL block")
+    NGINX.write_text(block.sub(lambda m: nginx_map(), conf, count=1), encoding="utf-8")
 
 
 def main():
@@ -867,10 +866,34 @@ def main():
     # hand-written pages: splice in the same header, sidebar, prev/next and footer
     for rel, (active, key) in HAND_PAGES.items():
         rechrome(rel, active, key)
-    home = OUT.parent / "index.html"
-    home_html = _splice(home.read_text(encoding="utf-8"), "specs", spec_home_html(), None)
-    home.write_text(_splice(home_html, "halves", receipt_half_verify_html(), None), encoding="utf-8")
-    print(f"wrote {len(PAGES)} docs page(s) to {OUT}; re-chromed {len(HAND_PAGES)} hand-written pages")
+    write_nginx_map()
+    # the site's own pages (home, /how-it-works, /why, /attacks): one template, sources in site-src/
+    outs = site_pages.render_all(site_chrome())
+    print(f"wrote {len(PAGES)} docs page(s) to {OUT}; re-chromed {len(HAND_PAGES)} hand-written pages; "
+          f"rendered {len(outs)} site page(s): {', '.join(outs)}")
+
+
+def site_chrome() -> dict:
+    """The shared header, footer and script for tools/site_pages.py's template, and its data blocks."""
+    return {"chrome_head": _mark("head", CHROME_HEAD), "nav": lambda meta: _mark("nav", nav_html(meta["nav"])),
+            "footer": _mark("footer", FOOTER), "chrome_js": _mark("js", CHROME_JS),
+            "data": {"drafts": specs_drafts_html()}}
+
+
+def specs_drafts_html() -> str:
+    """/specs: the family's Internet-Drafts the Datatracker returns, with revision, date and state; the count is
+    the number of rows, never typed."""
+    rows = []
+    for d in SPECS["drafts"]:
+        dt = _posted(d)
+        if d.get("role") != "family" or not dt:
+            continue
+        rows.append(f'<tr><td><a class="ln" href="{DT_DOC}{d["name"]}/">{d["name"]}</a></td>'
+                    f'<td class="m">-{dt["rev"]}</td><td class="m">{dt["updated"]}</td><td>{html.escape(d["short"])}</td></tr>')
+    return (f'<p class="muted">{len(rows)} Internet-Drafts, read from the IETF Datatracker on {DT["fetched"]}. '
+            "Each is an individual draft, not a working-group document.</p>\n"
+            '    <div class="tw"><table class="dt"><thead><tr><th>Internet-Draft</th><th>Rev</th><th>Updated</th>'
+            "<th>Short name</th></tr></thead><tbody>\n      " + "\n      ".join(rows) + "\n    </tbody></table></div>")
 
 
 if __name__ == "__main__":

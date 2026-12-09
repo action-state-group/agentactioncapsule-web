@@ -1,0 +1,298 @@
+#!/usr/bin/env python3
+# SPDX-License-Identifier: Apache-2.0
+"""The site's own pages (home, /how-it-works, /why, /attacks): one template, four sources.
+
+Each page is written in site-src/<name>.html: a meta comment, then the body as sections, each of
+which carries data-part="why|what|how|faq" (the same shape on every page). This module renders
+each source into a full page at the repository root (index.html for the home page) with the shared
+head, header, footer and two JSON-LD blocks: a FAQPage read from the page's own FAQ, and a
+SoftwareSourceCode graph naming the five repositories. tools/build_docs.py calls render_all();
+tools/check_pages.py checks the result.
+
+Source format:
+    <!--meta
+    {"title": "...", "description": "...", "path": "/why", "out": "why.html", "maxWords": 350, "nav": "why"}
+    -->
+    <section data-part="why" ...> ... </section>
+    ...
+    <section data-part="faq"> <details class="qa"><summary>Q?</summary><p>A.</p></details> ... </section>
+
+NEUTRALITY: these pages are the standard's site. No product or business content; every sentence
+and number follows aaif/project-proposals#80.
+"""
+from __future__ import annotations
+
+import html
+import json
+import pathlib
+import re
+
+ROOT = pathlib.Path(__file__).resolve().parent.parent
+SRC = ROOT / "site-src"
+ORIGIN = "https://agentactioncapsule.org"
+# Order is the order of the sources' build and of /llms.txt's "Site" section.
+PAGES = ["home", "how-it-works", "why", "attacks", "specs"]
+PROPOSAL_URL = "https://github.com/aaif/project-proposals/issues/80"
+
+# The five repositories of the proposal (aaif/project-proposals#80, "GitHub Repository URL") and the
+# verb each serves there ("Four verbs, five repositories").
+REPOS = [
+    ("capsule-evidence", "Apache-2.0", "RECORD, ASK (the store library) and SHOW (a viewer)"),
+    ("agent-action-capsule", "BSD-3-Clause", "ASK (the Evidence Request) and VERIFY (verifiers, conformance vectors)"),
+    ("checkpointed-local-log", "Apache-2.0", "VERIFY (an append-only log whose signed checkpoints go to witnesses)"),
+    ("scitt-cose", "Apache-2.0", "VERIFY (COSE receipts) and SHOW (a viewer)"),
+    ("scitt-payload-binding", "BSD-3-Clause", "VERIFY (payload binding)"),
+]
+
+META_RE = re.compile(r"\A<!--meta\s*(\{.*?\})\s*-->\s*", re.S)
+QA_RE = re.compile(r'<details class="qa"[^>]*>\s*<summary>(.*?)</summary>(.*?)</details>', re.S)
+TAG_RE = re.compile(r"<[^>]+>")
+
+
+def text_of(fragment: str) -> str:
+    """Plain text of an HTML fragment, whitespace collapsed."""
+    return re.sub(r"\s+", " ", html.unescape(TAG_RE.sub(" ", fragment))).strip()
+
+
+def load(name: str) -> tuple[dict, str]:
+    raw = (SRC / f"{name}.html").read_text(encoding="utf-8")
+    m = META_RE.match(raw)
+    if not m:
+        raise SystemExit(f"site-src/{name}.html: no <!--meta {{...}} --> block at the top")
+    return json.loads(m.group(1)), raw[m.end():]
+
+
+def faq_items(body: str) -> list[tuple[str, str]]:
+    return [(text_of(q), text_of(a)) for q, a in QA_RE.findall(body)]
+
+
+def json_ld(meta: dict, body: str) -> str:
+    url = ORIGIN + meta["path"]
+    faq = {
+        "@context": "https://schema.org",
+        "@type": "FAQPage",
+        "url": url,
+        "mainEntity": [{"@type": "Question", "name": q, "acceptedAnswer": {"@type": "Answer", "text": a}}
+                       for q, a in faq_items(body)],
+    }
+    code = {
+        "@context": "https://schema.org",
+        "@graph": [{
+            "@type": "SoftwareSourceCode",
+            "name": name,
+            "codeRepository": f"https://github.com/action-state-group/{name}",
+            "license": f"https://spdx.org/licenses/{lic}.html",
+            "description": f"Agent Action Capsule: {role}.",
+            "isPartOf": {"@type": "CreativeWork", "name": "Agent Action Capsule", "url": ORIGIN + "/"},
+        } for name, lic, role in REPOS],
+    }
+    dump = lambda o: json.dumps(o, ensure_ascii=False, indent=1).replace("</", "<\\/")
+    return (f'<script type="application/ld+json">\n{dump(faq)}\n</script>\n'
+            f'<script type="application/ld+json">\n{dump(code)}\n</script>')
+
+
+PAGE_CSS = """
+  :root{
+    --ink:#0B0E14; --ink-2:#161B25; --paper:#FCFCFA; --paper-2:#F4F4F0;
+    --line:#E3E3DC; --line-2:#2A313F;
+    --muted:#5C6573; --muted-2:#6B7280;
+    --accent:#3A5BD9; --accent-soft:#EAEEFC;
+    --verify:#127A52; --verify-soft:#E6F2EC;
+    --warn:#9A5B00; --warn-soft:#FBF1E1;
+    --mono:'IBM Plex Mono',ui-monospace,SFMono-Regular,Menlo,monospace;
+    --ease:cubic-bezier(.23,1,.32,1);
+  }
+  *{margin:0;padding:0;box-sizing:border-box}
+  html{scroll-behavior:smooth}
+  body{font-family:'Inter',system-ui,sans-serif;background:var(--paper);color:var(--ink);line-height:1.6;-webkit-font-smoothing:antialiased}
+  a{color:inherit}
+  .skip{position:absolute;left:8px;top:-48px;z-index:100;background:var(--ink);color:var(--paper);padding:9px 16px;border-radius:8px;text-decoration:none;transition:top 160ms var(--ease)}
+  .skip:focus{top:8px}
+  .wrap{max-width:1140px;margin:0 auto;padding:0 32px}
+  code{font-family:var(--mono);font-size:.88em;background:var(--paper-2);border:1px solid var(--line);border-radius:5px;padding:1px 6px;overflow-wrap:anywhere}
+  h1,h2,h3{text-wrap:balance} p,li{text-wrap:pretty}
+  a.ln{color:var(--accent);text-decoration:none;font-weight:500}
+  a.ln:hover{text-decoration:underline}
+
+  /* page head: Why */
+  .hero{padding:56px 0 48px;border-bottom:1px solid var(--line)}
+  .hero-grid{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.05fr);gap:48px;align-items:center}
+  .hero.solo .hero-grid{grid-template-columns:minmax(0,1fr)}
+  .hero h1{font-size:clamp(30px,4.4vw,50px);line-height:1.08;letter-spacing:-1.4px;font-weight:700;max-width:20ch}
+  .hero .sub{font-size:clamp(16px,1.5vw,18.5px);color:var(--muted);max-width:52ch;margin:18px 0 0}
+  .chiprow{display:flex;flex-wrap:wrap;align-items:center;gap:8px 12px;margin-top:16px}
+  .chiprow .lbl{color:var(--muted);font-size:14px;font-weight:500;min-width:7.5em}
+  .chips{display:flex;flex-wrap:wrap;gap:8px;list-style:none;margin:0;align-items:center}
+  .chips li{font-family:var(--mono);font-size:13px;font-weight:600;letter-spacing:.5px;border:1.5px solid var(--ink);border-radius:999px;padding:4px 12px;background:#fff}
+  .chips li.on{background:var(--accent);border-color:var(--accent);color:#fff}
+  .chips.flow{gap:8px 22px}
+  .chips.flow li{position:relative}
+  .chips.flow li+li::before{content:"\\2192";position:absolute;left:-16px;top:50%;transform:translateY(-52%);color:var(--muted-2);font-weight:400}
+  .ctas{display:flex;gap:12px;flex-wrap:wrap;margin-top:26px}
+  .btn{display:inline-block;text-decoration:none;font-weight:600;font-size:15px;padding:11px 18px;border-radius:9px;border:1px solid var(--ink);transition:transform 160ms var(--ease),background-color 160ms var(--ease)}
+  .btn:active{transform:scale(.97)}
+  .btn.p{background:var(--ink);color:var(--paper)} .btn.p:hover{background:var(--ink-2)}
+  .btn.s{background:transparent;color:var(--ink)} .btn.s:hover{background:var(--paper-2)}
+
+  /* figures */
+  figure.fig{margin:0;border:1px solid var(--line);border-radius:14px;background:#fff;padding:14px}
+  figure.fig img{display:block;width:100%;height:auto}
+  figure.fig figcaption{font-size:13.5px;color:var(--muted);margin-top:10px;max-width:64ch}
+  .fig-wide{margin-top:26px}
+  .panels{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.35fr);gap:24px;margin-top:34px;align-items:stretch}
+  .panel{border-radius:14px;padding:16px 18px 18px;margin:0}
+  .panel img{display:block;width:100%;height:auto;margin-top:8px}
+  .panel .plab{font-family:var(--mono);font-size:12.5px;font-weight:600;letter-spacing:1px;text-transform:uppercase}
+  .panel figcaption{font-size:14.5px;margin-top:10px;max-width:60ch}
+  .panel.bad{background:#FEF3F2;border:1.5px solid #F6D0CB} .panel.bad .plab{color:#B42318}
+  .panel.good{background:#F1F8F4;border:1.5px solid #C4E3D3} .panel.good .plab{color:var(--verify)}
+  .panel.good b{color:var(--verify)}
+  .panel .pcap{font-size:14.5px;margin-top:10px;max-width:60ch}
+
+  /* sections */
+  section.part{padding:56px 0;border-bottom:1px solid var(--line)}
+  section.part h2{font-size:clamp(23px,2.4vw,30px);letter-spacing:-0.5px;line-height:1.2;font-weight:700;margin-bottom:10px}
+  section.part h3{font-size:17px;font-weight:600;margin:0 0 6px;letter-spacing:-0.2px}
+  section.part p{max-width:66ch;margin-bottom:12px}
+  .lead{font-size:17.5px;max-width:64ch}
+  .muted{color:var(--muted)}
+  .grid4{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:14px;list-style:none;margin-top:22px}
+  .grid3{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:14px;list-style:none;margin-top:22px}
+  .grid2{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:14px;list-style:none;margin-top:22px}
+  .tile{border:1px solid var(--line);border-radius:12px;background:#fff;padding:16px 16px 14px;display:flex;flex-direction:column;gap:6px}
+  .tile .k{font-family:var(--mono);font-size:13px;font-weight:600;letter-spacing:.8px;color:var(--accent)}
+  .tile .d{font-size:15px}
+  .tile .r{font-family:var(--mono);font-size:12px;color:var(--muted);margin-top:auto;padding-top:6px;overflow-wrap:anywhere}
+  .tile.on{border-color:var(--accent);background:var(--accent-soft)}
+  .tile svg{width:28px;height:28px;flex-shrink:0}
+  .badges{display:flex;flex-wrap:wrap;gap:8px;list-style:none;margin:16px 0 0}
+  .badges li{font-family:var(--mono);font-size:12.5px;border:1px solid var(--line);background:var(--paper-2);border-radius:6px;padding:3px 9px}
+  .rows{list-style:none;margin-top:18px;border-top:1px solid var(--line);max-width:860px}
+  .rows li{display:grid;grid-template-columns:minmax(150px,.9fr) minmax(0,2fr);gap:4px 20px;padding:11px 0;border-bottom:1px solid var(--line);font-size:15px;align-items:baseline}
+  .rows li>:first-child{font-weight:600}
+  .rows .muted{font-size:14px}
+  .not{list-style:none;margin-top:14px;display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:6px 28px;max-width:860px}
+  .not li{padding-left:22px;position:relative;font-size:15px}
+  .not li::before{content:"\\2715";position:absolute;left:0;color:var(--muted-2);font-size:13px;top:1px}
+  .split{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:40px;align-items:start}
+  .ans{border-left:3px solid var(--accent);padding-left:14px}
+  .ans.ok{border-color:var(--verify)} .ans.warn{border-color:var(--warn)}
+  pre.term{background:var(--ink);color:#E8ECF4;border-radius:12px;padding:16px 18px;overflow-x:auto;font-family:var(--mono);font-size:13px;line-height:1.65;margin:12px 0 0;white-space:pre}
+  pre.term .ok{color:#54D08A;font-weight:600} pre.term .c{color:#7E8AA0}
+
+  /* attacks */
+  .attack{padding:20px 0;border-top:1px solid var(--line);max-width:860px}
+  .attack h3{margin-bottom:4px}
+  .attack .vec{font-size:14px;color:var(--muted);margin-top:6px}
+  .attack .vec code{font-size:12px}
+  .tag{display:inline-block;font-family:var(--mono);font-size:11.5px;letter-spacing:.5px;text-transform:uppercase;border-radius:5px;padding:1px 7px;margin-left:6px;vertical-align:2px}
+  .tag.full{background:var(--verify-soft);color:var(--verify)}
+  .tag.part{background:var(--warn-soft);color:var(--warn)}
+  .tag.none{background:var(--paper-2);color:var(--muted)}
+
+  /* specs */
+  .dt{width:100%;border-collapse:collapse;font-size:14.5px;margin-top:14px;max-width:960px}
+  .dt th,.dt td{text-align:left;padding:10px 12px 10px 0;border-bottom:1px solid var(--line);vertical-align:baseline}
+  .dt th{font-family:var(--mono);font-size:12px;letter-spacing:.5px;text-transform:uppercase;color:var(--muted);font-weight:500}
+  .dt td:first-child a{font-family:var(--mono);font-size:13px;overflow-wrap:anywhere}
+  .dt td.m{color:var(--muted);white-space:nowrap}
+  .tw{overflow-x:auto}
+
+  /* FAQ */
+  .faq{max-width:780px;margin-top:14px;border-top:1px solid var(--line)}
+  details.qa{border-bottom:1px solid var(--line)}
+  details.qa summary{cursor:pointer;list-style:none;padding:14px 28px 14px 0;font-weight:600;font-size:16px;position:relative}
+  details.qa summary::-webkit-details-marker{display:none}
+  details.qa summary::after{content:"+";position:absolute;right:4px;top:12px;font-weight:400;font-size:20px;color:var(--muted)}
+  details.qa[open] summary::after{content:"\\2212"}
+  details.qa p{padding:0 0 14px;color:var(--muted);max-width:68ch}
+  details.qa summary:focus-visible,a:focus-visible,.btn:focus-visible{outline:2px solid var(--accent);outline-offset:3px;border-radius:6px}
+
+  @media(max-width:960px){
+    .hero-grid,.split,.panels{grid-template-columns:minmax(0,1fr);gap:20px}
+    .grid4{grid-template-columns:repeat(2,minmax(0,1fr))}
+    .grid3{grid-template-columns:minmax(0,1fr)}
+  }
+  @media(max-width:640px){
+    .wrap{padding:0 18px}
+    .hero{padding:32px 0 36px}
+    section.part{padding:40px 0}
+    .grid2,.not{grid-template-columns:minmax(0,1fr)}
+    .rows li{grid-template-columns:minmax(0,1fr)}
+    .chips li{font-size:12px;padding:3px 10px}
+    .chiprow{gap:6px 12px}
+    .chiprow .lbl{width:100%;font-size:13px}
+    .chips.flow{gap:6px 20px}
+  }
+  @media(max-width:400px){ .grid4{grid-template-columns:minmax(0,1fr)} }
+  @media(prefers-reduced-motion:reduce){ *{transition:none!important;scroll-behavior:auto!important} }
+"""
+
+HEAD = """<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>{title}</title>
+<meta name="description" content="{desc}">
+<link rel="canonical" href="{url}">
+<link rel="alternate" type="text/markdown" href="{twin}">
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="Agent Action Capsule">
+<meta property="og:title" content="{title}">
+<meta property="og:description" content="{desc}">
+<meta property="og:url" content="{url}">
+<meta property="og:image" content="https://agentactioncapsule.org/og-image.png">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:title" content="{title}">
+<meta name="twitter:description" content="{desc}">
+<meta name="twitter:image" content="https://agentactioncapsule.org/og-image.png">
+<meta name="theme-color" content="#0B0E14">
+<link rel="icon" href="/favicon.ico" sizes="any">
+<link rel="icon" type="image/png" sizes="32x32" href="/favicon-32.png">
+<link rel="apple-touch-icon" href="/apple-touch-icon.png">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=IBM+Plex+Mono:wght@400;500;600&display=swap" rel="stylesheet">
+<style>{css}</style>
+{ld}
+{chrome_head}
+</head>
+<body>
+<!-- Generated by tools/build_docs.py from site-src/{name}.html: edit the source, not this file. -->
+<a class="skip" href="#main">Skip to content</a>
+{nav}
+<main id="main">
+{body}
+</main>
+{footer}
+{chrome_js}
+</body>
+</html>
+"""
+
+
+def twin_path(meta: dict) -> str:
+    return "/index.md" if meta["path"] == "/" else meta["path"] + ".md"
+
+
+def render(name: str, chrome: dict) -> tuple[str, str]:
+    """(output file relative to the repository root, the page's HTML)."""
+    meta, body = load(name)
+    # data blocks the build computes (the drafts table, read from the Datatracker snapshot)
+    body = re.sub(r"<!--data:([a-z-]+)-->", lambda m: chrome["data"][m.group(1)], body)
+    page = HEAD.format(
+        title=html.escape(meta["title"], quote=True), desc=html.escape(meta["description"], quote=True),
+        url=ORIGIN + meta["path"], twin=ORIGIN + twin_path(meta), css=PAGE_CSS, ld=json_ld(meta, body),
+        name=name, body=body.strip(), **{k: v(meta) if callable(v) else v for k, v in chrome.items() if k != "data"},
+    )
+    return meta["out"], page
+
+
+def render_all(chrome: dict) -> list[str]:
+    outs = []
+    for name in PAGES:
+        out, page = render(name, chrome)
+        (ROOT / out).write_text(page, encoding="utf-8")
+        outs.append(out)
+    return outs

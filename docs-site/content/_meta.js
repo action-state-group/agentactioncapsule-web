@@ -1,15 +1,9 @@
 // Sidebar order. The groups and titles are the ones the hand-built docs used (tools/build_docs.py TOC);
-// drafts, spec and notes are pulled from the repositories in docs-sources.json at build time.
+// Nothing is pulled into the sidebar: the drafts link to the Datatracker, specifications and notes to GitHub.
 export default {
   index: "Overview",
-  "-- stories": { type: "separator", title: "Stories" },
-  problem: "The problem",
-  capsule: "The capsule",
-  composition: "Composition",
-  "local-log": "The checkpointed local log",
-  "evidence-layer": "The evidence layer",
   "-- walkthroughs": { type: "separator", title: "Walkthroughs" },
-  "how-it-works": "How it works",
+  "how-it-works": "A record, then a check",
   "how-it-composes": "How it composes",
   "a2a-ap2-example": "A2A + AP2 example",
   "case-study-mesh-llm": "Mesh-LLM",
@@ -24,9 +18,6 @@ export default {
   "-- reference": { type: "separator", title: "Reference" },
   specifications: "Specifications",
   glossary: "Glossary",
-  drafts: "Internet-Drafts",
-  spec: "Profiles, registries and bindings",
-  notes: "Interop and design notes",
   "-- project": { type: "separator", title: "Project" },
   governance: "Governance",
   ip: { title: "Patent posture", href: "/ip" },
