@@ -322,6 +322,8 @@ async function main() {
   const datatracker = existsSync(DATATRACKER) ? JSON.parse(readFileSync(DATATRACKER, "utf8")).drafts || {} : {};
   const provenance = { manifest: relative(ROOT, MANIFEST), pages: [], inputs: [] };
   mkdirSync(CACHE, { recursive: true });
+  // --out exists even when no page is pulled, so a caller that scans it (the CI scans) finds a directory.
+  mkdirSync(OUT, { recursive: true });
   // Mounts that were pulled once and are retired: their directories may linger in a checkout that built
   // before, and Next would build them again, so they go first.
   for (const r of manifest.retiredMounts || []) rmSync(join(OUT, r), { recursive: true, force: true });

@@ -7,7 +7,7 @@
       "ref": "2821c56d40325fecfb767881960083e018b0c249",
       "mounts": [],
       "vectorIndex": {
-        "$comment": "The /docs/conformance tables, run commands and vector excerpts, read from the source at ref by scripts/vector-index.mjs. A sample is the whole lines of the file that hold the JSON value at pointer (the whole file without one). excludeSets: the vector sets of specifications outside the proposal (Steven 2026-12-09, u448), left off the page.",
+        "$comment": "The /docs/conformance tables, run commands and vector excerpts, read from the source at ref by scripts/vector-index.mjs. A sample is the whole lines of the file that hold the JSON value at pointer (the whole file without one). excludeSets: the vector sets of specifications outside the proposal, left off the page.",
         "page": "conformance",
         "index": "VECTORS.md",
         "sets": "scripts/vector_sets.json",

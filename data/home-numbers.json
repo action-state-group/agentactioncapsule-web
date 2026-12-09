@@ -1,12 +1,12 @@
 {
-  "_comment": "Every number the home page shows, in its text or its figures, with where it comes from. tools/check_pages.py fails on a number not listed here; when a local .p80.json snapshot of aaif/project-proposals#80 is present it also checks each #80 quote is in it. source: \"#80\" or a named operator decision.",
+  "_comment": "Every number the home page shows, in its text or its figures, with where it comes from. tools/check_pages.py fails on a number not listed here; when a local .p80.json snapshot of aaif/project-proposals#80 is present it also checks each #80 quote is in it. source: \"#80\" or a dated site design decision.",
   "numbers": {
     "3": {
       "source": "#80",
       "quote": "W3C Verifiable Credentials"
     },
     "5": {
-      "source": "Steven 2026-12-09 (site/_work/aacorg-80-graphical/PLAN.md, the \"Try it in 5 minutes\" button)",
+      "source": "site design decision, 2026-12-09 (the \"Try it in 5 minutes\" button)",
       "quote": "Try it in 5 minutes"
     },
     "40": {

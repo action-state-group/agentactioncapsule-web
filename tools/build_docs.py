@@ -183,7 +183,7 @@ def _posted(d: dict) -> dict | None:
     return DT["drafts"].get(d.get("name") or "")
 
 
-# The footer names four drafts and links to the full set (PM design pass, 2026-11-28: thirteen rows read
+# The footer names four drafts and links to the full set (design pass, 2026-11-28: thirteen rows read
 # as a spec index).
 HOME_DRAFTS = ["draft-mih-scitt-agent-action-capsule", "draft-mih-sato-agent-accountability-composition",
                "draft-mih-scitt-checkpointed-local-log", "draft-mih-agent-evidence-layer"]
