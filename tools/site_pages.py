@@ -118,7 +118,6 @@ PAGE_CSS = """
   .hero{padding:56px 0 48px;border-bottom:1px solid var(--line)}
   .hero-grid{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.05fr);gap:48px;align-items:center}
   .hero.solo .hero-grid{grid-template-columns:minmax(0,1fr)}
-  .eyebrow{font-family:var(--mono);font-size:12px;letter-spacing:1px;text-transform:uppercase;color:var(--accent);margin-bottom:12px}
   .hero h1{font-size:clamp(30px,4.4vw,50px);line-height:1.08;letter-spacing:-1.4px;font-weight:700;max-width:20ch}
   .hero .sub{font-size:clamp(16px,1.5vw,18.5px);color:var(--muted);max-width:52ch;margin:18px 0 0}
   .chiprow{display:flex;flex-wrap:wrap;align-items:center;gap:8px 12px;margin-top:16px}
