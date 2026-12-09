@@ -197,7 +197,7 @@
 <h2>Documentation</h2>
 <a href="/docs/">Overview</a>
 <h2>Walkthroughs</h2>
-<a href="/docs/how-it-works.html">How it works</a>
+<a href="/docs/how-it-works.html">A record, then a check</a>
 <a href="/docs/how-it-composes.html">How it composes</a>
 <a href="/docs/a2a-ap2-example.html">A2A + AP2 example</a>
 <a href="/docs/case-study-mesh-llm.html">Mesh-LLM</a>
@@ -281,7 +281,7 @@ r = verify_receipt(receipt, leaf_entry_hex=leaf,
   <li>The leaf is included under the receipt's signed root. Its tree size and position are authenticated only against a tree head you already trust.</li>
   <li>Optionally, the log has stayed append-only between two tree heads (consistency).</li>
 </ul>
-<p>Why each check exists is in the stories: <a class="ln" href="/docs/capsule.html">the capsule</a> (its id and signature) and <a class="ln" href="/docs/local-log.html">the checkpointed local log</a> (inclusion and consistency).</p>
+<p>Why each check exists is in the stories: <a class="ln" href="/how-it-works#record">the capsule</a> (its id and signature) and <a class="ln" href="/how-it-works#verify">the checkpointed local log</a> (inclusion and consistency).</p>
 
       <!--chrome:next--><div class="next"><a class="p" href="/docs/case-study-mesh-llm.html"><div class="dir">&#8592; Previous</div><div class="ttl">Mesh-LLM</div></a><a class="n" href="/docs/explore.html"><div class="dir">Next &#8594;</div><div class="ttl">Explore a capsule</div></a></div><!--/chrome:next-->
     </article>
@@ -378,7 +378,7 @@ function show(state, result) {
       html += "<tr><td>" + esc(LABEL[c.name] || LABEL2[c.name] || c.name) + '</td><td class="' + esc(c.status) + '">' + esc(c.status) + "</td><td>" +
         (c.findings.length ? c.findings.map((f) => "<code>" + esc(f) + "</code>").join(" ") : "&mdash;") + "</td></tr>";
     }
-    html += '</tbody></table><p class="vb-note">Row names are the Evidence Bundle draft’s names for its checks; <a class="ln" href="/docs/evidence-layer.html">the evidence layer</a> explains the checks.</p>';
+    html += '</tbody></table><p class="vb-note">Row names are the Evidence Bundle draft’s names for its checks; <a class="ln" href="/how-it-works#ask">the evidence layer</a> explains the checks.</p>';
     const bad = result.records.filter((r) => !r.identityOk || r.signature !== "authored");
     if (bad.length) {
       html += '<p class="vb-note">Records without a verified signature: ' +

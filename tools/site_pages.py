@@ -31,7 +31,7 @@ ROOT = pathlib.Path(__file__).resolve().parent.parent
 SRC = ROOT / "site-src"
 ORIGIN = "https://agentactioncapsule.org"
 # Order is the order of the sources' build and of /llms.txt's "Site" section.
-PAGES = ["home"]
+PAGES = ["home", "how-it-works", "why"]
 PROPOSAL_URL = "https://github.com/aaif/project-proposals/issues/80"
 
 # The five repositories of the proposal (aaif/project-proposals#80, "GitHub Repository URL") and the

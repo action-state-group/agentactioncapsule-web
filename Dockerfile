@@ -9,7 +9,7 @@ COPY data/ /src/data/
 # pages served outside the docs build: the docs build reads them for their markdown twin and
 # sitemap entry (their rel=canonical); fragments/ holds sections both builds render
 COPY docs/verify-a-capsule.html /src/docs/verify-a-capsule.html
-COPY index.html ip.html /src/
+COPY index.html how-it-works.html why.html ip.html /src/
 COPY extensions/ /src/extensions/
 COPY profiles/ /src/profiles/
 COPY fragments/ /src/fragments/
@@ -18,7 +18,7 @@ RUN npm run build && node scripts/check-site.mjs --no-git
 
 FROM nginx:alpine
 COPY nginx.conf /etc/nginx/conf.d/default.conf
-COPY index.html ip.html 404.html robots.txt /usr/share/nginx/html/
+COPY index.html how-it-works.html why.html ip.html 404.html robots.txt /usr/share/nginx/html/
 COPY favicon.ico favicon-32.png apple-touch-icon.png icon-192.png og-image.png /usr/share/nginx/html/
 # The docs, then the in-page bundle verifier and its vendored JS, served byte-identical beside them
 # (its Content-Security-Policy blocks every connection, so it stays outside the Next build)

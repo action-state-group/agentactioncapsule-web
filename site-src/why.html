@@ -1,0 +1,80 @@
+<!--meta
+{"title": "Why · Agent Action Capsule", "description": "Why a shared, checkable record of agent actions: today each party holds only its own log. The four questions of one action, the use cases, and why the format cannot belong to one company.", "path": "/why", "out": "why.html", "maxWords": 350, "nav": "why"}
+-->
+<header class="hero" data-part="why">
+  <div class="wrap">
+    <p class="eyebrow">Why</p>
+    <h1>Each party holds only its own log.</h1>
+    <p class="sub">Without a shared format, each party can only hand over its own logs, which the other side cannot check, or both must trust one platform to keep the record for them.</p>
+    <div class="panels">
+      <figure class="panel bad"><figcaption class="plab">Before</figcaption>
+        <img src="/figures/hero-today.svg" width="440" height="300" alt="Today, each company's agent keeps only its own log, the two logs disagree about one order, and neither side can check the other's."></figure>
+      <figure class="panel good"><figcaption class="plab">After</figcaption>
+        <img src="/figures/hero-capsules.svg" width="600" height="300" alt="With capsules, each side seals its own record under its own key, and an auditor chosen later asks both and gets a bundle it can verify, a signed refusal or a recorded absence."></figure>
+    </div>
+  </div>
+</header>
+
+<section class="part" data-part="what" id="questions">
+  <div class="wrap split">
+    <figure class="fig"><img src="/figures/four-questions.svg" width="640" height="420" alt="Accountability for one action splits into four questions, CAN, WHO, WHAT and AUDIT, each answered by its own profile, and a capsule is the first WHAT profile."></figure>
+    <div>
+      <h2>One action, four questions</h2>
+      <p>The composition draft splits accountability for an action into four questions, each answered by its own verifiable profile. The profiles join on a shared action digest and are tested against shared conformance vectors.</p>
+      <p>A capsule is the first WHAT profile. Later implementers can own theirs and test them against the same vectors.</p>
+    </div>
+  </div>
+</section>
+
+<section class="part" data-part="what" id="join">
+  <div class="wrap split">
+    <figure class="fig"><img src="/figures/composition.svg" width="600" height="340" alt="Answers from several parties join on one action digest into one object a third party checks, which shows where they agree, where they disagree and where one side is missing."></figure>
+    <div>
+      <h2>Answers join</h2>
+      <p>Answers from several parties join into one object a third party checks. It shows where they agree, disagree, or one side is missing.</p>
+    </div>
+  </div>
+</section>
+
+<section class="part" data-part="how" id="use-cases">
+  <div class="wrap">
+    <h2>Use cases</h2>
+    <p class="muted">From AAIF's own working groups. Each needs a record of what an agent did that the other party can check.</p>
+    <ul class="grid3">
+      <li class="tile"><span class="d">A buyer's agent negotiates with a seller's agent</span></li>
+      <li class="tile"><span class="d">Procurement across two organizations</span></li>
+      <li class="tile"><span class="d">A consumer's agent buys from a seller's agent</span></li>
+      <li class="tile"><span class="d">A dispute over whether an agent had authority</span></li>
+      <li class="tile"><span class="d">Revoking a retired agent</span></li>
+      <li class="tile"><span class="d">Tracing across agent boundaries</span></li>
+      <li class="tile"><span class="d">Evidence for audit and dispute resolution</span></li>
+      <li class="tile"><span class="d">Delegated multi-agent workflows</span></li>
+      <li class="tile"><span class="d">Inference served by a stranger</span></li>
+    </ul>
+  </div>
+</section>
+
+<section class="part" data-part="how" id="independent">
+  <div class="wrap">
+    <h2>Why it cannot belong to one company</h2>
+    <p>A buyer's agent, a seller's agent and an auditor on different stacks must reach the same result. That holds only if no party to a deal owns the format.</p>
+    <ul class="grid3">
+      <li class="tile"><span class="k">SPECIFICATIONS</span><span class="d">Individual Internet-Drafts, discussed on IETF working-group mailing lists.</span></li>
+      <li class="tile"><span class="k">WITNESSES</span><span class="d">Someone other than the two parties.</span></li>
+      <li class="tile"><span class="k">REFERENCE CODE</span><span class="d">One company's code and vectors are still one party's evidence.</span></li>
+    </ul>
+  </div>
+</section>
+
+<section class="part" data-part="faq" id="faq">
+  <div class="wrap">
+    <h2>FAQ</h2>
+    <div class="faq">
+      <details class="qa"><summary>Why now?</summary><p>Agents can already order and pay across company lines, and the record of what an agent did is still each party's own log, in its own format. Formats harden once platforms ship them. After each has its own audit log, joining two of them takes custom reconciliation for every pair.</p></details>
+      <details class="qa"><summary>Who answers CAN, WHO and AUDIT?</summary><p>Each is its own verifiable profile in the composition draft. The draft names first instances; later implementers can own theirs and test them against the same vectors.</p></details>
+      <details class="qa"><summary>Does it replace AP2 or a commerce protocol's dispute path?</summary><p>No. Where AP2 is in use, a capsule records what happened after the mandate and cites it by digest. It does not replace AP2's dispute path.</p></details>
+      <details class="qa"><summary>Does it score or decide trust?</summary><p>No. It gives a trust decision something to check.</p></details>
+      <details class="qa"><summary>Who runs the witnesses?</summary><p>A witness must be someone other than the two parties. Any SCITT Transparency Service can witness a checkpoint.</p></details>
+    </div>
+  </div>
+</section>

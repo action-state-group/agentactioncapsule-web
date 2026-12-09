@@ -1,0 +1,32 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 560 400" width="560" height="400" role="img" aria-labelledby="cc-t cc-d">
+<title id="cc-t">A capsule: one small signed record of one action</title>
+<desc id="cc-d">A capsule says who acted, under what authority, what was done, and what evidence backs it. It commits to the content by digest, so the content stays private. Its id is the hash of its own bytes, and it is signed under its producer's key. It verifies on its own, with no store and no trust in its producer.</desc>
+<style>
+  text{font-family:Inter,system-ui,-apple-system,'Segoe UI',Roboto,sans-serif;font-size:17px;fill:#0B0E14}
+  .k{font-family:'IBM Plex Mono',ui-monospace,Menlo,monospace;font-size:13px;font-weight:600;letter-spacing:.8px;fill:#3A5BD9}
+  .v{font-size:16px} .mu{fill:#5C6573;font-size:15px}
+  .mono{font-family:'IBM Plex Mono',ui-monospace,Menlo,monospace;font-size:14px;fill:#5C6573}
+  .card{fill:#FFFFFF;stroke:#0B0E14;stroke-width:1.8}
+  .row{stroke:#E3E3DC;stroke-width:1.2}
+  .dg{fill:#EAEEFC}
+  .sig{fill:#E6F2EC;stroke:#127A52;stroke-width:1.5}
+</style>
+<rect class="card" x="6" y="6" width="548" height="330" rx="16"/>
+<text x="28" y="40" style="font-weight:700;font-size:19px">capsule</text>
+<text class="mono" x="532" y="40" text-anchor="end">id = SHA-256 of its own bytes</text>
+<path class="row" d="M6 56H554"/>
+<text class="k" x="28" y="86">WHO ACTED</text><text class="v" x="230" y="86">operator, agent and version</text>
+<path class="row" d="M24 102H536"/>
+<text class="k" x="28" y="130">UNDER WHAT AUTHORITY</text><rect class="dg" x="226" y="112" width="190" height="26" rx="6"/><text class="mono" x="234" y="130">mandate: by digest</text>
+<path class="row" d="M24 148H536"/>
+<text class="k" x="28" y="176">WHAT WAS DONE</text><text class="v" x="230" y="176">the action and its effect</text>
+<path class="row" d="M24 194H536"/>
+<text class="k" x="28" y="222">WHAT BACKS IT</text><rect class="dg" x="226" y="204" width="196" height="26" rx="6"/><text class="mono" x="234" y="222">input: by digest</text>
+<rect class="dg" x="226" y="236" width="196" height="26" rx="6"/><text class="mono" x="234" y="254">output: by digest</text>
+<path class="row" d="M24 274H536"/>
+<rect class="sig" x="24" y="288" width="512" height="34" rx="8"/>
+<path d="M40 299h10v13H40z" fill="#127A52"/><path d="M42 299v-3a3 3 0 0 1 6 0v3" fill="none" stroke="#127A52" stroke-width="1.6"/>
+<text x="60" y="311" style="font-size:16px;font-weight:600;fill:#127A52">signed under its producer's key</text>
+<text class="mu" x="280" y="368" text-anchor="middle">content stays private: only digests are in the record</text>
+<text class="mu" x="280" y="390" text-anchor="middle">verifies on its own: no store, no trust in its producer</text>
+</svg>

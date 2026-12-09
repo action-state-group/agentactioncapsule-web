@@ -18,6 +18,8 @@
                  with the #80 sentence it comes from (and, when a local .p80.json snapshot of #80 is
                  present, that sentence is in it)
   8. words-out   "encrypted" (or "encrypt") appears nowhere on these pages or their figures
+  9. listed      every page is a sitemapPages entry marked site (its twin and llms.txt line), and the
+                 Dockerfile copies it into both the docs build and the served root
 
 Exit 1 on any failure, listing every one.
 """
@@ -149,6 +151,17 @@ def main() -> int:
                                              for s in re.findall(r'src="(/figures/[^"]+\.svg)"', main_html)]:
             if re.search(r"encrypt", text, re.I):
                 fail("words-out", f"{f_name} says \"encrypt\": say signed and digest-committed")
+    # 9. listed
+    site_cfg = json.loads((ROOT / "docs-site" / "site.config.json").read_text(encoding="utf-8"))
+    marked = {p["file"].removeprefix("../") for p in site_cfg.get("sitemapPages", []) if p.get("site")}
+    copies = [l for l in (ROOT / "Dockerfile").read_text(encoding="utf-8").splitlines()
+              if l.startswith("COPY index.html")]
+    for name in site_pages.PAGES:
+        out = site_pages.load(name)[0]["out"]
+        if out not in marked:
+            fail("listed", f"{out} is not a site.config.json sitemapPages entry marked site")
+        if len(copies) != 2 or not all(re.search(rf"(?<![\w-]){re.escape(out)}(?![\w-])", l) for l in copies):
+            fail("listed", f"{out} is not in both Dockerfile COPY lines that start with index.html")
     if failures:
         print(f"check-pages: {len(failures)} failure(s)\n  " + "\n  ".join(failures), file=sys.stderr)
         return 1

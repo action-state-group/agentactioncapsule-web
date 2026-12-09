@@ -282,7 +282,7 @@ CSS = """
 # ---------------------------------------------------------------------------
 TOC = [
     ("Walkthroughs", "Walkthroughs: real examples, slot by slot", [
-        ("how-it-works", "/docs/how-it-works.html", "How it works", "How it works",
+        ("how-it-works", "/docs/how-it-works.html", "A record, then a check", "A record, then a check",
          "Record at the moment of the action; later, someone who wasn't there asks and checks."),
         ("how-it-composes", "/docs/how-it-composes.html", "How it composes", "How it composes",
          "The capsule answers WHAT. CAN, WHO and AUDIT are their own profiles, joined by digest."),
@@ -694,7 +694,7 @@ function show(state, result) {
       html += "<tr><td>" + esc(LABEL[c.name] || LABEL2[c.name] || c.name) + '</td><td class="' + esc(c.status) + '">' + esc(c.status) + "</td><td>" +
         (c.findings.length ? c.findings.map((f) => "<code>" + esc(f) + "</code>").join(" ") : "&mdash;") + "</td></tr>";
     }
-    html += '</tbody></table><p class="vb-note">Row names are the Evidence Bundle draft’s names for its checks; <a class="ln" href="/docs/evidence-layer.html">the evidence layer</a> explains the checks.</p>';
+    html += '</tbody></table><p class="vb-note">Row names are the Evidence Bundle draft’s names for its checks; <a class="ln" href="/how-it-works#ask">the evidence layer</a> explains the checks.</p>';
     const bad = result.records.filter((r) => !r.identityOk || r.signature !== "authored");
     if (bad.length) {
       html += '<p class="vb-note">Records without a verified signature: ' +
@@ -818,7 +818,7 @@ r = verify_receipt(receipt, leaf_entry_hex=leaf,
   <li>The leaf is included under the receipt's signed root. Its tree size and position are authenticated only against a tree head you already trust.</li>
   <li>Optionally, the log has stayed append-only between two tree heads (consistency).</li>
 </ul>
-<p>Why each check exists is in the stories: <a class="ln" href="/docs/capsule.html">the capsule</a> (its id and signature) and <a class="ln" href="/docs/local-log.html">the checkpointed local log</a> (inclusion and consistency).</p>
+<p>Why each check exists is in the stories: <a class="ln" href="/how-it-works#record">the capsule</a> (its id and signature) and <a class="ln" href="/how-it-works#verify">the checkpointed local log</a> (inclusion and consistency).</p>
 """,
 )
 

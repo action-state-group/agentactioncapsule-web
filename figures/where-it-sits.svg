@@ -1,0 +1,33 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 600 300" width="600" height="300" role="img" aria-labelledby="ws-t ws-d">
+<title id="ws-t">Where it sits: beside the harness, blocking nothing</title>
+<desc id="ws-d">The model decides and the agent harness acts. Agent Action Capsule sits beside the harness, through a hook such as a tool wrapper, a callback or a gateway hook, and seals a record of each action the harness hands it. It does not run the agent, hold policy or block anything, so it works with any model, harness or framework.</desc>
+<style>
+  text{font-family:Inter,system-ui,-apple-system,'Segoe UI',Roboto,sans-serif;font-size:17px;fill:#0B0E14}
+  .hd{font-weight:600} .mu{fill:#5C6573;font-size:14.5px}
+  .lab{font-family:'IBM Plex Mono',ui-monospace,Menlo,monospace;font-size:12.5px;font-weight:600;letter-spacing:.8px;fill:#127A52}
+  .box{fill:#FFFFFF;stroke:#8A919C;stroke-width:1.5}
+  .cap{fill:#E6F2EC;stroke:#127A52;stroke-width:1.5}
+  .ln{stroke:#0B0E14;stroke-width:1.5;fill:none}
+  .hk{stroke:#127A52;stroke-width:1.5;fill:none;stroke-dasharray:5 4}
+</style>
+<defs><marker id="ws-a" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0 0L10 5L0 10z" fill="#0B0E14"/></marker>
+<marker id="ws-g" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0 0L10 5L0 10z" fill="#127A52"/></marker></defs>
+<rect class="box" x="8" y="24" width="160" height="70" rx="10"/>
+<text class="hd" x="88" y="54" text-anchor="middle">Model</text>
+<text class="mu" x="88" y="76" text-anchor="middle">decides</text>
+<path class="ln" d="M170 59H214" marker-end="url(#ws-a)"/>
+<rect class="box" x="220" y="24" width="160" height="70" rx="10"/>
+<text class="hd" x="300" y="54" text-anchor="middle">Harness</text>
+<text class="mu" x="300" y="76" text-anchor="middle">acts</text>
+<path class="ln" d="M382 59H426" marker-end="url(#ws-a)"/>
+<rect class="box" x="432" y="24" width="160" height="70" rx="10"/>
+<text class="hd" x="512" y="54" text-anchor="middle">The action</text>
+<text class="mu" x="512" y="76" text-anchor="middle">tool call, order</text>
+<path class="hk" d="M300 96V150" marker-end="url(#ws-g)"/>
+<text class="mu" x="312" y="128">hook: tool wrapper, callback, gateway</text>
+<rect class="cap" x="160" y="156" width="280" height="70" rx="10"/>
+<text class="lab" x="300" y="182" text-anchor="middle">RECORD, BESIDE THE HARNESS</text>
+<text class="hd" x="300" y="208" text-anchor="middle">seals a capsule per action</text>
+<text class="mu" x="300" y="258" text-anchor="middle">runs no agent, holds no policy, blocks nothing</text>
+<text class="mu" x="300" y="282" text-anchor="middle">works with any model, harness or framework</text>
+</svg>

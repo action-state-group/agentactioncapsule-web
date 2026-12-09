@@ -2,14 +2,8 @@
 // drafts, spec and notes are pulled from the repositories in docs-sources.json at build time.
 export default {
   index: "Overview",
-  "-- stories": { type: "separator", title: "Stories" },
-  problem: "The problem",
-  capsule: "The capsule",
-  composition: "Composition",
-  "local-log": "The checkpointed local log",
-  "evidence-layer": "The evidence layer",
   "-- walkthroughs": { type: "separator", title: "Walkthroughs" },
-  "how-it-works": "How it works",
+  "how-it-works": "A record, then a check",
   "how-it-composes": "How it composes",
   "a2a-ap2-example": "A2A + AP2 example",
   "case-study-mesh-llm": "Mesh-LLM",
