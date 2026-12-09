@@ -1,0 +1,476 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Attacks · Agent Action Capsule</title>
+<meta name="description" content="Six ways to cheat with agent records, what the record does about each, and the conformance vector that shows the attempt failing. Plus what it does not close.">
+<link rel="canonical" href="https://agentactioncapsule.org/attacks">
+<link rel="alternate" type="text/markdown" href="https://agentactioncapsule.org/attacks.md">
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="Agent Action Capsule">
+<meta property="og:title" content="Attacks · Agent Action Capsule">
+<meta property="og:description" content="Six ways to cheat with agent records, what the record does about each, and the conformance vector that shows the attempt failing. Plus what it does not close.">
+<meta property="og:url" content="https://agentactioncapsule.org/attacks">
+<meta property="og:image" content="https://agentactioncapsule.org/og-image.png">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:title" content="Attacks · Agent Action Capsule">
+<meta name="twitter:description" content="Six ways to cheat with agent records, what the record does about each, and the conformance vector that shows the attempt failing. Plus what it does not close.">
+<meta name="twitter:image" content="https://agentactioncapsule.org/og-image.png">
+<meta name="theme-color" content="#0B0E14">
+<link rel="icon" href="/favicon.ico" sizes="any">
+<link rel="icon" type="image/png" sizes="32x32" href="/favicon-32.png">
+<link rel="apple-touch-icon" href="/apple-touch-icon.png">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=IBM+Plex+Mono:wght@400;500;600&display=swap" rel="stylesheet">
+<style>
+  :root{
+    --ink:#0B0E14; --ink-2:#161B25; --paper:#FCFCFA; --paper-2:#F4F4F0;
+    --line:#E3E3DC; --line-2:#2A313F;
+    --muted:#5C6573; --muted-2:#6B7280;
+    --accent:#3A5BD9; --accent-soft:#EAEEFC;
+    --verify:#127A52; --verify-soft:#E6F2EC;
+    --warn:#9A5B00; --warn-soft:#FBF1E1;
+    --mono:'IBM Plex Mono',ui-monospace,SFMono-Regular,Menlo,monospace;
+    --ease:cubic-bezier(.23,1,.32,1);
+  }
+  *{margin:0;padding:0;box-sizing:border-box}
+  html{scroll-behavior:smooth}
+  body{font-family:'Inter',system-ui,sans-serif;background:var(--paper);color:var(--ink);line-height:1.6;-webkit-font-smoothing:antialiased}
+  a{color:inherit}
+  .skip{position:absolute;left:8px;top:-48px;z-index:100;background:var(--ink);color:var(--paper);padding:9px 16px;border-radius:8px;text-decoration:none;transition:top 160ms var(--ease)}
+  .skip:focus{top:8px}
+  .wrap{max-width:1140px;margin:0 auto;padding:0 32px}
+  code{font-family:var(--mono);font-size:.88em;background:var(--paper-2);border:1px solid var(--line);border-radius:5px;padding:1px 6px;overflow-wrap:anywhere}
+  h1,h2,h3{text-wrap:balance} p,li{text-wrap:pretty}
+  a.ln{color:var(--accent);text-decoration:none;font-weight:500}
+  a.ln:hover{text-decoration:underline}
+
+  /* page head: Why */
+  .hero{padding:56px 0 48px;border-bottom:1px solid var(--line)}
+  .hero-grid{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.05fr);gap:48px;align-items:center}
+  .hero.solo .hero-grid{grid-template-columns:minmax(0,1fr)}
+  .eyebrow{font-family:var(--mono);font-size:12px;letter-spacing:1px;text-transform:uppercase;color:var(--accent);margin-bottom:12px}
+  .hero h1{font-size:clamp(30px,4.4vw,50px);line-height:1.08;letter-spacing:-1.4px;font-weight:700;max-width:20ch}
+  .hero .sub{font-size:clamp(16px,1.5vw,18.5px);color:var(--muted);max-width:52ch;margin:18px 0 0}
+  .chiprow{display:flex;flex-wrap:wrap;align-items:center;gap:8px 12px;margin-top:16px}
+  .chiprow .lbl{color:var(--muted);font-size:14px;font-weight:500;min-width:7.5em}
+  .chips{display:flex;flex-wrap:wrap;gap:8px;list-style:none;margin:0;align-items:center}
+  .chips li{font-family:var(--mono);font-size:13px;font-weight:600;letter-spacing:.5px;border:1.5px solid var(--ink);border-radius:999px;padding:4px 12px;background:#fff}
+  .chips li.on{background:var(--accent);border-color:var(--accent);color:#fff}
+  .chips.flow{gap:8px 22px}
+  .chips.flow li{position:relative}
+  .chips.flow li+li::before{content:"\2192";position:absolute;left:-16px;top:50%;transform:translateY(-52%);color:var(--muted-2);font-weight:400}
+  .ctas{display:flex;gap:12px;flex-wrap:wrap;margin-top:26px}
+  .btn{display:inline-block;text-decoration:none;font-weight:600;font-size:15px;padding:11px 18px;border-radius:9px;border:1px solid var(--ink);transition:transform 160ms var(--ease),background-color 160ms var(--ease)}
+  .btn:active{transform:scale(.97)}
+  .btn.p{background:var(--ink);color:var(--paper)} .btn.p:hover{background:var(--ink-2)}
+  .btn.s{background:transparent;color:var(--ink)} .btn.s:hover{background:var(--paper-2)}
+
+  /* figures */
+  figure.fig{margin:0;border:1px solid var(--line);border-radius:14px;background:#fff;padding:14px}
+  figure.fig img{display:block;width:100%;height:auto}
+  figure.fig figcaption{font-size:13.5px;color:var(--muted);margin-top:10px;max-width:64ch}
+  .fig-wide{margin-top:26px}
+  .panels{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.35fr);gap:24px;margin-top:34px;align-items:stretch}
+  .panel{border-radius:14px;padding:16px 18px 18px;margin:0}
+  .panel img{display:block;width:100%;height:auto;margin-top:8px}
+  .panel .plab{font-family:var(--mono);font-size:12.5px;font-weight:600;letter-spacing:1px;text-transform:uppercase}
+  .panel figcaption{font-size:14.5px;margin-top:10px;max-width:60ch}
+  .panel.bad{background:#FEF3F2;border:1.5px solid #F6D0CB} .panel.bad .plab{color:#B42318}
+  .panel.good{background:#F1F8F4;border:1.5px solid #C4E3D3} .panel.good .plab{color:var(--verify)}
+  .panel.good b{color:var(--verify)}
+  .panel .pcap{font-size:14.5px;margin-top:10px;max-width:60ch}
+
+  /* sections */
+  section.part{padding:56px 0;border-bottom:1px solid var(--line)}
+  section.part h2{font-size:clamp(23px,2.4vw,30px);letter-spacing:-0.5px;line-height:1.2;font-weight:700;margin-bottom:10px}
+  section.part h3{font-size:17px;font-weight:600;margin:0 0 6px;letter-spacing:-0.2px}
+  section.part p{max-width:66ch;margin-bottom:12px}
+  .lead{font-size:17.5px;max-width:64ch}
+  .muted{color:var(--muted)}
+  .grid4{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:14px;list-style:none;margin-top:22px}
+  .grid3{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:14px;list-style:none;margin-top:22px}
+  .grid2{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:14px;list-style:none;margin-top:22px}
+  .tile{border:1px solid var(--line);border-radius:12px;background:#fff;padding:16px 16px 14px;display:flex;flex-direction:column;gap:6px}
+  .tile .k{font-family:var(--mono);font-size:13px;font-weight:600;letter-spacing:.8px;color:var(--accent)}
+  .tile .d{font-size:15px}
+  .tile .r{font-family:var(--mono);font-size:12px;color:var(--muted);margin-top:auto;padding-top:6px;overflow-wrap:anywhere}
+  .tile.on{border-color:var(--accent);background:var(--accent-soft)}
+  .tile svg{width:28px;height:28px;flex-shrink:0}
+  .badges{display:flex;flex-wrap:wrap;gap:8px;list-style:none;margin:16px 0 0}
+  .badges li{font-family:var(--mono);font-size:12.5px;border:1px solid var(--line);background:var(--paper-2);border-radius:6px;padding:3px 9px}
+  .rows{list-style:none;margin-top:18px;border-top:1px solid var(--line);max-width:860px}
+  .rows li{display:grid;grid-template-columns:minmax(150px,.9fr) minmax(0,2fr);gap:4px 20px;padding:11px 0;border-bottom:1px solid var(--line);font-size:15px;align-items:baseline}
+  .rows li>:first-child{font-weight:600}
+  .rows .muted{font-size:14px}
+  .not{list-style:none;margin-top:14px;display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:6px 28px;max-width:860px}
+  .not li{padding-left:22px;position:relative;font-size:15px}
+  .not li::before{content:"\2715";position:absolute;left:0;color:var(--muted-2);font-size:13px;top:1px}
+  .split{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:40px;align-items:start}
+  .ans{border-left:3px solid var(--accent);padding-left:14px}
+  .ans.ok{border-color:var(--verify)} .ans.warn{border-color:var(--warn)}
+  pre.term{background:var(--ink);color:#E8ECF4;border-radius:12px;padding:16px 18px;overflow-x:auto;font-family:var(--mono);font-size:13px;line-height:1.65;margin:12px 0 0;white-space:pre}
+  pre.term .ok{color:#54D08A;font-weight:600} pre.term .c{color:#7E8AA0}
+
+  /* attacks */
+  .attack{padding:20px 0;border-top:1px solid var(--line);max-width:860px}
+  .attack h3{margin-bottom:4px}
+  .attack .vec{font-size:14px;color:var(--muted);margin-top:6px}
+  .attack .vec code{font-size:12px}
+  .tag{display:inline-block;font-family:var(--mono);font-size:11.5px;letter-spacing:.5px;text-transform:uppercase;border-radius:5px;padding:1px 7px;margin-left:6px;vertical-align:2px}
+  .tag.full{background:var(--verify-soft);color:var(--verify)}
+  .tag.part{background:var(--warn-soft);color:var(--warn)}
+  .tag.none{background:var(--paper-2);color:var(--muted)}
+
+  /* FAQ */
+  .faq{max-width:780px;margin-top:14px;border-top:1px solid var(--line)}
+  details.qa{border-bottom:1px solid var(--line)}
+  details.qa summary{cursor:pointer;list-style:none;padding:14px 28px 14px 0;font-weight:600;font-size:16px;position:relative}
+  details.qa summary::-webkit-details-marker{display:none}
+  details.qa summary::after{content:"+";position:absolute;right:4px;top:12px;font-weight:400;font-size:20px;color:var(--muted)}
+  details.qa[open] summary::after{content:"\2212"}
+  details.qa p{padding:0 0 14px;color:var(--muted);max-width:68ch}
+  details.qa summary:focus-visible,a:focus-visible,.btn:focus-visible{outline:2px solid var(--accent);outline-offset:3px;border-radius:6px}
+
+  @media(max-width:960px){
+    .hero-grid,.split,.panels{grid-template-columns:minmax(0,1fr);gap:20px}
+    .grid4{grid-template-columns:repeat(2,minmax(0,1fr))}
+    .grid3{grid-template-columns:minmax(0,1fr)}
+  }
+  @media(max-width:640px){
+    .wrap{padding:0 18px}
+    .hero{padding:32px 0 36px}
+    section.part{padding:40px 0}
+    .grid2,.not{grid-template-columns:minmax(0,1fr)}
+    .rows li{grid-template-columns:minmax(0,1fr)}
+    .chips li{font-size:12px;padding:3px 10px}
+    .chiprow{gap:6px 12px}
+    .chiprow .lbl{width:100%;font-size:13px}
+    .chips.flow{gap:6px 20px}
+  }
+  @media(max-width:400px){ .grid4{grid-template-columns:minmax(0,1fr)} }
+  @media(prefers-reduced-motion:reduce){ *{transition:none!important;scroll-behavior:auto!important} }
+</style>
+<script type="application/ld+json">
+{
+ "@context": "https://schema.org",
+ "@type": "FAQPage",
+ "url": "https://agentactioncapsule.org/attacks",
+ "mainEntity": [
+  {
+   "@type": "Question",
+   "name": "What does \"partly covered\" mean?",
+   "acceptedAnswer": {
+    "@type": "Answer",
+    "text": "The record's defence is specified, but the vectors test only part of it. The page says which part has no vector yet."
+   }
+  },
+  {
+   "@type": "Question",
+   "name": "Can a valid record still be wrong?",
+   "acceptedAnswer": {
+    "@type": "Answer",
+    "text": "Yes. A valid record can still carry an inaccurate claim. A check shows the record is intact and signed, not that the event happened."
+   }
+  },
+  {
+   "@type": "Question",
+   "name": "Who decides which keys and witnesses count?",
+   "acceptedAnswer": {
+    "@type": "Answer",
+    "text": "The verifier's own trust policy. A record signed under a key the policy does not accept fails."
+   }
+  },
+  {
+   "@type": "Question",
+   "name": "Does a refusal count as a failure?",
+   "acceptedAnswer": {
+    "@type": "Answer",
+    "text": "No. A signed refusal is a valid answer to a request, and it is a record that the holder said no."
+   }
+  },
+  {
+   "@type": "Question",
+   "name": "Where do I run these checks?",
+   "acceptedAnswer": {
+    "@type": "Answer",
+    "text": "Offline, with the verifiers in Python, TypeScript, Go or Rust, against the same conformance vectors."
+   }
+  }
+ ]
+}
+</script>
+<script type="application/ld+json">
+{
+ "@context": "https://schema.org",
+ "@graph": [
+  {
+   "@type": "SoftwareSourceCode",
+   "name": "capsule-evidence",
+   "codeRepository": "https://github.com/action-state-group/capsule-evidence",
+   "license": "https://spdx.org/licenses/Apache-2.0.html",
+   "description": "Agent Action Capsule: RECORD, ASK (the store library) and SHOW (a viewer).",
+   "isPartOf": {
+    "@type": "CreativeWork",
+    "name": "Agent Action Capsule",
+    "url": "https://agentactioncapsule.org/"
+   }
+  },
+  {
+   "@type": "SoftwareSourceCode",
+   "name": "agent-action-capsule",
+   "codeRepository": "https://github.com/action-state-group/agent-action-capsule",
+   "license": "https://spdx.org/licenses/BSD-3-Clause.html",
+   "description": "Agent Action Capsule: ASK (the Evidence Request) and VERIFY (verifiers, conformance vectors).",
+   "isPartOf": {
+    "@type": "CreativeWork",
+    "name": "Agent Action Capsule",
+    "url": "https://agentactioncapsule.org/"
+   }
+  },
+  {
+   "@type": "SoftwareSourceCode",
+   "name": "checkpointed-local-log",
+   "codeRepository": "https://github.com/action-state-group/checkpointed-local-log",
+   "license": "https://spdx.org/licenses/Apache-2.0.html",
+   "description": "Agent Action Capsule: VERIFY (an append-only log whose signed checkpoints go to witnesses).",
+   "isPartOf": {
+    "@type": "CreativeWork",
+    "name": "Agent Action Capsule",
+    "url": "https://agentactioncapsule.org/"
+   }
+  },
+  {
+   "@type": "SoftwareSourceCode",
+   "name": "scitt-cose",
+   "codeRepository": "https://github.com/action-state-group/scitt-cose",
+   "license": "https://spdx.org/licenses/Apache-2.0.html",
+   "description": "Agent Action Capsule: VERIFY (COSE receipts) and SHOW (a viewer).",
+   "isPartOf": {
+    "@type": "CreativeWork",
+    "name": "Agent Action Capsule",
+    "url": "https://agentactioncapsule.org/"
+   }
+  },
+  {
+   "@type": "SoftwareSourceCode",
+   "name": "scitt-payload-binding",
+   "codeRepository": "https://github.com/action-state-group/scitt-payload-binding",
+   "license": "https://spdx.org/licenses/BSD-3-Clause.html",
+   "description": "Agent Action Capsule: VERIFY (payload binding).",
+   "isPartOf": {
+    "@type": "CreativeWork",
+    "name": "Agent Action Capsule",
+    "url": "https://agentactioncapsule.org/"
+   }
+  }
+ ]
+}
+</script>
+<!--chrome:head--><script>document.documentElement.className+=' js';</script>
+<style>
+  /* shared chrome (tools/build_docs.py) */
+  nav{position:sticky;top:0;z-index:50;background:rgba(252,252,250,0.92);backdrop-filter:blur(10px);border-bottom:1px solid var(--line)}
+  .nav-in{max-width:1140px;margin:0 auto;padding:14px 32px;display:flex;align-items:center;justify-content:space-between;gap:18px}
+  .brand{display:flex;align-items:center;gap:10px;font-weight:600;font-size:15px;letter-spacing:-0.2px;text-decoration:none;color:var(--ink);white-space:nowrap}
+  .brand .glyph{width:22px;height:22px;border:1.5px solid var(--ink);border-radius:5px;position:relative;flex-shrink:0}
+  .brand .glyph::after{content:'';position:absolute;inset:4px;border-left:1.5px solid var(--accent);border-bottom:1.5px solid var(--accent);transform:rotate(-45deg) translate(1px,-1px)}
+  .nav-links{display:flex;gap:22px;align-items:center}
+  .nav-links a{font-size:13.5px;color:var(--muted);text-decoration:none;transition:color .15s;white-space:nowrap}
+  .nav-links a:hover{color:var(--ink)}
+  .nav-links a.active{color:var(--ink);font-weight:600}
+  .nav-ghost{font-family:var(--mono);font-size:13px;border:1px solid var(--line);padding:7px 14px;border-radius:7px;color:var(--ink)!important}
+  .nav-ghost:hover{border-color:var(--ink)}
+  .nav-toggle{display:none;align-items:center;gap:8px;font:inherit;font-size:13.5px;color:var(--ink);background:transparent;border:1px solid var(--line);border-radius:7px;padding:6px 12px;cursor:pointer}
+  .nav-toggle .bars{width:14px;height:10px;border-top:1.5px solid currentColor;border-bottom:1.5px solid currentColor;position:relative}
+  .nav-toggle .bars::after{content:'';position:absolute;left:0;right:0;top:3.5px;border-top:1.5px solid currentColor}
+  .side-d{position:sticky;top:78px;align-self:start;max-height:calc(100vh - 96px);overflow-y:auto}
+  .side-d>summary{display:none}
+  .side-d .side{position:static;max-height:none;overflow:visible;background:none;border:none;backdrop-filter:none;padding:0}
+  .side h2{font-weight:700;line-height:inherit;padding:0;border:0;margin-top:0;font-family:var(--mono);font-size:11px;letter-spacing:1px;text-transform:uppercase;color:var(--muted-2);margin:20px 0 10px}
+  .side h2:first-child{margin-top:0}
+  .side a{display:block;font-size:14px;color:var(--muted);text-decoration:none;padding:5px 0 5px 12px;border-left:2px solid var(--line);transition:color 120ms cubic-bezier(.23,1,.32,1),border-color 120ms cubic-bezier(.23,1,.32,1)}
+  .side a:hover{color:var(--ink);border-left-color:var(--muted-2)}
+  .side a.active{color:var(--accent);border-left-color:var(--accent);font-weight:600}
+  .next{display:flex;justify-content:space-between;gap:16px;margin-top:48px;padding-top:24px;border-top:1px solid var(--line);flex-wrap:wrap}
+  .next a{flex:1;min-width:200px;border:1px solid var(--line);border-radius:12px;padding:16px 18px;text-decoration:none;transition:border-color .15s}
+  .next a:hover{border-color:var(--ink)}
+  .next .dir{font-family:var(--mono);font-size:11px;letter-spacing:1px;text-transform:uppercase;color:var(--muted-2);margin-bottom:5px}
+  .next .ttl{font-size:15px;font-weight:600;color:var(--ink)}
+  .next a.n{text-align:right}
+  footer{padding:48px 0 56px;border-top:1px solid var(--line)}
+  .foot-in{display:flex;justify-content:space-between;gap:24px;flex-wrap:wrap;align-items:flex-start}
+  .foot-brand{max-width:38ch}
+  .foot-brand p{font-size:13px;color:var(--muted);margin-top:12px}
+  .foot-cols{display:flex;gap:48px;flex-wrap:wrap}
+  .foot-col h2{font-weight:700;line-height:inherit;padding:0;border:0;margin-top:0;font-family:var(--mono);font-size:11px;letter-spacing:1px;text-transform:uppercase;color:var(--muted-2);margin-bottom:14px}
+  .foot-col a{display:block;font-size:13.5px;color:var(--muted);text-decoration:none;margin-bottom:9px}
+  .foot-col a:hover{color:var(--ink)}
+  .foot-note{margin-top:40px;padding-top:24px;border-top:1px solid var(--line);font-size:12.5px;color:var(--muted-2);font-family:var(--mono)}
+  @media(max-width:900px){
+    .docs{grid-template-columns:1fr;gap:20px}
+    .side-d{position:static;max-height:none;overflow:visible;border:1px solid var(--line);border-radius:10px;padding:0 14px}
+    .side-d>summary{display:block;cursor:pointer;padding:11px 0;font-family:var(--mono);font-size:12px;letter-spacing:1px;text-transform:uppercase;color:var(--muted)}
+    .side-d .side{display:flex;flex-wrap:wrap;gap:6px 16px;padding-bottom:14px}
+    .side-d .side h2{font-weight:700;line-height:inherit;padding:0;border:0;margin-top:0;width:100%;margin:8px 0 2px}
+    .side-d .side a{border-left:none;padding:3px 0}
+  }
+  @media(max-width:860px){
+    .nav-in{padding:12px 16px;flex-wrap:wrap;gap:10px}
+    .nav-links{flex-wrap:wrap;gap:6px 16px;overflow:visible}
+    html.js .nav-toggle{display:inline-flex}
+    html.js .nav-links{display:none;width:100%;flex-direction:column;align-items:stretch;gap:0;padding:4px 0 8px}
+    html.js .nav-links.open{display:flex}
+    html.js .nav-links a{display:block;padding:10px 0;font-size:15px}
+    html.js .nav-links a:not(.nav-ghost){display:block}
+    html.js .nav-ghost{border:none;padding:10px 0;font-family:inherit;font-size:15px}
+  }
+  @media(max-width:560px){ .wrap{padding-left:16px;padding-right:16px} footer{padding:36px 0 44px} .foot-cols{gap:28px} }
+</style><!--/chrome:head-->
+</head>
+<body>
+<!-- Generated by tools/build_docs.py from site-src/attacks.html: edit the source, not this file. -->
+<a class="skip" href="#main">Skip to content</a>
+<!--chrome:nav--><nav aria-label="Site">
+  <div class="nav-in">
+    <a class="brand" href="/"><span class="glyph"></span> Agent Action Capsule</a>
+    <button class="nav-toggle" type="button" aria-expanded="false" aria-controls="nav-links"><span class="bars" aria-hidden="true"></span>Menu</button>
+    <div class="nav-links" id="nav-links">
+      <a href="/how-it-works">How it works</a>
+      <a href="/why">Why</a>
+      <a class="active" href="/attacks">Attacks</a>
+      <a href="/try">Try it</a>
+      <a href="/docs/specifications.html">Specifications</a>
+      <a href="/docs/implementations.html">Implementations</a>
+      <a class="nav-ghost" href="https://github.com/action-state-group">Source &#x2197;</a>
+    </div>
+  </div>
+</nav><!--/chrome:nav-->
+<main id="main">
+<header class="hero" data-part="why">
+  <div class="wrap">
+    <p class="eyebrow">Attacks</p>
+    <h1>Six ways to cheat, and what the record does.</h1>
+    <p class="sub">Each attempt meets a check anyone can rerun; a conformance vector shows it failing, and the page says where one is missing.</p>
+    <div class="grid3 fig-wide">
+      <figure class="fig"><img src="/figures/attack-fake-receipt.svg" width="300" height="150" alt="A forged signature or a receipt from an unlisted witness fails the signature check."></figure>
+      <figure class="fig"><img src="/figures/attack-replay.svg" width="300" height="150" alt="An old answer sent again for a new request fails because it is bound to another request."></figure>
+      <figure class="fig"><img src="/figures/attack-refuse-to-show.svg" width="300" height="150" alt="When the holder says no, the refusal is signed with its reason and stays on record."></figure>
+      <figure class="fig"><img src="/figures/attack-rewrite-history.svg" width="300" height="150" alt="Editing an earlier record after sealing breaks its id and the log's consistency proof."></figure>
+      <figure class="fig"><img src="/figures/attack-different-story.svg" width="300" height="150" alt="A log that later shows another history is caught against the signed head a reader kept."></figure>
+      <figure class="fig"><img src="/figures/attack-check-never-ran.svg" width="300" height="150" alt="A grade or report with nothing behind it is reported as not established, never as a pass."></figure>
+    </div>
+  </div>
+</header>
+
+<section class="part" data-part="what" id="each">
+  <div class="wrap">
+    <h2>Each attack, with its vector</h2>
+    <p class="muted">Vectors are in agent-action-capsule at commit <code>4aed61ed9b4bc492414b11c300791631dbf6ed7c</code>.</p>
+    <div class="attack" id="fake-receipt">
+      <div><h3>Fake receipt<span class="tag full">vector</span></h3><p>A forged or altered signature fails, and so does a witness receipt signed by a key the verifier's policy does not list.</p><p class="vec"><a class="ln" href="https://github.com/action-state-group/agent-action-capsule/blob/4aed61ed9b4bc492414b11c300791631dbf6ed7c/vectors/anchor-witness-v1/vectors.json"><code>vectors/anchor-witness-v1/vectors.json</code></a> case <code>signature-tampered</code>: FAIL<br><a class="ln" href="https://github.com/action-state-group/agent-action-capsule/blob/4aed61ed9b4bc492414b11c300791631dbf6ed7c/vectors/producer-envelope/bad-signature/expected.json"><code>vectors/producer-envelope/bad-signature/expected.json</code></a>: envelope_signature_invalid</p></div>
+    </div>
+    <div class="attack" id="replay">
+      <div><h3>Replay<span class="tag full">vector</span></h3><p>Each answer is bound to the digest of the request it answers, so a genuine answer to one request does not answer another.</p><p class="vec"><a class="ln" href="https://github.com/action-state-group/agent-action-capsule/blob/4aed61ed9b4bc492414b11c300791631dbf6ed7c/vectors/evidence-request/carriage.json"><code>vectors/evidence-request/carriage.json</code></a> case <code>neg-bind-envelope-other-request</code>: does not answer<br><a class="ln" href="https://github.com/action-state-group/agent-action-capsule/blob/4aed61ed9b4bc492414b11c300791631dbf6ed7c/vectors/adapters/nostr-mailbox/vectors.json"><code>vectors/adapters/nostr-mailbox/vectors.json</code></a> case <code>mailbox-envelope-replayed</code>: request_binding FAIL</p></div>
+    </div>
+    <div class="attack" id="refuse-to-show">
+      <div><h3>Refuse to show<span class="tag full">vector</span></h3><p>A refusal is signed by the party that refused, with its reason, so the refusal is itself a record; an unsigned or altered one is not.</p><p class="vec"><a class="ln" href="https://github.com/action-state-group/agent-action-capsule/blob/4aed61ed9b4bc492414b11c300791631dbf6ed7c/vectors/evidence-request/refusal.json"><code>vectors/evidence-request/refusal.json</code></a> case <code>pos-reason-policy_declined</code>: valid<br><a class="ln" href="https://github.com/action-state-group/agent-action-capsule/blob/4aed61ed9b4bc492414b11c300791631dbf6ed7c/vectors/evidence-request/refusal.json"><code>vectors/evidence-request/refusal.json</code></a> case <code>neg-unsigned</code>: invalid</p></div>
+    </div>
+    <div class="attack" id="rewrite-history">
+      <div><h3>Rewrite history<span class="tag full">vector</span></h3><p>Changing a sealed record changes its id, and a log's consistency proof fails if an earlier entry changed.</p><p class="vec"><a class="ln" href="https://github.com/action-state-group/agent-action-capsule/blob/4aed61ed9b4bc492414b11c300791631dbf6ed7c/vectors/capsule/neg-v4-chain-tampered/expected.json"><code>vectors/capsule/neg-v4-chain-tampered/expected.json</code></a>: capsule_id_mismatch<br><a class="ln" href="https://github.com/action-state-group/agent-action-capsule/blob/4aed61ed9b4bc492414b11c300791631dbf6ed7c/vectors/checkpoint-consistency/vectors.json"><code>vectors/checkpoint-consistency/vectors.json</code></a> case <code>neg-witness-tampered</code>: fail</p></div>
+    </div>
+    <div class="attack" id="different-story">
+      <div><h3>Tell each reader a different story<span class="tag part">partly covered</span></h3><p>A reader that keeps the signed checkpoint it saw catches a log that later shows another history of the same size. No vector yet shows two readers comparing the checkpoints they were each shown.</p><p class="vec"><a class="ln" href="https://github.com/action-state-group/agent-action-capsule/blob/4aed61ed9b4bc492414b11c300791631dbf6ed7c/vectors/checkpoint-consistency/vectors.json"><code>vectors/checkpoint-consistency/vectors.json</code></a> case <code>neg-same-size-root-differs</code>: fail</p></div>
+    </div>
+    <div class="attack" id="check-never-ran">
+      <div><h3>Pass off a check that never ran<span class="tag part">partly covered</span></h3><p>A verifier reports what it checked itself: a cited grade with nothing behind it is not established, never a pass. A bundle's own verification report counts only as producer self-report; no vector yet covers that label.</p><p class="vec"><a class="ln" href="https://github.com/action-state-group/agent-action-capsule/blob/4aed61ed9b4bc492414b11c300791631dbf6ed7c/vectors/interop/ran_under/neg-ran-under-grade-absent/expected.json"><code>vectors/interop/ran_under/neg-ran-under-grade-absent/expected.json</code></a>: not_established</p></div>
+    </div>
+  </div>
+</section>
+
+<section class="part" data-part="how" id="not-closed">
+  <div class="wrap split">
+    <figure class="fig" style="max-width:380px"><img src="/figures/attack-not-closed.svg" width="300" height="150" alt="Two owners who collude, or a deal never recorded, leave nothing for a check to catch."></figure>
+    <div>
+      <h2>Not closed</h2>
+      <p>Two owners who collude can sign the same false record, and a deal never recorded leaves nothing to check. A signature shows who said something, not that it is true.</p>
+      <p><a class="ln" href="/docs/conformance">Run the vectors yourself &rarr;</a></p>
+    </div>
+  </div>
+</section>
+
+<section class="part" data-part="faq" id="faq">
+  <div class="wrap">
+    <h2>FAQ</h2>
+    <div class="faq">
+      <details class="qa"><summary>What does "partly covered" mean?</summary><p>The record's defence is specified, but the vectors test only part of it. The page says which part has no vector yet.</p></details>
+      <details class="qa"><summary>Can a valid record still be wrong?</summary><p>Yes. A valid record can still carry an inaccurate claim. A check shows the record is intact and signed, not that the event happened.</p></details>
+      <details class="qa"><summary>Who decides which keys and witnesses count?</summary><p>The verifier's own trust policy. A record signed under a key the policy does not accept fails.</p></details>
+      <details class="qa"><summary>Does a refusal count as a failure?</summary><p>No. A signed refusal is a valid answer to a request, and it is a record that the holder said no.</p></details>
+      <details class="qa"><summary>Where do I run these checks?</summary><p>Offline, with the verifiers in Python, TypeScript, Go or Rust, against the same conformance vectors.</p></details>
+    </div>
+  </div>
+</section>
+</main>
+<!--chrome:footer--><footer>
+  <div class="wrap">
+    <div class="foot-in">
+      <div class="foot-brand">
+        <a class="brand" href="/"><span class="glyph"></span> Agent Action Capsule</a>
+        <p>An open, individual profile (an IETF Internet-Draft; not WG-adopted) built on the SCITT Architecture (<a href="https://www.rfc-editor.org/rfc/rfc9943" style="color:inherit">RFC&nbsp;9943</a>), for verifiable records of agent actions. Stewarded today by Action State Group, built to be donated to a neutral home.</p>
+      </div>
+      <div class="foot-cols">
+        <div class="foot-col">
+          <h2>Read</h2>
+          <a href="/how-it-works">How it works</a>
+          <a href="/why">Why</a>
+          <a href="/attacks">Attacks</a>
+          <a href="/docs/specifications.html">Specifications</a>
+          <a href="/docs/glossary.html">Glossary</a>
+          <a href="https://canonicalpayloadbinding.org/">CPB: Canonicalization Declaration &#x2197;</a>
+        </div>
+        <div class="foot-col">
+          <h2>Internet-Drafts</h2>
+          <a href="https://datatracker.ietf.org/doc/draft-mih-scitt-agent-action-capsule/">Agent Action Capsule &#x2197;</a>
+          <a href="https://datatracker.ietf.org/doc/draft-mih-sato-agent-accountability-composition/">Composition &#x2197;</a>
+          <a href="https://datatracker.ietf.org/doc/draft-mih-scitt-checkpointed-local-log/">CLL &#x2197;</a>
+          <a href="https://datatracker.ietf.org/doc/draft-mih-agent-evidence-layer/">Evidence layer &#x2197;</a>
+          <a href="/docs/specifications.html">All specifications</a>
+        </div>
+        <div class="foot-col">
+          <h2>Services</h2>
+          <a href="https://witness.agentactioncapsule.org">Transparency Log</a>
+          <a href="https://verify.agentactioncapsule.org">Verifier</a>
+        </div>
+        <div class="foot-col">
+          <h2>Build</h2>
+          <a href="/docs/implementations.html">Implementations</a>
+          <a href="https://github.com/action-state-group/agent-action-capsule/tree/main/vectors">Capsule test vectors &#x2197;</a>
+          <a href="https://github.com/ietf-wg-scitt/examples/tree/main/test-vectors/scitt-cose">SCITT receipt vectors (WG) &#x2197;</a>
+          <a href="https://github.com/action-state-group">Source on GitHub &#x2197;</a>
+        </div>
+        <div class="foot-col">
+          <h2>Project</h2>
+          <a href="/docs/governance.html">Governance</a>
+          <a href="/ip">Patent posture</a>
+          <a href="https://github.com/aaif/project-proposals/issues/80">AAIF proposal #80 &#x2197;</a>
+          <a href="/talks/lf-aaif-scitt-aac-cll-cpb-2026-09-02.pdf">Talk slides (Sep 2026) &#x2197;</a>
+        </div>
+      </div>
+    </div>
+    <div class="foot-note">Open source &middot; built to be donated &middot; agentactioncapsule.org</div>
+  </div>
+</footer><!--/chrome:footer-->
+<!--chrome:js--><script>
+(function(){
+  var t=document.querySelector('.nav-toggle'), l=document.getElementById('nav-links');
+  if(t&&l){ t.addEventListener('click',function(){ var o=l.classList.toggle('open'); t.setAttribute('aria-expanded',o?'true':'false'); }); }
+  if(window.matchMedia&&window.matchMedia('(max-width:900px)').matches){
+    document.querySelectorAll('details.side-d').forEach(function(d){ d.open=false; });
+  }
+})();
+</script><!--/chrome:js-->
+</body>
+</html>

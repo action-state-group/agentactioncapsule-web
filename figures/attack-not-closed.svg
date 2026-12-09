@@ -1,0 +1,21 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 300 150" width="300" height="150" role="img" aria-labelledby="not-closed-t not-closed-d">
+<title id="not-closed-t">Not closed</title>
+<desc id="not-closed-d">Attempt: two owners collude, or a deal never recorded. What the record does: nothing to catch a signature shows who, not truth.</desc>
+<style>
+  text{font-family:Inter,system-ui,-apple-system,'Segoe UI',Roboto,sans-serif;font-size:16px;fill:#0B0E14}
+  .lab{font-family:'IBM Plex Mono',ui-monospace,Menlo,monospace;font-size:12px;font-weight:600;letter-spacing:.8px}
+  .att{fill:#FEF3F2;stroke:#F0B8B0;stroke-width:1.4}
+  .res{fill:#E6F2EC;stroke:#127A52;stroke-width:1.4}
+  .gap{fill:#F4F4F0;stroke:#8A919C;stroke-width:1.4;stroke-dasharray:5 4}
+</style>
+<defs><marker id="not-closed-a" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0 0L10 5L0 10z" fill="#5C6573"/></marker></defs>
+<rect class="att" x="4" y="4" width="292" height="62" rx="10"/>
+<text class="lab" x="18" y="24" style="fill:#B42318">ATTEMPT</text>
+<text x="18" y="44">two owners collude,</text>
+<text x="18" y="60" style="font-size:14px;fill:#5C6573">or a deal never recorded</text>
+<path d="M150 68V82" stroke="#5C6573" stroke-width="1.5" marker-end="url(#not-closed-a)"/>
+<rect class="gap" x="4" y="84" width="292" height="62" rx="10"/>
+<text class="lab" x="18" y="104" style="fill:#5C6573">NOT CLOSED</text>
+<text x="18" y="124" style="font-weight:600">nothing to catch</text>
+<text x="18" y="140" style="font-size:14px;fill:#5C6573">a signature shows who, not truth</text>
+</svg>

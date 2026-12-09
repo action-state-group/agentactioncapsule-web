@@ -31,7 +31,7 @@ ROOT = pathlib.Path(__file__).resolve().parent.parent
 SRC = ROOT / "site-src"
 ORIGIN = "https://agentactioncapsule.org"
 # Order is the order of the sources' build and of /llms.txt's "Site" section.
-PAGES = ["home", "how-it-works", "why"]
+PAGES = ["home", "how-it-works", "why", "attacks"]
 PROPOSAL_URL = "https://github.com/aaif/project-proposals/issues/80"
 
 # The five repositories of the proposal (aaif/project-proposals#80, "GitHub Repository URL") and the
@@ -182,8 +182,8 @@ PAGE_CSS = """
   pre.term .ok{color:#54D08A;font-weight:600} pre.term .c{color:#7E8AA0}
 
   /* attacks */
-  .attack{display:grid;grid-template-columns:150px minmax(0,1fr);gap:20px;padding:22px 0;border-top:1px solid var(--line);align-items:start}
-  .attack img{width:150px;height:auto;display:block}
+  .attack{padding:20px 0;border-top:1px solid var(--line);max-width:860px}
+  .attack h3{margin-bottom:4px}
   .attack .vec{font-size:14px;color:var(--muted);margin-top:6px}
   .attack .vec code{font-size:12px}
   .tag{display:inline-block;font-family:var(--mono);font-size:11.5px;letter-spacing:.5px;text-transform:uppercase;border-radius:5px;padding:1px 7px;margin-left:6px;vertical-align:2px}
@@ -212,8 +212,6 @@ PAGE_CSS = """
     section.part{padding:40px 0}
     .grid2,.not{grid-template-columns:minmax(0,1fr)}
     .rows li{grid-template-columns:minmax(0,1fr)}
-    .attack{grid-template-columns:minmax(0,1fr);gap:10px}
-    .attack img{width:120px}
     .chips li{font-size:12px;padding:3px 10px}
     .chiprow{gap:6px 12px}
     .chiprow .lbl{width:100%;font-size:13px}
