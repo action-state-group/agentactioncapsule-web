@@ -7,6 +7,8 @@
                  part and it holds a figure (the first screen is a figure); 5 to 8 FAQ items
   3. words       visible words in <main> (an FAQ answer is hidden until opened, its question is not)
                  are at most the source's maxWords
+  3b. quotes     a <pre> quoted from elsewhere carries data-source, a GitHub file at a full commit SHA; quoted
+                 code is the source's text, so it is left out of the word count and the numbers ledger
   4. sentences   no paragraph, list item or FAQ answer runs over three sentences
   5. figures     every <img> in <main> is an SVG under figures/ that exists, with alt text that is one
                  sentence stating the figure's claim (8+ words, ends with a full stop); every SVG
@@ -40,6 +42,10 @@ ROOT = site_pages.ROOT
 failures: list[str] = []
 
 
+# A quoted block names where it came from: a GitHub file at a full commit SHA.
+PINNED = r"https://github\.com/[\w.-]+/[\w.-]+/blob/[0-9a-f]{40}/[^\"]+"
+
+
 def fail(check: str, msg: str) -> None:
     failures.append(f"{check}: {msg}")
 
@@ -48,6 +54,8 @@ def visible_text(main: str) -> str:
     # an FAQ answer is hidden until opened: keep the question, drop the answer
     main = site_pages.QA_RE.sub(lambda m: f" {m.group(1)} ", main)
     main = re.sub(r"<(script|style)\b.*?</\1>", " ", main, flags=re.S)
+    # code quoted verbatim from a pinned commit is the source's text, not the page's
+    main = re.sub(r"<pre\b[^>]*\bdata-source=\"" + PINNED + r"\"[^>]*>.*?</pre>", " ", main, flags=re.S)
     return site_pages.text_of(main)
 
 
@@ -57,7 +65,8 @@ def sentences(text: str) -> int:
 
 
 def numbers(text: str) -> set[str]:
-    return set(re.findall(r"\d+(?:[.,]\d+)*", text))
+    # a number that stands alone; digits inside a token such as a digest (7f2a91c0) or 1a are not a quantity
+    return set(re.findall(r"(?<![\w.])\d+(?:[.,]\d+)*(?![\w])", text))
 
 
 def main() -> int:
@@ -101,6 +110,9 @@ def main() -> int:
         counts.append((out, words, meta["maxWords"]))
         if words > meta["maxWords"]:
             fail("words", f"{where}: {words} visible words, over the {meta['maxWords']} maximum")
+        for src in re.findall(r'<pre\b[^>]*\bdata-source="([^"]*)"', main_html):
+            if not re.fullmatch(PINNED, src):
+                fail("quotes", f"{where}: a quoted block's data-source is not a GitHub file at a full commit SHA: {src}")
         # 4. sentences
         for tag, inner in re.findall(r"<(p|li)\b[^>]*>(.*?)</\1>", main_html, re.S):
             n = sentences(site_pages.text_of(inner))

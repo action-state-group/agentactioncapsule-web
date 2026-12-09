@@ -112,6 +112,17 @@
   .ans.ok{border-color:var(--verify)} .ans.warn{border-color:var(--warn)}
   pre.term{background:var(--ink);color:#E8ECF4;border-radius:12px;padding:16px 18px;overflow-x:auto;font-family:var(--mono);font-size:13px;line-height:1.65;margin:12px 0 0;white-space:pre}
   pre.term .ok{color:#54D08A;font-weight:600} pre.term .c{color:#7E8AA0}
+  pre.term code{background:none;border:0;padding:0;color:inherit;font-size:inherit;overflow-wrap:normal}
+  /* home: the definition and the four-step sequence */
+  .defs{display:grid;grid-template-columns:1fr 1fr;gap:18px;max-width:960px}
+  .def{margin:0;padding:18px 20px;border-radius:12px;border:1px solid var(--line);background:#fff;font-size:17px;line-height:1.5}
+  .def p{margin:0} .def .src{margin-top:8px;font-size:13px;color:var(--muted)}
+  .def.ours{border-color:#127A52;background:#E6F2EC;font-weight:500}
+  .steps{list-style:none;margin:0;padding:0;display:grid;grid-template-columns:1fr 1fr;gap:18px;counter-reset:st}
+  .steps li{counter-increment:st}
+  .steps figcaption{margin-top:8px;font-size:14.5px;color:var(--muted)}
+  .steps figcaption::before{content:counter(st) ". ";font-family:var(--mono);color:var(--accent);font-weight:600}
+  @media (max-width:720px){.defs,.steps{grid-template-columns:1fr}}
 
   /* attacks */
   .attack{padding:20px 0;border-top:1px solid var(--line);max-width:860px}
@@ -380,6 +391,51 @@
     </div>
   </div>
 </header>
+
+<section class="part" data-part="what" id="evidence">
+  <div class="wrap">
+    <h2>Evidence, defined</h2>
+    <div class="defs">
+      <blockquote class="def"><p>&ldquo;something which shows that something else exists or is true&rdquo;</p><p class="src"><a class="ln" href="https://www.merriam-webster.com/dictionary/evidence">Merriam-Webster</a>, evidence, sense 1a</p></blockquote>
+      <p class="def ours">A capsule is evidence of one agent action: a record sealed by the party that took it, which someone else can check without trusting that party.</p>
+    </div>
+  </div>
+</section>
+
+<section class="part" data-part="what" id="compose">
+  <div class="wrap">
+    <h2>One order, four steps</h2>
+    <ol class="steps">
+      <li><figure class="fig"><img src="/figures/compose-1-answers.svg" width="600" height="320" alt="The buyer's agent orders 40 units, and the four questions about that action, CAN, WHO, WHAT and AUDIT, each get an answer carried as a digest while the content stays with the buyer."><figcaption>Four answers, each a digest. The content stays home.</figcaption></figure></li>
+      <li><figure class="fig"><img src="/figures/compose-2-half.svg" width="600" height="320" alt="The four digests fold into one capsule whose first half the buyer's agent signs, while the seller's half is still empty and waiting."><figcaption>They fold into one capsule: A's half, waiting.</figcaption></figure></li>
+      <li><figure class="fig"><img src="/figures/compose-3-complete.svg" width="600" height="276" alt="The seller answers, each signed half refers to the other by digest on one shared action digest, and neither side can revise the record alone."><figcaption>B answers. Each half refers to the other, and the record is complete.</figcaption></figure></li>
+      <li><figure class="fig"><img src="/figures/compose-4-history.svg" width="600" height="320" alt="Every action is its own capsule in each party's linked log, and each log's checkpoint goes to a witness that sees only hashes and never a record."><figcaption>Every action is its own capsule in a linked history. A witness sees only hashes.</figcaption></figure></li>
+    </ol>
+  </div>
+</section>
+
+<section class="part" data-part="what" id="seal">
+  <div class="wrap">
+    <h2>One call to seal</h2>
+    <pre class="term" data-source="https://github.com/action-state-group/capsule-emit/blob/bc18425f9539a1e3bd21a0a6a88a9ca40bed39d7/README.md"><code>pip install capsule-emit</code></pre>
+    <pre class="term" data-source="https://github.com/action-state-group/capsule-emit/blob/bc18425f9539a1e3bd21a0a6a88a9ca40bed39d7/README.md"><code>from capsule_emit import seal
+
+result = {"po_id": "PO-7781"}            # whatever your action returned
+
+capsule = seal(
+    {"vendor": "Frobozz Supply", "total": "1240.19"},   # payload: any JSON-serializable value (quantities are strings, not floats)
+    action="write_order",
+    operator="acme-co",                  # the accountable tenant
+    developer="po-agent@v1",             # the agent identity + version
+    agent_output=result,
+    model={"provider": "anthropic", "model_id": "claude-sonnet-4-6"},
+    verdict="executed",                  # executed | confirmed | denied | blocked
+    effect={"type": "write_order", "status": "dispatched"},
+)
+print(capsule.capsule_id, capsule.signature)   # sealed and signed; witnessed once you name a witness (CAPSULE_WITNESS_URL); anchor is a legacy opt-in</code></pre>
+    <p class="muted" style="margin-top:10px">From the <a class="ln" href="https://github.com/action-state-group/capsule-emit/blob/bc18425f9539a1e3bd21a0a6a88a9ca40bed39d7/README.md">capsule-emit README</a> at commit <code>bc18425f9539a1e3bd21a0a6a88a9ca40bed39d7</code>.</p>
+  </div>
+</section>
 
 <section class="part" data-part="what" id="what">
   <div class="wrap">
