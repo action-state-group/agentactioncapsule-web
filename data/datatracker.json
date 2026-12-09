@@ -14,6 +14,17 @@
         "stream": null,
         "title": "Merkle Tree Agent Certificates (MTAC): A Merkle Tree Certificates Profile for AI Agent Identity"
       },
+      "draft-cadena-oauth-task-basis": {
+        "authors": [
+          "168789"
+        ],
+        "cites": {
+          "draft-mih-scitt-agent-action-capsule": "refinfo"
+        },
+        "rev": "01",
+        "stream": null,
+        "title": "The task_basis Claim: Recording the Basis on Which a Task Was Created"
+      },
       "draft-chandra-agent-registry-corroboration": {
         "authors": [
           "164338"
@@ -24,6 +35,17 @@
         "rev": "02",
         "stream": null,
         "title": "Multi-Source Corroboration for AI Agent Discovery"
+      },
+      "draft-chandra-portable-evidence-local-trust": {
+        "authors": [
+          "164338"
+        ],
+        "cites": {
+          "draft-mih-agent-evidence-request": "refinfo"
+        },
+        "rev": "00",
+        "stream": null,
+        "title": "Portable Evidence, Local Trust: Trust Evaluation Across Federated Agent Networks"
       },
       "draft-dogru-cedulon": {
         "authors": [
@@ -43,7 +65,7 @@
         "cites": {
           "draft-mih-sokolov-scitt-payload-binding": "refinfo"
         },
-        "rev": "06",
+        "rev": "08",
         "stream": null,
         "title": "Spend Receipts and Payment Rail Reconciliation for AI Agents"
       },
@@ -78,7 +100,7 @@
           "draft-mih-scitt-agent-action-capsule": "refinfo",
           "draft-mih-sokolov-scitt-payload-binding": "refnorm"
         },
-        "rev": "05",
+        "rev": "06",
         "stream": null,
         "title": "Citing Signed Evaluation Receipts from Existing Envelopes"
       },
@@ -89,7 +111,7 @@
         "cites": {
           "draft-mih-sokolov-scitt-payload-binding": "refinfo"
         },
-        "rev": "05",
+        "rev": "06",
         "stream": null,
         "title": "Requirements and Test Cases for Identifying SCITT Signed Statements"
       },
@@ -123,7 +145,7 @@
         "cites": {
           "draft-mih-scitt-checkpointed-local-log": "refinfo"
         },
-        "rev": "03",
+        "rev": "04",
         "stream": null,
         "title": "Verifiable AI Provenance Framework (VAP): An Architectural Framework for Auditable AI Decision Trails"
       },
@@ -207,7 +229,7 @@
         "cites": {
           "draft-mih-scitt-agent-action-capsule": "refinfo"
         },
-        "rev": "00",
+        "rev": "01",
         "stream": null,
         "title": "Signed Reasoning Traces of CIRIS Agents"
       },
@@ -218,9 +240,9 @@
         "cites": {
           "draft-mih-scitt-agent-action-capsule": "refinfo"
         },
-        "rev": "00",
+        "rev": "01",
         "stream": null,
-        "title": "Context Manifests for the CIRIS Agent Trace: Prompt Context Provenance for AI Agent Decision Traces"
+        "title": "Context Manifests: Prompt Context Provenance for AI Agent Decision Traces"
       },
       "draft-nassar-agentproto-trail": {
         "authors": [
@@ -289,7 +311,7 @@
         "cites": {
           "draft-mih-scitt-agent-action-capsule": "refinfo"
         },
-        "rev": "04",
+        "rev": "05",
         "stream": null,
         "title": "Agent Passport System (APS): Verifiable Authority, Lifecycle, Enforcement, and Evidence for AI Agents"
       },
@@ -346,7 +368,7 @@
           "draft-mih-scitt-agent-action-capsule": "refinfo",
           "draft-mih-scitt-agent-action-capsule-sel-disc": "refinfo"
         },
-        "rev": "00",
+        "rev": "01",
         "stream": null,
         "title": "Signed, Hash-Chained Action Receipts for AI Agents"
       },
@@ -404,9 +426,10 @@
         ],
         "cites": {
           "draft-mih-scitt-agent-action-capsule": "refinfo",
+          "draft-mih-sokolov-cose-deterministic-encodings": "refinfo",
           "draft-mih-sokolov-scitt-payload-binding": "refinfo"
         },
-        "rev": "02",
+        "rev": "03",
         "stream": null,
         "title": "PALA-1: A Tamper-Evident Audit Record Format for Constrained and Disconnected Deployments"
       },
@@ -440,7 +463,7 @@
         "cites": {
           "draft-mih-scitt-agent-action-capsule": "refinfo"
         },
-        "rev": "02",
+        "rev": "03",
         "stream": null,
         "title": "Agent Execution Evidence: A SCITT Profile for Verifiable Records of AI Agent Runs"
       },
@@ -467,7 +490,7 @@
           "draft-mih-sokolov-scitt-payload-binding": "refinfo",
           "draft-mih-zhang-agent-disclosure-bundle": "refinfo"
         },
-        "rev": "06",
+        "rev": "07",
         "stream": null,
         "title": "A SCITT Profile for Physical-Site Engagement Receipts"
       },
@@ -479,7 +502,7 @@
           "draft-mih-agent-accountability-conformance": "refinfo",
           "draft-mih-scitt-agent-action-capsule": "refinfo"
         },
-        "rev": "04",
+        "rev": "05",
         "stream": null,
         "title": "Verdict Records: Results on Claims that Cite Receipts as Evidence"
       },
@@ -490,7 +513,7 @@
         "cites": {
           "draft-mih-agent-settlement-records": "refinfo"
         },
-        "rev": "02",
+        "rev": "03",
         "stream": null,
         "title": "Card-Scheme Dispute Evidence Profile of Signed Decision Receipts"
       },
@@ -534,7 +557,7 @@
         "draft-mih-sato-agent-accountability-composition": "shares an author with the cited draft"
       }
     },
-    "fetched": "2026-11-29"
+    "fetched": "2026-12-09"
   },
   "drafts": {
     "draft-bryce-cose-receipts-mmr-profile": {
@@ -618,12 +641,12 @@
       "updated": "2026-06-19"
     },
     "draft-mih-scitt-checkpointed-local-log": {
-      "expires": "2027-04-17",
-      "rev": "02",
+      "expires": "2027-06-11",
+      "rev": "03",
       "state": "Active",
       "stream": null,
       "title": "The Checkpointed Local Log (CLL)",
-      "updated": "2026-10-14"
+      "updated": "2026-12-08"
     },
     "draft-mih-sokolov-cose-deterministic-encodings": {
       "expires": "2027-05-27",
@@ -650,5 +673,5 @@
       "updated": "2026-11-26"
     }
   },
-  "fetched": "2026-11-29"
+  "fetched": "2026-12-09"
 }

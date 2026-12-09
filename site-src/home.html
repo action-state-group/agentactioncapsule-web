@@ -1,0 +1,75 @@
+<!--meta
+{"title": "Agent Action Capsule: agent logs are claims, capsules are evidence", "description": "An open protocol for agents to request and verify each other's signed action records, offline, over any transport. Four verbs: RECORD, ASK, VERIFY, SHOW.", "path": "/", "out": "index.html", "maxWords": 250, "nav": "home", "twinTitle": "Agent Action Capsule"}
+-->
+<header class="hero" data-part="why">
+  <div class="wrap">
+    <h1>Agent logs are claims. Capsules are evidence.</h1>
+    <p class="sub">When two companies' agents disagree about an action, neither side can check the other's log.</p>
+    <div class="chiprow"><span class="lbl" id="l-verbs">Four verbs</span><ol class="chips flow" aria-labelledby="l-verbs"><li>RECORD</li><li>ASK</li><li>VERIFY</li><li>SHOW</li></ol></div>
+    <div class="chiprow"><span class="lbl" id="l-qs">Four questions</span><ul class="chips" aria-labelledby="l-qs"><li>CAN</li><li>WHO</li><li class="on">WHAT</li><li>AUDIT</li></ul></div>
+    <div class="ctas"><a class="btn p" href="/try">Try it in 5 minutes &rarr;</a><a class="btn s" href="/how-it-works">How it works</a></div>
+    <div class="panels">
+      <figure class="panel bad"><figcaption class="plab">Today &middot; take my word for it</figcaption>
+        <img src="/figures/hero-today.svg" width="440" height="300" alt="Today, each company's agent keeps only its own log, the two logs disagree about one order, and neither side can check the other's."></figure>
+      <figure class="panel good"><figcaption class="plab">With capsules &middot; record &middot; ask &middot; verify &middot; show</figcaption>
+        <img src="/figures/hero-capsules.svg" width="600" height="300" alt="With capsules, each side seals its own record under its own key, and an auditor chosen later asks both and gets a bundle it can verify, a signed refusal or a recorded absence.">
+        <p class="pcap">Each side seals its own record under its own key: bilateral attestation. <b>VERIFY</b> offline in Python, TypeScript, Go or Rust, with the same answer. <b>SHOW</b> both to a person, side by side.</p></figure>
+    </div>
+  </div>
+</header>
+
+<section class="part" data-part="what" id="what">
+  <div class="wrap">
+    <h2>Verbs and questions</h2>
+    <div class="grid2">
+      <figure class="fig"><img src="/figures/four-verbs.svg" width="640" height="420" alt="Four verbs map to the five repositories: RECORD in capsule-evidence, ASK in agent-action-capsule and capsule-evidence, VERIFY in agent-action-capsule, checkpointed-local-log, scitt-cose and scitt-payload-binding, SHOW in the capsule-evidence and scitt-cose viewers."></figure>
+      <figure class="fig"><img src="/figures/four-questions.svg" width="640" height="420" alt="Accountability for one action splits into four questions, CAN, WHO, WHAT and AUDIT, each answered by its own profile, and a capsule is the first WHAT profile."></figure>
+    </div>
+  </div>
+</section>
+
+<section class="part" data-part="how" id="how">
+  <div class="wrap">
+    <h2>Model asks, code verifies</h2>
+    <figure class="fig fig-wide" style="max-width:640px"><img src="/figures/model-asks.svg" width="560" height="300" alt="An agent's model may choose what to ask for and what to disclose, but whether a record checks out is decided by deterministic code that anyone can rerun."></figure>
+    <ul class="badges" aria-label="Primitives"><li>SHA-256</li><li>RFC 8785 JSON</li><li>Ed25519 / ES256 in COSE</li><li>ML-DSA</li><li>RFC 9162 Merkle proofs</li><li>SCITT receipts, RFC 9942 / 9943</li></ul>
+    <p class="muted" style="margin-top:12px">Signed and digest-committed. The holder chooses what to disclose.</p>
+    <h3 style="margin-top:28px">What it is not</h3>
+    <ul class="not">
+      <li>A framework, harness or gateway</li>
+      <li>A trust score</li>
+      <li>Identity or authorisation</li>
+      <li>Payment or dispute</li>
+      <li>A log service</li>
+      <li>A replacement for any record</li>
+    </ul>
+  </div>
+</section>
+
+<section class="part" data-part="how" id="where">
+  <div class="wrap">
+    <h2>Where it runs</h2>
+    <ul class="rows">
+      <li><a class="ln" href="https://github.com/Assault-Consulting/Palimpsests">Palimpsests</a><span class="muted">Another party's verifier, from the draft alone</span></li>
+      <li><a class="ln" href="https://github.com/Laurent-Lemonnier/dps-scitt-decision-layer">IETF 127 Hackathon</a><span class="muted">Two logs, run by different parties</span></li>
+      <li><a class="ln" href="https://github.com/Spellguard/spellguard/issues/8">Spellguard</a><span class="muted">Signs a capsule per record. Disclosure: a maintainer of this project opened the issue.</span></li>
+      <li><a class="ln" href="https://github.com/brutor-ai/brutor-agent-control">Brutor AI</a><span class="muted">A Rust verifier, checked against the vectors</span></li>
+      <li><a class="ln" href="https://github.com/Mesh-LLM/capsules-plugin">Mesh-LLM</a><span class="muted">An opt-in plugin. Disclosure: an Action State Group engineer wrote it.</span></li>
+    </ul>
+    <p style="margin-top:14px"><a class="ln" href="/docs/implementations.html">All implementations &rarr;</a></p>
+  </div>
+</section>
+
+<section class="part" data-part="faq" id="faq">
+  <div class="wrap">
+    <h2>FAQ</h2>
+    <div class="faq">
+      <details class="qa"><summary>What is a capsule?</summary><p>One small signed record of what an agent did, attempted or refused. It commits to the content by digest, so the content stays private, and its id is the hash of its own bytes. It verifies on its own, with no store and no trust in its producer.</p></details>
+      <details class="qa"><summary>What does the request add?</summary><p>One party asks another, across a company line, for exactly the records it needs. It gets back a bundle it can verify, a signed refusal, or a recorded absence that tells "never had it" from "deleted it under retention" from "will not show you".</p></details>
+      <details class="qa"><summary>Who would use it?</summary><p>Agent hosts that want each action to leave a record the other side can check; commerce and payment platforms that need a record both sides of a dispute accept; and auditors who must check what an agent did without relying on the operator's own logs.</p></details>
+      <details class="qa"><summary>Does it replace OpenTelemetry, in-toto or W3C Verifiable Credentials?</summary><p>No. Each records something real, and a capsule can cite any of them by digest. None of them defines how one party asks another for its records of a specific action, and that request is what this project adds.</p></details>
+      <details class="qa"><summary>Does a model decide whether a record checks out?</summary><p>No. Agents can use their models to decide what to ask for and what to disclose, but verification is deterministic code anyone can rerun.</p></details>
+      <details class="qa"><summary>Is it a standard?</summary><p>The formats are individual IETF Internet-Drafts, not working-group documents. This project is the code, schemas and test vectors that implement them, proposed to AAIF as a Sandbox project.</p></details>
+    </div>
+  </div>
+</section>

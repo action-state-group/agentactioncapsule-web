@@ -1,0 +1,40 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 640 420" width="640" height="420" role="img" aria-labelledby="fq-t fq-d">
+<title id="fq-t">One action, four questions: CAN, WHO, WHAT, AUDIT; a capsule answers WHAT</title>
+<desc id="fq-d">The composition draft splits accountability for one action into four questions, each answered by its own verifiable profile: CAN, was the agent permitted to act; WHO, which accountable human authorised it; WHAT, what the agent system recorded and what crossed the effect boundary; AUDIT, did the runtime enforce correctly. The profiles join on a shared action digest. A capsule is the first WHAT profile.</desc>
+<style>
+  text{font-family:Inter,system-ui,-apple-system,'Segoe UI',Roboto,sans-serif;fill:#0B0E14}
+  .k{font-family:'IBM Plex Mono',ui-monospace,Menlo,monospace;font-weight:600;font-size:22px;letter-spacing:1px;fill:#3A5BD9}
+  .kon{fill:#FFFFFF}
+  .d{font-size:19px}
+  .r{font-family:'IBM Plex Mono',ui-monospace,Menlo,monospace;font-size:14px;fill:#5C6573}
+  .n{font-family:'IBM Plex Mono',ui-monospace,Menlo,monospace;font-size:13px;fill:#6B7280}
+  .t{fill:#FFFFFF;stroke:#E3E3DC;stroke-width:1.5}
+  .on{fill:#EAEEFC;stroke:#3A5BD9;stroke-width:2}
+  .kb{fill:#EAEEFC} .kbon{fill:#3A5BD9}
+</style>
+<defs><marker id="ar" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="6" markerHeight="6" orient="auto"><path d="M0 0L10 5L0 10z" fill="#6B7280"/></marker></defs>
+<rect class="t" x="2" y="2" width="306" height="201" rx="14"/>
+<rect class="kb" x="20" y="20" width="64" height="34" rx="8"/>
+<text class="k" x="31" y="44">CAN</text>
+<text class="d" x="22" y="88">Was the agent</text>
+<text class="d" x="22" y="113">permitted to act?</text>
+<text class="r" x="22" y="183">its own profile</text>
+<rect class="t" x="332" y="2" width="306" height="201" rx="14"/>
+<rect class="kb" x="350" y="20" width="64" height="34" rx="8"/>
+<text class="k" x="361" y="44">WHO</text>
+<text class="d" x="352" y="88">Which accountable human</text>
+<text class="d" x="352" y="113">authorised it?</text>
+<text class="r" x="352" y="183">its own profile</text>
+<rect class="on" x="2" y="217" width="306" height="201" rx="14"/>
+<rect class="kbon" x="20" y="235" width="78" height="34" rx="8"/>
+<text class="k kon" x="31" y="259">WHAT</text>
+<text class="d" x="22" y="303">What was recorded, and what</text>
+<text class="d" x="22" y="328">crossed the effect boundary?</text>
+<text class="r" x="22" y="398">a capsule: the first WHAT profile</text>
+<rect class="t" x="332" y="217" width="306" height="201" rx="14"/>
+<rect class="kb" x="350" y="235" width="92" height="34" rx="8"/>
+<text class="k" x="361" y="259">AUDIT</text>
+<text class="d" x="352" y="303">Did the runtime</text>
+<text class="d" x="352" y="328">enforce correctly?</text>
+<text class="r" x="352" y="398">its own profile</text>
+</svg>

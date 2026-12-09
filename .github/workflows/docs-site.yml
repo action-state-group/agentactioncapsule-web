@@ -31,6 +31,8 @@ jobs:
       - uses: actions/setup-node@v4
         with:
           node-version: "22"
+      - name: Check the site's own pages (in step with site-src/, shape, word budget, figures, JSON-LD)
+        run: python3 ../tools/check_pages.py
       - name: Install (versions pinned by package-lock.json)
         run: npm ci --no-audit --no-fund
       - name: Pull sources, build, index, generate llms outputs

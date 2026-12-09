@@ -14,4 +14,5 @@ python3 tools/check_schemas.py --upstream
 node --test tests/*.test.mjs
 tools/vendor_verifier.sh --check
 # docs-site.yml
+python3 tools/check_pages.py
 (cd docs-site && npm ci --no-audit --no-fund && npm run build && node scripts/check-site.mjs)

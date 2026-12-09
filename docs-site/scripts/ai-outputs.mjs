@@ -9,7 +9,7 @@
 // A page pulled from another repository gets its pulled markdown as its twin (front matter
 // dropped). A page written here, and a passthrough page, gets markdown converted from its built
 // HTML, so a table or figure generated at build time is in the twin as it is on the page.
-import { existsSync, readFileSync, writeFileSync } from "node:fs";
+import { existsSync, mkdirSync, readFileSync, writeFileSync } from "node:fs";
 import { dirname, join, resolve } from "node:path";
 import { fileURLToPath } from "node:url";
 import TurndownService from "turndown";
@@ -24,6 +24,10 @@ const PROVENANCE = JSON.parse(readFileSync(join(ROOT, ".sources", "provenance.js
 const META = (await import(join(ROOT, "content", "_meta.js"))).default;
 // Pages served from the repository as they are (not built by Next), with their twins made here too.
 const PASSTHROUGH = (SITE.passthroughPages || []).map((p) => ({ ...p, file: resolve(ROOT, p.file) }));
+// The site's own pages at the root (tools/site_pages.py; sitemapPages entries marked "site"). Each
+// twin goes to out/_site/<path>.md, served at the root beside its page (/why -> /why.md, / -> /index.md),
+// and the page names that URL in its <link rel="alternate" type="text/markdown">.
+const SITE_PAGES = (SITE.sitemapPages || []).filter((p) => p.site).map((p) => resolve(ROOT, p.file));
 
 const base = `${SITE.origin}${SITE.basePath}`;
 const twinUrl = (route) => `${base}/${route}.md`;
@@ -98,6 +102,22 @@ for (const pt of PASSTHROUGH) {
   pages.push({ route: pt.route, title: pt.title, description: pt.description || "", md: `# ${pt.title}\n\n` + htmlTwin(html, "article").replace(/^#\s+.*\n+/, "") });
 }
 
+const sitePages = [];
+for (const file of SITE_PAGES) {
+  const html = readFileSync(file, "utf8");
+  const attr = (re) => ((html.match(re) || [])[1] || "").replace(/&#x27;|&#39;/g, "'").replace(/&quot;/g, '"').replace(/&amp;/g, "&");
+  const twin = attr(/<link rel="alternate" type="text\/markdown" href="([^"]+)"/);
+  if (!twin.startsWith(SITE.origin + "/")) throw new Error(`${file}: no markdown twin link`);
+  const m = html.match(/<main id="main">([\s\S]*?)<\/main>/);
+  if (!m) throw new Error(`${file}: no <main id="main">`);
+  const title = attr(/<meta property="og:title" content="([^"]*)"/);
+  const md = td.turndown(m[1]).replace(/\n{3,}/g, "\n\n").trim() + "\n";
+  sitePages.push({ twin, title, description: attr(/<meta name="description" content="([^"]*)"/), md });
+  const out = join(OUT, "_site", twin.slice(SITE.origin.length + 1));
+  mkdirSync(dirname(out), { recursive: true });
+  writeFileSync(out, `<!-- ${twin} -->\n\n` + md);
+}
+
 for (const pg of pages) {
   const header = pg.pulled
     ? `<!-- ${twinUrl(pg.route)} · rendered from ${pg.pulled.repo} ${pg.pulled.path} at ${pg.pulled.ref} -->\n\n`
@@ -132,6 +152,8 @@ for (const s of MANIFEST.sources) {
     if (archive.length) sections.push({ heading: `${m.title}: older revisions`, items: archive });
   }
 }
+// the site's own pages first: they are where a reader starts
+if (sitePages.length) sections.unshift({ heading: "The site", items: sitePages.map((p) => `- [${p.title}](${p.twin})${p.description ? `: ${p.description}` : ""}`) });
 const listed = new Set(sections.flatMap((s) => s.items));
 const missing = pages.filter((p) => !listed.has(line(p)));
 if (missing.length) sections.push({ heading: "Other pages", items: missing.map(line) });
@@ -154,8 +176,9 @@ writeFileSync(join(OUT, "llms.txt"), llms);
 const full = [`# ${L.title}`, "", `> ${L.summary}`, ""];
 // Older draft revisions are linked from llms.txt but left out of the full text: the latest
 // revision of each draft is in it, and the archive would multiply its size several times over.
+for (const p of sitePages) full.push("", "---", "", `<!-- ${p.twin} -->`, "", p.md.trim(), "");
 for (const p of pages.filter((p) => !/(^|\/)archive\//.test(p.route))) full.push("", "---", "", `<!-- ${twinUrl(p.route)} -->`, "", p.md.trim(), "");
 writeFileSync(join(OUT, "llms-full.txt"), full.join("\n"));
 
-console.log(`ai-outputs: ${pages.length} .md twins, llms.txt (${sections.length} sections), llms-full.txt (${(full.join("\n").length / 1024).toFixed(0)} KiB)`);
+console.log(`ai-outputs: ${pages.length} .md twins and ${sitePages.length} site-page twins, llms.txt (${sections.length} sections), llms-full.txt (${(full.join("\n").length / 1024).toFixed(0)} KiB)`);
 if (!existsSync(join(OUT, "llms.txt"))) process.exit(1);
