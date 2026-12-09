@@ -5,11 +5,11 @@
   text{font-family:Inter,system-ui,-apple-system,'Segoe UI',Roboto,sans-serif;font-size:17px;fill:#0B0E14}
   .hd{font-weight:600} .mu{fill:#5C6573;font-size:15px}
   .lab{font-family:'IBM Plex Mono',ui-monospace,Menlo,monospace;font-size:13px;font-weight:600;letter-spacing:1px}
-  .ok{fill:#127A52;font-weight:700;font-family:'IBM Plex Mono',ui-monospace,Menlo,monospace;font-size:16px}
+  .ok{fill:#0A7A5C;font-weight:700;font-family:'IBM Plex Mono',ui-monospace,Menlo,monospace;font-size:16px}
   .no{fill:#B42318;font-weight:700;font-family:'IBM Plex Mono',ui-monospace,Menlo,monospace;font-size:16px}
   .model{fill:#F4F4F0;stroke:#B9BEC6;stroke-width:1.5;stroke-dasharray:6 4}
   .code{fill:#FFFFFF;stroke:#0B0E14;stroke-width:1.5}
-  .step{fill:#EAEEFC;stroke:#3A5BD9;stroke-width:1.2}
+  .step{fill:#F2F5F7;stroke:#0B0E14;stroke-width:1.2}
 </style>
 <defs><marker id="ma-a" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0 0L10 5L0 10z" fill="#0B0E14"/></marker></defs>
 <rect class="model" x="6" y="8" width="548" height="92" rx="12"/>
@@ -20,7 +20,7 @@
 <path d="M280 102V128" stroke="#0B0E14" stroke-width="1.5" marker-end="url(#ma-a)"/>
 <text class="mu" x="292" y="121">the records</text>
 <rect class="code" x="6" y="134" width="548" height="158" rx="12"/>
-<text class="lab" x="24" y="160" style="fill:#3A5BD9">CODE CHECKS</text>
+<text class="lab" x="24" y="160" style="fill:#0B0E14">CODE CHECKS</text>
 <rect class="step" x="24" y="174" width="150" height="40" rx="8"/><text x="99" y="199" text-anchor="middle" style="font-size:15px">digests</text>
 <rect class="step" x="192" y="174" width="150" height="40" rx="8"/><text x="267" y="199" text-anchor="middle" style="font-size:15px">signature</text>
 <rect class="step" x="360" y="174" width="176" height="40" rx="8"/><text x="448" y="199" text-anchor="middle" style="font-size:15px">inclusion proof</text>

@@ -21,23 +21,25 @@
 <link rel="icon" href="/favicon.ico" sizes="any">
 <link rel="icon" type="image/png" sizes="32x32" href="/favicon-32.png">
 <link rel="apple-touch-icon" href="/apple-touch-icon.png">
-<link rel="preconnect" href="https://fonts.googleapis.com">
-<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=IBM+Plex+Mono:wght@400;500;600&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="/fonts/fonts.css">
 <style>
   :root{
     --ink:#0B0E14; --ink-2:#161B25; --paper:#FCFCFA; --paper-2:#F4F4F0;
     --line:#E3E3DC; --line-2:#2A313F;
     --muted:#5C6573; --muted-2:#6B7280;
-    --accent:#3A5BD9; --accent-soft:#EAEEFC;
-    --verify:#127A52; --verify-soft:#E6F2EC;
+    --brand:#0B8F6C; --capsule:#2BD4A4;
+    --accent:#0A7A5C; --accent-soft:#E6F4EF;
+    --verify:#0A7A5C; --verify-soft:#E6F4EF;
     --warn:#9A5B00; --warn-soft:#FBF1E1;
+    --sans:'Inter',system-ui,-apple-system,'Segoe UI',sans-serif;
+    --display:'Space Grotesk','Inter',system-ui,sans-serif;
     --mono:'IBM Plex Mono',ui-monospace,SFMono-Regular,Menlo,monospace;
     --ease:cubic-bezier(.23,1,.32,1);
   }
+  h1,h2,h3{font-family:var(--display);font-weight:700}
   *{margin:0;padding:0;box-sizing:border-box}
   html{scroll-behavior:smooth}
-  body{font-family:'Inter',system-ui,sans-serif;background:var(--paper);color:var(--ink);line-height:1.6;-webkit-font-smoothing:antialiased}
+  body{font-family:var(--sans);background:var(--paper);color:var(--ink);line-height:1.6;-webkit-font-smoothing:antialiased}
   a{color:inherit}
   .skip{position:absolute;left:8px;top:-48px;z-index:100;background:var(--ink);color:var(--paper);padding:9px 16px;border-radius:8px;text-decoration:none;transition:top 160ms var(--ease)}
   .skip:focus{top:8px}
@@ -111,13 +113,20 @@
   .ans{border-left:3px solid var(--accent);padding-left:14px}
   .ans.ok{border-color:var(--verify)} .ans.warn{border-color:var(--warn)}
   pre.term{background:var(--ink);color:#E8ECF4;border-radius:12px;padding:16px 18px;overflow-x:auto;font-family:var(--mono);font-size:13px;line-height:1.65;margin:12px 0 0;white-space:pre}
-  pre.term .ok{color:#54D08A;font-weight:600} pre.term .c{color:#7E8AA0}
+  pre.term .ok{color:var(--capsule);font-weight:600} pre.term .c{color:#7E8AA0}
   pre.term code{background:none;border:0;padding:0;color:inherit;font-size:inherit;overflow-wrap:normal}
+  /* home only: the mark with the mascot beside it (brand draft 1: never in place of the mark, never under 48 px) */
+  .lockup{display:flex;align-items:flex-end;gap:22px;margin-bottom:22px}
+  .lockup .mark{width:96px;height:auto;margin-bottom:34px;flex-shrink:0}
+  .mascot{margin:0;display:flex;flex-direction:column;align-items:center}
+  .mascot svg{width:150px;height:auto;display:block}
+  .mascot figcaption{font-family:var(--mono);font-size:12px;color:var(--muted);margin-top:-6px}
+  @media (max-width:720px){.lockup .mark{width:72px;margin-bottom:26px}.mascot svg{width:112px}}
   /* home: the definition and the four-step sequence */
   .defs{display:grid;grid-template-columns:1fr 1fr;gap:18px;max-width:960px}
   .def{margin:0;padding:18px 20px;border-radius:12px;border:1px solid var(--line);background:#fff;font-size:17px;line-height:1.5}
   .def p{margin:0} .def .src{margin-top:8px;font-size:13px;color:var(--muted)}
-  .def.ours{border-color:#127A52;background:#E6F2EC;font-weight:500}
+  .def.ours{border-color:var(--brand);background:var(--accent-soft);font-weight:500}
   .steps{list-style:none;margin:0;padding:0;display:grid;grid-template-columns:1fr 1fr;gap:18px;counter-reset:st}
   .steps li{counter-increment:st}
   .steps figcaption{margin-top:8px;font-size:14.5px;color:var(--muted)}
@@ -301,8 +310,8 @@
   nav{position:sticky;top:0;z-index:50;background:rgba(252,252,250,0.92);backdrop-filter:blur(10px);border-bottom:1px solid var(--line)}
   .nav-in{max-width:1140px;margin:0 auto;padding:14px 32px;display:flex;align-items:center;justify-content:space-between;gap:18px}
   .brand{display:flex;align-items:center;gap:10px;font-weight:600;font-size:15px;letter-spacing:-0.2px;text-decoration:none;color:var(--ink);white-space:nowrap}
-  .brand .glyph{width:22px;height:22px;border:1.5px solid var(--ink);border-radius:5px;position:relative;flex-shrink:0}
-  .brand .glyph::after{content:'';position:absolute;inset:4px;border-left:1.5px solid var(--accent);border-bottom:1.5px solid var(--accent);transform:rotate(-45deg) translate(1px,-1px)}
+  .brand{font-family:var(--display);font-weight:700}
+  .brand .glyph{width:34px;height:16px;flex-shrink:0;display:block}
   .nav-links{display:flex;gap:22px;align-items:center}
   .nav-links a{font-size:13.5px;color:var(--muted);text-decoration:none;transition:color .15s;white-space:nowrap}
   .nav-links a:hover{color:var(--ink)}
@@ -361,7 +370,7 @@
 <a class="skip" href="#main">Skip to content</a>
 <!--chrome:nav--><nav aria-label="Site">
   <div class="nav-in">
-    <a class="brand" href="/"><span class="glyph"></span> Agent Action Capsule</a>
+    <a class="brand" href="/"><img class="glyph" src="/mark.svg" width="34" height="16" alt=""> Agent Action Capsule</a>
     <button class="nav-toggle" type="button" aria-expanded="false" aria-controls="nav-links"><span class="bars" aria-hidden="true"></span>Menu</button>
     <div class="nav-links" id="nav-links">
       <a href="/how-it-works">How it works</a>
@@ -377,6 +386,44 @@
 <main id="main">
 <header class="hero" data-part="why">
   <div class="wrap">
+    <div class="lockup">
+      <svg viewBox="0 0 60 28" width="60" height="28" class="mark" aria-hidden="true" focusable="false">
+      <path d="M28 0V28H14A14 14 0 0 1 14 0Z" fill="#0B0E14"/>
+      <path d="M32 0H46A14 14 0 0 1 46 28H32Z" fill="#0B8F6C"/>
+      <path d="M38.6 14.4l4 4L50.2 10" fill="none" stroke="#FFFFFF" stroke-width="3.6" stroke-linecap="round" stroke-linejoin="round"/>
+      </svg>
+      <figure class="mascot"><svg class="bird" viewBox="0 0 220 170" width="176" height="136" role="img" aria-label="A secretary bird whose body is the capsule, with the check on its green half, walking">
+        <style>
+          .bird .leg{transform-box:view-box;transform-origin:104px 96px;animation:bird-step 1.1s ease-in-out infinite alternate}
+          .bird .leg.b{animation-delay:-1.1s}
+          .bird .bob{animation:bird-bob .55s ease-in-out infinite alternate}
+          @keyframes bird-step{from{transform:rotate(-17deg)}to{transform:rotate(17deg)}}
+          @keyframes bird-bob{from{transform:translateY(0)}to{transform:translateY(-2px)}}
+          .bird .leg.a{transform:rotate(-12deg)} .bird .leg.b{transform:rotate(12deg)}
+          @media (prefers-reduced-motion:reduce){.bird .leg,.bird .bob{animation:none}}
+        </style>
+        <ellipse cx="108" cy="160" rx="46" ry="5" fill="#0B0E14" opacity=".08"/>
+        <g class="leg b"><path d="M104 96L101 124" stroke="#0B0E14" stroke-width="11" stroke-linecap="round"/><path d="M101 124L104 155" stroke="#E3A08A" stroke-width="4" stroke-linecap="round"/><path d="M104 155h11M104 155l-7 2" stroke="#E3A08A" stroke-width="3" stroke-linecap="round"/></g>
+        <g class="leg a"><path d="M104 96L107 124" stroke="#161B25" stroke-width="11" stroke-linecap="round"/><path d="M107 124L104 155" stroke="#D9907A" stroke-width="4" stroke-linecap="round"/><path d="M104 155h11M104 155l-7 2" stroke="#D9907A" stroke-width="3" stroke-linecap="round"/></g>
+        <g class="bob">
+            <path d="M70 86C50 92 30 100 8 112" stroke="#0B0E14" stroke-width="3" stroke-linecap="round" fill="none"/>
+          <path d="M72 90C54 98 36 108 14 122" stroke="#4A5A68" stroke-width="3" stroke-linecap="round" fill="none"/>
+          <path d="M8 112l-6 3M14 122l-6 4" stroke="#0B0E14" stroke-width="5" stroke-linecap="round"/>
+            <path d="M132 72C140 58 146 44 150 32" stroke="#C9D5DE" stroke-width="12" stroke-linecap="round" fill="none"/>
+          <g stroke="#0B0E14" stroke-width="2.6" stroke-linecap="round"><path d="M146 24L126 12"/><path d="M146 27L124 20"/><path d="M147 21L130 6"/><path d="M147 30L127 28"/></g>
+          <circle cx="153" cy="27" r="12" fill="#C9D5DE"/>
+          <ellipse cx="158" cy="26" rx="6.5" ry="5.5" fill="#E8732A"/>
+          <circle cx="158.5" cy="25.5" r="2" fill="#0B0E14"/>
+          <path d="M163 27C170 27 175 30 175 36C172 33 168 32 164 32Z" fill="#4A5A68"/>
+            <g transform="rotate(-14 104 80)">
+            <path d="M102 62V98H86A18 18 0 0 1 86 62Z" fill="#0B0E14"/>
+            <path d="M107 62H124A18 18 0 0 1 124 98H107Z" fill="#0B8F6C"/>
+            <path d="M114 80.5l5 5 9.5-10.5" fill="none" stroke="#FFFFFF" stroke-width="4.4" stroke-linecap="round" stroke-linejoin="round"/>
+            <path d="M70 70C80 58 96 56 102 62V76C92 72 82 72 70 70Z" fill="#C9D5DE"/>
+          </g>
+        </g>
+        </svg><figcaption>secretary bird</figcaption></figure>
+    </div>
     <h1>Agent logs are claims. Capsules are evidence.</h1>
     <p class="sub">When two companies' agents disagree about an action, neither side can check the other's log.</p>
     <div class="chiprow"><span class="lbl" id="l-verbs">Four verbs</span><ol class="chips flow" aria-labelledby="l-verbs"><li>RECORD</li><li>ASK</li><li>VERIFY</li><li>SHOW</li></ol></div>
@@ -497,7 +544,7 @@ print(capsule.capsule_id, capsule.signature)   # sealed and signed; witnessed on
   <div class="wrap">
     <div class="foot-in">
       <div class="foot-brand">
-        <a class="brand" href="/"><span class="glyph"></span> Agent Action Capsule</a>
+        <a class="brand" href="/"><img class="glyph" src="/mark.svg" width="34" height="16" alt=""> Agent Action Capsule</a>
         <p>An open, individual profile (an IETF Internet-Draft; not WG-adopted) built on the SCITT Architecture (<a href="https://www.rfc-editor.org/rfc/rfc9943" style="color:inherit">RFC&nbsp;9943</a>), for verifiable records of agent actions. Stewarded today by Action State Group, built to be donated to a neutral home.</p>
       </div>
       <div class="foot-cols">

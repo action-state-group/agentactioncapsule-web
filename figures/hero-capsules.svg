@@ -5,18 +5,18 @@
   text{font-family:Inter,system-ui,-apple-system,'Segoe UI',Roboto,sans-serif;font-size:15px;fill:#0B0E14}
   .hd{font-weight:600} .mu{fill:#5C6573;font-size:13px}
   .vb{font-family:'IBM Plex Mono',ui-monospace,Menlo,monospace;font-size:12px;font-weight:600;letter-spacing:.6px}
-  .g{fill:#127A52} .b{fill:#3A5BD9}
+  .g{fill:#0A7A5C} .b{fill:#0B0E14}
   .box{fill:#FFFFFF;stroke:#8A919C;stroke-width:1.5}
-  .cap{fill:#E6F2EC;stroke:#127A52;stroke-width:1.5}
-  .aud{fill:#FFFFFF;stroke:#3A5BD9;stroke-width:1.5}
+  .cap{fill:#E6F4EF;stroke:#0B8F6C;stroke-width:1.5}
+  .aud{fill:#FFFFFF;stroke:#0B0E14;stroke-width:1.5}
   .ln{stroke:#8A919C;stroke-width:1.5;fill:none}
-  .ask{stroke:#3A5BD9;stroke-width:1.5;fill:none;stroke-dasharray:5 4}
+  .ask{stroke:#0B0E14;stroke-width:1.5;fill:none;stroke-dasharray:5 4}
   .pill{fill:#F4F4F0;stroke:#E3E3DC}
-  .pok{fill:#E6F2EC;stroke:#B9DCCB}
+  .pok{fill:#E6F4EF;stroke:#B5E0D2}
 </style>
 <defs>
-  <marker id="hc-a" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0 0L10 5L0 10z" fill="#3A5BD9"/></marker>
-  <g id="hc-lock"><rect x="-6" y="-2" width="12" height="9" rx="2" fill="#127A52"/><path d="M-3.5 -2V-5a3.5 3.5 0 0 1 7 0V-2" fill="none" stroke="#127A52" stroke-width="1.6"/></g>
+  <marker id="hc-a" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0 0L10 5L0 10z" fill="#0B0E14"/></marker>
+  <g id="hc-lock"><rect x="-6" y="-2" width="12" height="9" rx="2" fill="#0B8F6C"/><path d="M-3.5 -2V-5a3.5 3.5 0 0 1 7 0V-2" fill="none" stroke="#0B8F6C" stroke-width="1.6"/></g>
 </defs>
 <rect class="box" x="10" y="12" width="170" height="62" rx="10"/>
 <text class="hd" x="95" y="38" text-anchor="middle">Buyer's agent</text>
@@ -48,7 +48,7 @@
 <text class="vb b" x="440" y="200" text-anchor="end">ASK</text>
 
 <rect class="pok" x="10" y="248" width="184" height="38" rx="19"/>
-<path d="M26 267l5 5 9-10" fill="none" stroke="#127A52" stroke-width="2"/>
+<path d="M26 267l5 5 9-10" fill="none" stroke="#0B8F6C" stroke-width="2"/>
 <text x="116" y="272" text-anchor="middle" style="font-size:14px">a bundle it can verify</text>
 <rect class="pill" x="208" y="248" width="184" height="38" rx="19"/>
 <text x="300" y="272" text-anchor="middle" style="font-size:14px">or a signed refusal</text>

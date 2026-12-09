@@ -21,23 +21,25 @@
 <link rel="icon" href="/favicon.ico" sizes="any">
 <link rel="icon" type="image/png" sizes="32x32" href="/favicon-32.png">
 <link rel="apple-touch-icon" href="/apple-touch-icon.png">
-<link rel="preconnect" href="https://fonts.googleapis.com">
-<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=IBM+Plex+Mono:wght@400;500;600&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="/fonts/fonts.css">
 <style>
   :root{
     --ink:#0B0E14; --ink-2:#161B25; --paper:#FCFCFA; --paper-2:#F4F4F0;
     --line:#E3E3DC; --line-2:#2A313F;
     --muted:#5C6573; --muted-2:#6B7280;
-    --accent:#3A5BD9; --accent-soft:#EAEEFC;
-    --verify:#127A52; --verify-soft:#E6F2EC;
+    --brand:#0B8F6C; --capsule:#2BD4A4;
+    --accent:#0A7A5C; --accent-soft:#E6F4EF;
+    --verify:#0A7A5C; --verify-soft:#E6F4EF;
     --warn:#9A5B00; --warn-soft:#FBF1E1;
+    --sans:'Inter',system-ui,-apple-system,'Segoe UI',sans-serif;
+    --display:'Space Grotesk','Inter',system-ui,sans-serif;
     --mono:'IBM Plex Mono',ui-monospace,SFMono-Regular,Menlo,monospace;
     --ease:cubic-bezier(.23,1,.32,1);
   }
+  h1,h2,h3{font-family:var(--display);font-weight:700}
   *{margin:0;padding:0;box-sizing:border-box}
   html{scroll-behavior:smooth}
-  body{font-family:'Inter',system-ui,sans-serif;background:var(--paper);color:var(--ink);line-height:1.6;-webkit-font-smoothing:antialiased}
+  body{font-family:var(--sans);background:var(--paper);color:var(--ink);line-height:1.6;-webkit-font-smoothing:antialiased}
   a{color:inherit}
   .skip{position:absolute;left:8px;top:-48px;z-index:100;background:var(--ink);color:var(--paper);padding:9px 16px;border-radius:8px;text-decoration:none;transition:top 160ms var(--ease)}
   .skip:focus{top:8px}
@@ -111,13 +113,20 @@
   .ans{border-left:3px solid var(--accent);padding-left:14px}
   .ans.ok{border-color:var(--verify)} .ans.warn{border-color:var(--warn)}
   pre.term{background:var(--ink);color:#E8ECF4;border-radius:12px;padding:16px 18px;overflow-x:auto;font-family:var(--mono);font-size:13px;line-height:1.65;margin:12px 0 0;white-space:pre}
-  pre.term .ok{color:#54D08A;font-weight:600} pre.term .c{color:#7E8AA0}
+  pre.term .ok{color:var(--capsule);font-weight:600} pre.term .c{color:#7E8AA0}
   pre.term code{background:none;border:0;padding:0;color:inherit;font-size:inherit;overflow-wrap:normal}
+  /* home only: the mark with the mascot beside it (brand draft 1: never in place of the mark, never under 48 px) */
+  .lockup{display:flex;align-items:flex-end;gap:22px;margin-bottom:22px}
+  .lockup .mark{width:96px;height:auto;margin-bottom:34px;flex-shrink:0}
+  .mascot{margin:0;display:flex;flex-direction:column;align-items:center}
+  .mascot svg{width:150px;height:auto;display:block}
+  .mascot figcaption{font-family:var(--mono);font-size:12px;color:var(--muted);margin-top:-6px}
+  @media (max-width:720px){.lockup .mark{width:72px;margin-bottom:26px}.mascot svg{width:112px}}
   /* home: the definition and the four-step sequence */
   .defs{display:grid;grid-template-columns:1fr 1fr;gap:18px;max-width:960px}
   .def{margin:0;padding:18px 20px;border-radius:12px;border:1px solid var(--line);background:#fff;font-size:17px;line-height:1.5}
   .def p{margin:0} .def .src{margin-top:8px;font-size:13px;color:var(--muted)}
-  .def.ours{border-color:#127A52;background:#E6F2EC;font-weight:500}
+  .def.ours{border-color:var(--brand);background:var(--accent-soft);font-weight:500}
   .steps{list-style:none;margin:0;padding:0;display:grid;grid-template-columns:1fr 1fr;gap:18px;counter-reset:st}
   .steps li{counter-increment:st}
   .steps figcaption{margin-top:8px;font-size:14.5px;color:var(--muted)}
@@ -293,8 +302,8 @@
   nav{position:sticky;top:0;z-index:50;background:rgba(252,252,250,0.92);backdrop-filter:blur(10px);border-bottom:1px solid var(--line)}
   .nav-in{max-width:1140px;margin:0 auto;padding:14px 32px;display:flex;align-items:center;justify-content:space-between;gap:18px}
   .brand{display:flex;align-items:center;gap:10px;font-weight:600;font-size:15px;letter-spacing:-0.2px;text-decoration:none;color:var(--ink);white-space:nowrap}
-  .brand .glyph{width:22px;height:22px;border:1.5px solid var(--ink);border-radius:5px;position:relative;flex-shrink:0}
-  .brand .glyph::after{content:'';position:absolute;inset:4px;border-left:1.5px solid var(--accent);border-bottom:1.5px solid var(--accent);transform:rotate(-45deg) translate(1px,-1px)}
+  .brand{font-family:var(--display);font-weight:700}
+  .brand .glyph{width:34px;height:16px;flex-shrink:0;display:block}
   .nav-links{display:flex;gap:22px;align-items:center}
   .nav-links a{font-size:13.5px;color:var(--muted);text-decoration:none;transition:color .15s;white-space:nowrap}
   .nav-links a:hover{color:var(--ink)}
@@ -353,7 +362,7 @@
 <a class="skip" href="#main">Skip to content</a>
 <!--chrome:nav--><nav aria-label="Site">
   <div class="nav-in">
-    <a class="brand" href="/"><span class="glyph"></span> Agent Action Capsule</a>
+    <a class="brand" href="/"><img class="glyph" src="/mark.svg" width="34" height="16" alt=""> Agent Action Capsule</a>
     <button class="nav-toggle" type="button" aria-expanded="false" aria-controls="nav-links"><span class="bars" aria-hidden="true"></span>Menu</button>
     <div class="nav-links" id="nav-links">
       <a href="/how-it-works">How it works</a>
@@ -435,7 +444,7 @@
   <div class="wrap">
     <div class="foot-in">
       <div class="foot-brand">
-        <a class="brand" href="/"><span class="glyph"></span> Agent Action Capsule</a>
+        <a class="brand" href="/"><img class="glyph" src="/mark.svg" width="34" height="16" alt=""> Agent Action Capsule</a>
         <p>An open, individual profile (an IETF Internet-Draft; not WG-adopted) built on the SCITT Architecture (<a href="https://www.rfc-editor.org/rfc/rfc9943" style="color:inherit">RFC&nbsp;9943</a>), for verifiable records of agent actions. Stewarded today by Action State Group, built to be donated to a neutral home.</p>
       </div>
       <div class="foot-cols">

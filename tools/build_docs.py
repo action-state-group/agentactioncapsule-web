@@ -202,18 +202,10 @@ def footer_drafts_html() -> str:
 # ---------------------------------------------------------------------------
 # Shared chrome
 # ---------------------------------------------------------------------------
-CSS = """
-  :root{
-    --ink:#0B0E14; --ink-2:#161B25; --paper:#FCFCFA; --paper-2:#F4F4F0;
-    --line:#E3E3DC; --line-2:#2A313F;
-    --muted:#5C6573; --muted-2:#6B7280;
-    --accent:#3A5BD9; --accent-soft:#EAEEFC;
-    --verify:#127A52; --verify-soft:#E6F2EC;
-    --mono:'IBM Plex Mono',ui-monospace,SFMono-Regular,Menlo,monospace;
-  }
+CSS = site_pages.PALETTE + """
   *{margin:0;padding:0;box-sizing:border-box}
   html{scroll-behavior:smooth}
-  body{font-family:'Inter',system-ui,sans-serif;background:var(--paper);color:var(--ink);line-height:1.65;-webkit-font-smoothing:antialiased}
+  body{font-family:var(--sans);background:var(--paper);color:var(--ink);line-height:1.65;-webkit-font-smoothing:antialiased}
   a{color:inherit}
   .sr-only{position:absolute;width:1px;height:1px;padding:0;margin:-1px;overflow:hidden;clip:rect(0,0,0,0);border:0}
   .skip{position:absolute;left:8px;top:-48px;z-index:100;background:var(--ink);color:var(--paper);padding:9px 16px;border-radius:8px;text-decoration:none;transition:top .15s}
@@ -243,7 +235,7 @@ CSS = """
   pre.code{background:var(--ink);color:#E8ECF4;border-radius:12px;padding:20px;overflow-x:auto;white-space:pre-wrap;overflow-wrap:anywhere;font-family:var(--mono);font-size:13px;line-height:1.7;border:1px solid var(--line-2);margin:6px 0 18px}
   pre.code code{background:none;border:none;padding:0;font-size:inherit;color:inherit}
   pre.code .c{color:#7E8AA0} pre.code .s{color:#9DE2B8} pre.code .k{color:#C58AF9}
-  pre.code .fn{color:#7FB4FF} pre.code .ok{color:#54D08A;font-weight:600}
+  pre.code .fn{color:#7FB4FF} pre.code .ok{color:var(--capsule);font-weight:600}
   .tw{overflow-x:auto;-webkit-overflow-scrolling:touch;margin:6px 0 20px;border:1px solid var(--line);border-radius:10px}
   table.t{border-collapse:collapse;width:100%;font-size:13.5px}
   table.t th,table.t td{padding:11px 14px;text-align:left;vertical-align:top;border-bottom:1px solid var(--line)}
@@ -337,8 +329,8 @@ CHROME_CSS = """
   nav{position:sticky;top:0;z-index:50;background:rgba(252,252,250,0.92);backdrop-filter:blur(10px);border-bottom:1px solid var(--line)}
   .nav-in{max-width:1140px;margin:0 auto;padding:14px 32px;display:flex;align-items:center;justify-content:space-between;gap:18px}
   .brand{display:flex;align-items:center;gap:10px;font-weight:600;font-size:15px;letter-spacing:-0.2px;text-decoration:none;color:var(--ink);white-space:nowrap}
-  .brand .glyph{width:22px;height:22px;border:1.5px solid var(--ink);border-radius:5px;position:relative;flex-shrink:0}
-  .brand .glyph::after{content:'';position:absolute;inset:4px;border-left:1.5px solid var(--accent);border-bottom:1.5px solid var(--accent);transform:rotate(-45deg) translate(1px,-1px)}
+  .brand{font-family:var(--display);font-weight:700}
+  .brand .glyph{width:34px;height:16px;flex-shrink:0;display:block}
   .nav-links{display:flex;gap:22px;align-items:center}
   .nav-links a{font-size:13.5px;color:var(--muted);text-decoration:none;transition:color .15s;white-space:nowrap}
   .nav-links a:hover{color:var(--ink)}
@@ -415,7 +407,7 @@ def nav_html(active: str) -> str:
     return "\n".join([
         '<nav aria-label="Site">',
         '  <div class="nav-in">',
-        '    <a class="brand" href="/"><span class="glyph"></span> Agent Action Capsule</a>',
+        '    <a class="brand" href="/"><img class="glyph" src="/mark.svg" width="34" height="16" alt=""> Agent Action Capsule</a>',
         '    <button class="nav-toggle" type="button" aria-expanded="false" aria-controls="nav-links"><span class="bars" aria-hidden="true"></span>Menu</button>',
         '    <div class="nav-links" id="nav-links">',
         a("how", "/how-it-works", "How it works"),
@@ -436,7 +428,7 @@ FOOTER = f"""<footer>
   <div class="wrap">
     <div class="foot-in">
       <div class="foot-brand">
-        <a class="brand" href="/"><span class="glyph"></span> Agent Action Capsule</a>
+        <a class="brand" href="/"><img class="glyph" src="/mark.svg" width="34" height="16" alt=""> Agent Action Capsule</a>
         <p>An open, individual profile (an IETF Internet-Draft; not WG-adopted) built on the SCITT Architecture (<a href="https://www.rfc-editor.org/rfc/rfc9943" style="color:inherit">RFC&nbsp;9943</a>), for verifiable records of agent actions. Stewarded today by Action State Group, built to be donated to a neutral home.</p>
       </div>
       <div class="foot-cols">
@@ -568,9 +560,7 @@ PAGE = """<!DOCTYPE html>
 <link rel="icon" href="/favicon.ico" sizes="any">
 <link rel="icon" type="image/png" sizes="32x32" href="/favicon-32.png">
 <link rel="apple-touch-icon" href="/apple-touch-icon.png">
-<link rel="preconnect" href="https://fonts.googleapis.com">
-<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=IBM+Plex+Mono:wght@400;500;600&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="/fonts/fonts.css">
 <style>{css}</style>
 {chrome_head}
 </head>
@@ -650,8 +640,8 @@ VERIFY_BUNDLE_CSS = """
 # A page-level policy: this page has no use for the network after it loads, so it forbids it.
 VERIFY_BUNDLE_HEAD = (
     '\n<meta http-equiv="Content-Security-Policy" content="default-src \'none\'; '
-    "script-src 'self' 'unsafe-inline'; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; "
-    "font-src https://fonts.gstatic.com; img-src 'self' data:; connect-src 'none'; "
+    "script-src 'self' 'unsafe-inline'; style-src 'self' 'unsafe-inline'; "
+    "font-src 'self'; img-src 'self' data:; connect-src 'none'; "
     "base-uri 'none'; form-action 'none'\">"
 )
 

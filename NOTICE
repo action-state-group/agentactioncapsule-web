@@ -18,3 +18,18 @@ or foundation when the ecosystem matures.
 
 This site links to, but does not vendor, the implementation repositories
 published under https://github.com/action-state-group (Apache-2.0).
+
+---
+
+Fonts
+-----
+The site serves these fonts from fonts/, each under the SIL Open Font License,
+Version 1.1 (full text beside the files: fonts/OFL-*.txt). Latin and Latin
+Extended subsets, as published in the Fontsource packages.
+
+  Inter            Copyright 2016 The Inter Project Authors
+                   (https://github.com/rsms/inter)             fonts/OFL-Inter.txt
+  Space Grotesk    Copyright 2020 The Space Grotesk Project Authors
+                   (https://github.com/floriankarsten/space-grotesk)
+                                                               fonts/OFL-SpaceGrotesk.txt
+  IBM Plex Mono    Copyright 2017 IBM Corp.                    fonts/OFL-IBMPlexMono.txt

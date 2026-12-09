@@ -20,6 +20,7 @@
                  with the #80 sentence it comes from (and, when a local .p80.json snapshot of #80 is
                  present, that sentence is in it)
   8. words-out   "encrypted" (or "encrypt") appears nowhere on these pages or their figures
+  8b. brand      the mascot appears on the home page only; no page loads a font from a third-party host
   9. listed      every page is a sitemapPages entry marked site (its twin and llms.txt line), and the
                  Dockerfile copies it into both the docs build and the served root
 
@@ -158,6 +159,11 @@ def main() -> int:
                     fail("home", f"the number {n} is on the home page but not in data/home-numbers.json")
                 elif p80_body is not None and row["source"] == "#80" and row["quote"] not in p80_body:
                     fail("home", f"data/home-numbers.json: the quote for {n} is not in the #80 snapshot")
+        # 8b. brand: the mascot is on the home page only; fonts are self-hosted
+        if name != "home" and re.search(r'class="(bird|mascot)"', page):
+            fail("brand", f"{where}: the mascot is on a page other than home")
+        if re.search(r"fonts\.(googleapis|gstatic)\.com", page):
+            fail("brand", f"{where}: loads a font from a third-party host; the fonts are self-hosted under /fonts/")
         # 8. words-out
         for f_name, text in [(out, page)] + [(s, (ROOT / s.lstrip("/")).read_text(encoding="utf-8"))
                                              for s in re.findall(r'src="(/figures/[^"]+\.svg)"', main_html)]:

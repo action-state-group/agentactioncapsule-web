@@ -91,20 +91,29 @@ def json_ld(meta: dict, body: str) -> str:
             f'<script type="application/ld+json">\n{dump(code)}\n</script>')
 
 
-PAGE_CSS = """
+# The site's one palette and type (brand draft 1), used by these pages and, through tools/build_docs.py, by every
+# chromed page. Ground #0B0E14, Capsule green #2BD4A4 (on dark), Deep green #0B8F6C (the mark and graphics on light).
+# Deep green is 4.07:1 on white, under AA for body text, so text in green uses its darker shade #0A7A5C (5.31:1).
+PALETTE = """
   :root{
     --ink:#0B0E14; --ink-2:#161B25; --paper:#FCFCFA; --paper-2:#F4F4F0;
     --line:#E3E3DC; --line-2:#2A313F;
     --muted:#5C6573; --muted-2:#6B7280;
-    --accent:#3A5BD9; --accent-soft:#EAEEFC;
-    --verify:#127A52; --verify-soft:#E6F2EC;
+    --brand:#0B8F6C; --capsule:#2BD4A4;
+    --accent:#0A7A5C; --accent-soft:#E6F4EF;
+    --verify:#0A7A5C; --verify-soft:#E6F4EF;
     --warn:#9A5B00; --warn-soft:#FBF1E1;
+    --sans:'Inter',system-ui,-apple-system,'Segoe UI',sans-serif;
+    --display:'Space Grotesk','Inter',system-ui,sans-serif;
     --mono:'IBM Plex Mono',ui-monospace,SFMono-Regular,Menlo,monospace;
     --ease:cubic-bezier(.23,1,.32,1);
   }
+  h1,h2,h3{font-family:var(--display);font-weight:700}"""
+
+PAGE_CSS = PALETTE + """
   *{margin:0;padding:0;box-sizing:border-box}
   html{scroll-behavior:smooth}
-  body{font-family:'Inter',system-ui,sans-serif;background:var(--paper);color:var(--ink);line-height:1.6;-webkit-font-smoothing:antialiased}
+  body{font-family:var(--sans);background:var(--paper);color:var(--ink);line-height:1.6;-webkit-font-smoothing:antialiased}
   a{color:inherit}
   .skip{position:absolute;left:8px;top:-48px;z-index:100;background:var(--ink);color:var(--paper);padding:9px 16px;border-radius:8px;text-decoration:none;transition:top 160ms var(--ease)}
   .skip:focus{top:8px}
@@ -178,13 +187,20 @@ PAGE_CSS = """
   .ans{border-left:3px solid var(--accent);padding-left:14px}
   .ans.ok{border-color:var(--verify)} .ans.warn{border-color:var(--warn)}
   pre.term{background:var(--ink);color:#E8ECF4;border-radius:12px;padding:16px 18px;overflow-x:auto;font-family:var(--mono);font-size:13px;line-height:1.65;margin:12px 0 0;white-space:pre}
-  pre.term .ok{color:#54D08A;font-weight:600} pre.term .c{color:#7E8AA0}
+  pre.term .ok{color:var(--capsule);font-weight:600} pre.term .c{color:#7E8AA0}
   pre.term code{background:none;border:0;padding:0;color:inherit;font-size:inherit;overflow-wrap:normal}
+  /* home only: the mark with the mascot beside it (brand draft 1: never in place of the mark, never under 48 px) */
+  .lockup{display:flex;align-items:flex-end;gap:22px;margin-bottom:22px}
+  .lockup .mark{width:96px;height:auto;margin-bottom:34px;flex-shrink:0}
+  .mascot{margin:0;display:flex;flex-direction:column;align-items:center}
+  .mascot svg{width:150px;height:auto;display:block}
+  .mascot figcaption{font-family:var(--mono);font-size:12px;color:var(--muted);margin-top:-6px}
+  @media (max-width:720px){.lockup .mark{width:72px;margin-bottom:26px}.mascot svg{width:112px}}
   /* home: the definition and the four-step sequence */
   .defs{display:grid;grid-template-columns:1fr 1fr;gap:18px;max-width:960px}
   .def{margin:0;padding:18px 20px;border-radius:12px;border:1px solid var(--line);background:#fff;font-size:17px;line-height:1.5}
   .def p{margin:0} .def .src{margin-top:8px;font-size:13px;color:var(--muted)}
-  .def.ours{border-color:#127A52;background:#E6F2EC;font-weight:500}
+  .def.ours{border-color:var(--brand);background:var(--accent-soft);font-weight:500}
   .steps{list-style:none;margin:0;padding:0;display:grid;grid-template-columns:1fr 1fr;gap:18px;counter-reset:st}
   .steps li{counter-increment:st}
   .steps figcaption{margin-top:8px;font-size:14.5px;color:var(--muted)}
@@ -262,9 +278,7 @@ HEAD = """<!DOCTYPE html>
 <link rel="icon" href="/favicon.ico" sizes="any">
 <link rel="icon" type="image/png" sizes="32x32" href="/favicon-32.png">
 <link rel="apple-touch-icon" href="/apple-touch-icon.png">
-<link rel="preconnect" href="https://fonts.googleapis.com">
-<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=IBM+Plex+Mono:wght@400;500;600&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="/fonts/fonts.css">
 <style>{css}</style>
 {ld}
 {chrome_head}

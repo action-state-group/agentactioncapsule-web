@@ -6,8 +6,8 @@
   "description": "Agent Action Capsule: an open protocol for agents to request and verify each other's signed action records, offline, over any transport. How to verify, the tools, and every Internet-Draft in the family.",
   "origin": "https://agentactioncapsule.org",
   "basePath": "/docs",
-  "accentHue": 227,
-  "accentSaturation": 68,
+  "accentHue": 164,
+  "accentSaturation": 85,
   "projectLink": "https://github.com/action-state-group",
   "docsRepositoryBase": "https://github.com/action-state-group/agentactioncapsule-web/tree/main/docs-site",
   "navLinks": [
