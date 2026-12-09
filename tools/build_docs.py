@@ -183,11 +183,6 @@ def _posted(d: dict) -> dict | None:
     return DT["drafts"].get(d.get("name") or "")
 
 
-def draft_status(dt: dict) -> str:
-    stream = "individual" if dt["stream"] is None else f'{html.escape(dt["stream"])} stream'
-    return f'{html.escape(dt["state"] or "")} Internet-Draft, {stream}; expires {dt["expires"]}'
-
-
 # The footer names four drafts and links to the full set (PM design pass, 2026-11-28: thirteen rows read
 # as a spec index).
 HOME_DRAFTS = ["draft-mih-scitt-agent-action-capsule", "draft-mih-sato-agent-accountability-composition",
@@ -201,7 +196,7 @@ def _home_drafts() -> list[dict]:
 
 def footer_drafts_html() -> str:
     links = [f'<a href="{DT_DOC}{d["name"]}/">{d["short"]} &#x2197;</a>' for d in _home_drafts()]
-    return "\n          ".join(links + ['<a href="/docs/specifications.html">All specifications</a>'])
+    return "\n          ".join(links + ['<a href="/specs">All specifications</a>'])
 
 
 # ---------------------------------------------------------------------------
@@ -450,7 +445,7 @@ FOOTER = f"""<footer>
           <a href="/how-it-works">How it works</a>
           <a href="/why">Why</a>
           <a href="/attacks">Attacks</a>
-          <a href="/docs/specifications.html">Specifications</a>
+          <a href="/specs">Specifications</a>
           <a href="/docs/glossary.html">Glossary</a>
           <a href="{CPB_SITE_URL}">CPB: Canonicalization Declaration &#x2197;</a>
         </div>
