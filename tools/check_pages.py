@@ -12,7 +12,10 @@
   4. sentences   no paragraph, list item or FAQ answer runs over three sentences
   5. figures     every <img> in <main> is an SVG under figures/ that exists, with alt text that is one
                  sentence stating the figure's claim (8+ words, ends with a full stop); every SVG
-                 figure carries <title> and <desc>
+                 figure carries <title> and <desc>; a <picture>'s narrow <source> is checked the same way
+  5b. legible    every hero panel figure (.panels in the why part) sets its smallest text at 11px or more in
+                 a 393px-wide window: the figure shown there (a narrow <source> if it has one) is drawn 323px
+                 wide, as measured in Chrome, so its smallest font-size times 323 over its viewBox width
   6. json-ld     each page has a FAQPage whose questions and answers equal the page's FAQ, and a
                  SoftwareSourceCode graph naming the five repositories
   7. home        the hero (above the fold) names the four verbs and the four questions; every number
@@ -40,6 +43,7 @@ import site_pages  # noqa: E402
 import build_docs  # noqa: E402
 
 ROOT = site_pages.ROOT
+NARROW_COLUMN = 323  # px: a figure's rendered width in the why part of a page in a 393px-wide window (Chrome)
 failures: list[str] = []
 
 
@@ -135,6 +139,24 @@ def main() -> int:
                 fail("figures", f"{src} has no <title> and <desc>")
             svg_text += " " + " ".join(html.unescape(t) for t in re.findall(r"<text\b[^>]*>(.*?)</text>", svg, re.S))
             svg_text += " " + " ".join(html.unescape(t) for t in re.findall(r"<(?:title|desc)\b[^>]*>(.*?)</(?:title|desc)>", svg, re.S))
+        for src in re.findall(r'<source\b[^>]*srcset="([^"]+)"', main_html):
+            f = ROOT / src.lstrip("/")
+            if not (src.startswith("/figures/") and src.endswith(".svg") and f.exists()):
+                fail("figures", f"{where}: <source> {src} is not an SVG under figures/ that exists")
+            elif "<title" not in (svg := f.read_text(encoding="utf-8")) or "<desc" not in svg:
+                fail("figures", f"{src} has no <title> and <desc>")
+        # 5b. legible
+        hero_panels = "".join(re.findall(r'<div class="panels">.*?</figure>\s*</div>', first.group(0) if first else "", re.S))
+        for shown in re.findall(r"<picture>.*?</picture>|<img\b[^>]*>", hero_panels, re.S):
+            narrow = re.search(r'<source\b[^>]*srcset="([^"]+)"', shown) or re.search(r'src="([^"]+)"', shown)
+            f = ROOT / narrow.group(1).lstrip("/")
+            if not f.exists():
+                continue
+            svg = f.read_text(encoding="utf-8")
+            vbw = float(re.search(r'viewBox="[\d.]+ [\d.]+ ([\d.]+)', svg).group(1))
+            smallest = min(float(x) for x in re.findall(r"font-size:\s*([\d.]+)px", svg)) * NARROW_COLUMN / vbw
+            if smallest < 11:
+                fail("legible", f"{where}: {narrow.group(1)} sets text at {smallest:.1f}px in a 393px window (11px or more)")
         # 6. json-ld
         blocks = [json.loads(b) for b in re.findall(r'<script type="application/ld\+json">\s*(.*?)\s*</script>', page, re.S)]
         faqs = [b for b in blocks if b.get("@type") == "FAQPage"]

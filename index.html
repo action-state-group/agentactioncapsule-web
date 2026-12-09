@@ -77,6 +77,7 @@
   .panels{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.35fr);gap:24px;margin-top:34px;align-items:stretch}
   .panel{border-radius:14px;padding:16px 18px 18px;margin:0}
   .panel img{display:block;width:100%;height:auto;margin-top:8px}
+  @media(max-width:640px){.panel picture img{max-width:420px;margin-inline:auto}}
   .panel .plab{font-family:var(--mono);font-size:12.5px;font-weight:600;letter-spacing:1px;text-transform:uppercase}
   .panel figcaption{font-size:14.5px;margin-top:10px;max-width:60ch}
   .panel.bad{background:#FEF3F2;border:1.5px solid #F6D0CB} .panel.bad .plab{color:#B42318}
@@ -106,6 +107,9 @@
   .rows li{display:grid;grid-template-columns:minmax(150px,.9fr) minmax(0,2fr);gap:4px 20px;padding:11px 0;border-bottom:1px solid var(--line);font-size:15px;align-items:baseline}
   .rows li>:first-child{font-weight:600}
   .rows .muted{font-size:14px}
+  .answers{list-style:none;margin-top:12px;display:flex;flex-wrap:wrap;gap:8px}
+  .answers li{border-radius:999px;padding:6px 16px;font-size:15px;background:var(--paper-2);border:1px solid var(--line)}
+  .answers li.ok{background:var(--accent-soft);border-color:#B5E0D2;color:var(--accent);font-weight:600}
   .not{list-style:none;margin-top:14px;display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:6px 28px;max-width:860px}
   .not li{padding-left:22px;position:relative;font-size:15px}
   .not li::before{content:"\2715";position:absolute;left:0;color:var(--muted-2);font-size:13px;top:1px}
@@ -208,14 +212,6 @@
    "acceptedAnswer": {
     "@type": "Answer",
     "text": "Agent hosts that want each action to leave a record the other side can check; commerce and payment platforms that need a record both sides of a dispute accept; and auditors who must check what an agent did without relying on the operator's own logs."
-   }
-  },
-  {
-   "@type": "Question",
-   "name": "Does it replace OpenTelemetry, in-toto or W3C Verifiable Credentials?",
-   "acceptedAnswer": {
-    "@type": "Answer",
-    "text": "No. Each records something real, and a capsule can cite any of them by digest. None of them defines how one party asks another for its records of a specific action, and that request is what this project adds."
    }
   },
   {
@@ -431,9 +427,9 @@
     <div class="ctas"><a class="btn p" href="/try">Try it in 5 minutes &rarr;</a><a class="btn s" href="/how-it-works">How it works</a></div>
     <div class="panels">
       <figure class="panel bad"><figcaption class="plab">Today &middot; take my word for it</figcaption>
-        <img src="/figures/hero-today.svg" width="440" height="300" alt="Today, each company's agent keeps only its own log, the two logs disagree about one order, and neither side can check the other's."></figure>
+        <picture><source media="(max-width: 640px)" srcset="/figures/hero-today-narrow.svg"><img src="/figures/hero-today.svg" width="440" height="300" alt="Today, each company's agent keeps only its own log, the two logs disagree about one order, and neither side can check the other's."></picture></figure>
       <figure class="panel good"><figcaption class="plab">With capsules &middot; record &middot; ask &middot; verify &middot; show</figcaption>
-        <img src="/figures/hero-capsules.svg" width="600" height="300" alt="With capsules, each side seals its own record under its own key, and an auditor chosen later asks both and gets a bundle it can verify, a signed refusal or a recorded absence.">
+        <picture><source media="(max-width: 640px)" srcset="/figures/hero-capsules-narrow.svg"><img src="/figures/hero-capsules.svg" width="600" height="300" alt="With capsules, each side seals its own record under its own key, and an auditor chosen later asks both and gets a bundle it can verify, a signed refusal or a recorded absence."></picture>
         <p class="pcap">Each side seals its own record under its own key: bilateral attestation. <b>VERIFY</b> offline in Python, TypeScript, Go or Rust, with the same answer. <b>SHOW</b> both to a person, side by side.</p></figure>
     </div>
   </div>
@@ -489,7 +485,7 @@ print(capsule.capsule_id, capsule.signature)   # sealed and signed; witnessed on
     <h2>Verbs and questions</h2>
     <div class="grid2">
       <figure class="fig"><img src="/figures/four-verbs.svg" width="640" height="420" alt="Four verbs map to the five repositories: RECORD in capsule-evidence, ASK in agent-action-capsule and capsule-evidence, VERIFY in agent-action-capsule, checkpointed-local-log, scitt-cose and scitt-payload-binding, SHOW in the capsule-evidence and scitt-cose viewers."></figure>
-      <figure class="fig"><img src="/figures/four-questions.svg" width="640" height="420" alt="Accountability for one action splits into four questions, CAN, WHO, WHAT and AUDIT, each answered by its own profile, and a capsule is one WHAT profile."></figure>
+      <figure class="fig"><img src="/figures/four-questions.svg" width="640" height="420" alt="Accountability for one action splits into four questions, CAN, WHO, WHAT and AUDIT, each answered by its own profile, and a capsule is the first WHAT profile."></figure>
     </div>
   </div>
 </section>
@@ -509,6 +505,14 @@ print(capsule.capsule_id, capsule.signature)   # sealed and signed; witnessed on
       <li>A log service</li>
       <li>A replacement for any record</li>
     </ul>
+  </div>
+</section>
+
+<section class="part" data-part="how" id="existing">
+  <div class="wrap">
+    <h2>Works with existing records</h2>
+    <p>OpenTelemetry traces, in-toto attestations and W3C Verifiable Credentials record real things, and a capsule cites them by digest. None defines how one party asks another, across a company line, for its records of one action. That request is what this project adds, and it has three answers:</p>
+    <ul class="answers"><li class="ok">A bundle the asker can verify</li><li>A signed refusal</li><li>A recorded absence</li></ul>
   </div>
 </section>
 
@@ -533,7 +537,6 @@ print(capsule.capsule_id, capsule.signature)   # sealed and signed; witnessed on
       <details class="qa"><summary>What is a capsule?</summary><p>One small signed record of what an agent did, attempted or refused. It commits to the content by digest, so the content stays private, and its id is the hash of its own bytes. It verifies on its own, with no store and no trust in its producer.</p></details>
       <details class="qa"><summary>What does the request add?</summary><p>One party asks another, across a company line, for exactly the records it needs. It gets back a bundle it can verify, a signed refusal, or a recorded absence that tells "never had it" from "deleted it under retention" from "will not show you".</p></details>
       <details class="qa"><summary>Who would use it?</summary><p>Agent hosts that want each action to leave a record the other side can check; commerce and payment platforms that need a record both sides of a dispute accept; and auditors who must check what an agent did without relying on the operator's own logs.</p></details>
-      <details class="qa"><summary>Does it replace OpenTelemetry, in-toto or W3C Verifiable Credentials?</summary><p>No. Each records something real, and a capsule can cite any of them by digest. None of them defines how one party asks another for its records of a specific action, and that request is what this project adds.</p></details>
       <details class="qa"><summary>Does a model decide whether a record checks out?</summary><p>No. Agents can use their models to decide what to ask for and what to disclose, but verification is deterministic code anyone can rerun.</p></details>
       <details class="qa"><summary>Is it a standard?</summary><p>The formats are individual IETF Internet-Drafts, not working-group documents. This project is the code, schemas and test vectors that implement them, proposed to AAIF as a Sandbox project.</p></details>
     </div>
