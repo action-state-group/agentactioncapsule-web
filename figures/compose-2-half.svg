@@ -1,0 +1,49 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 600 320" width="600" height="320" role="img" aria-labelledby="c2-t c2-d">
+<title id="c2-t">Step two: the four fold into one capsule, with A's half waiting</title>
+<desc id="c2-d">The four answers fold into one capsule. Its first half is signed by the buyer's agent and lists the CAN, WHO, WHAT and AUDIT digests; the second half, the seller's, is empty and waiting. A's half is already linked into A's own log, but the record is not complete until the other side answers.</desc>
+<style>
+  text{font-family:Inter,system-ui,-apple-system,'Segoe UI',Roboto,sans-serif;font-size:15px;fill:#0B0E14}
+  .hd{font-weight:600} .mu{fill:#5C6573;font-size:13px}
+  .vb{font-family:'IBM Plex Mono',ui-monospace,Menlo,monospace;font-size:12px;font-weight:600;letter-spacing:.6px}
+  .dg{font-family:'IBM Plex Mono',ui-monospace,Menlo,monospace;font-size:12px;fill:#0B0E14}
+  .g{fill:#0A7A5C} .b{fill:#0B0E14}
+  .box{fill:#FFFFFF;stroke:#8A919C;stroke-width:1.5}
+  .q{fill:#FFFFFF;stroke:#C9CCD2;stroke-width:1.2}
+  .half{fill:#E6F4EF;stroke:#0B8F6C;stroke-width:1.5}
+  .wait{fill:#FAFAF7;stroke:#8A919C;stroke-width:1.5;stroke-dasharray:6 5}
+  .wit{fill:#FFFFFF;stroke:#0B0E14;stroke-width:1.5}
+  .ln{stroke:#8A919C;stroke-width:1.5;fill:none}
+  .lg{stroke:#0B8F6C;stroke-width:1.5;fill:none}
+  .lb{stroke:#0B0E14;stroke-width:1.5;fill:none;stroke-dasharray:5 4}
+  .node{fill:#E6F4EF;stroke:#0B8F6C;stroke-width:1.2}
+  .pill{fill:#F4F4F0}
+</style>
+<defs>
+  <marker id="c2-a" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" fill="#8A919C"/></marker>
+  <marker id="c2-g" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" fill="#0B8F6C"/></marker>
+  <marker id="c2-b" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" fill="#0B0E14"/></marker>
+  <g id="c2-lock"><rect x="-6" y="-2" width="12" height="9" rx="2" fill="#0B8F6C"/><path d="M-3.5 -2V-5a3.5 3.5 0 0 1 7 0V-2" fill="none" stroke="#0B8F6C" stroke-width="1.6"/></g>
+</defs>
+<rect class="half" x="20" y="20" width="300" height="230" rx="12"/>
+<use href="#c2-lock" x="44" y="46"/>
+<text class="hd g" x="60" y="50">A's half</text>
+<text class="mu" x="60" y="70">signed by the buyer's agent</text>
+<rect class="pill" x="40" y="98" width="260" height="24" rx="6" style="fill:#FFFFFF"/>
+<text class="vb b" x="52" y="114">CAN</text>
+<text class="dg" x="290" y="114" text-anchor="end">c4d81e07</text>
+<rect class="pill" x="40" y="130" width="260" height="24" rx="6" style="fill:#FFFFFF"/>
+<text class="vb b" x="52" y="146">WHO</text>
+<text class="dg" x="290" y="146" text-anchor="end">a7f29c10</text>
+<rect class="pill" x="40" y="162" width="260" height="24" rx="6" style="fill:#FFFFFF"/>
+<text class="vb b" x="52" y="178">WHAT</text>
+<text class="dg" x="290" y="178" text-anchor="end">5be1f96d</text>
+<rect class="pill" x="40" y="194" width="260" height="24" rx="6" style="fill:#FFFFFF"/>
+<text class="vb b" x="52" y="210">AUDIT</text>
+<text class="dg" x="290" y="210" text-anchor="end">e2b95f3a</text>
+<rect class="wait" x="340" y="20" width="240" height="230" rx="12"/>
+<text class="hd" x="460" y="120" text-anchor="middle">B's half</text>
+<text class="mu" x="460" y="142" text-anchor="middle">waiting for the seller</text>
+<text class="mu" x="460" y="162" text-anchor="middle">to answer</text>
+<text class="mu" x="300" y="284" text-anchor="middle">Linked into A's own log. Not complete yet:</text>
+<text class="mu" x="300" y="304" text-anchor="middle">a record between two parties needs the other side.</text>
+</svg>

@@ -1,0 +1,66 @@
+<!--meta
+{"title": "Attacks · Agent Action Capsule", "description": "Six ways to cheat with agent records, what the record does about each, and the conformance vector that shows the attempt failing. Plus what it does not close.", "path": "/attacks", "out": "attacks.html", "maxWords": 450, "nav": "attacks"}
+-->
+<header class="hero" data-part="why">
+  <div class="wrap">
+    <h1>Six ways to cheat, and what the record does.</h1>
+    <p class="sub">Each attempt meets a check anyone can rerun; a conformance vector shows it failing, and the page says where one is missing.</p>
+    <div class="grid3 fig-wide">
+      <figure class="fig"><img src="/figures/attack-fake-receipt.svg" width="300" height="150" alt="A forged signature or a receipt from an unlisted witness fails the signature check."></figure>
+      <figure class="fig"><img src="/figures/attack-replay.svg" width="300" height="150" alt="An old answer sent again for a new request fails because it is bound to another request."></figure>
+      <figure class="fig"><img src="/figures/attack-refuse-to-show.svg" width="300" height="150" alt="When the holder says no, the refusal is signed with its reason and stays on record."></figure>
+      <figure class="fig"><img src="/figures/attack-rewrite-history.svg" width="300" height="150" alt="Editing an earlier record after sealing breaks its id and the log's consistency proof."></figure>
+      <figure class="fig"><img src="/figures/attack-different-story.svg" width="300" height="150" alt="A log that later shows another history is caught against the signed head a reader kept."></figure>
+      <figure class="fig"><img src="/figures/attack-check-never-ran.svg" width="300" height="150" alt="A grade or report with nothing behind it is reported as not established, never as a pass."></figure>
+    </div>
+  </div>
+</header>
+
+<section class="part" data-part="what" id="each">
+  <div class="wrap">
+    <h2>Each attack, with its vector</h2>
+    <p class="muted">Vectors are in agent-action-capsule at commit <code>4aed61ed9b4bc492414b11c300791631dbf6ed7c</code>.</p>
+    <div class="attack" id="fake-receipt">
+      <div><h3>Fake receipt<span class="tag full">vector</span></h3><p>A forged or altered signature fails, and so does a witness receipt signed by a key the verifier's policy does not list.</p><p class="vec"><a class="ln" href="https://github.com/action-state-group/agent-action-capsule/blob/4aed61ed9b4bc492414b11c300791631dbf6ed7c/vectors/anchor-witness-v1/vectors.json"><code>vectors/anchor-witness-v1/vectors.json</code></a> case <code>signature-tampered</code>: FAIL<br><a class="ln" href="https://github.com/action-state-group/agent-action-capsule/blob/4aed61ed9b4bc492414b11c300791631dbf6ed7c/vectors/producer-envelope/bad-signature/expected.json"><code>vectors/producer-envelope/bad-signature/expected.json</code></a>: envelope_signature_invalid</p></div>
+    </div>
+    <div class="attack" id="replay">
+      <div><h3>Replay<span class="tag full">vector</span></h3><p>Each answer is bound to the digest of the request it answers, so a genuine answer to one request does not answer another.</p><p class="vec"><a class="ln" href="https://github.com/action-state-group/agent-action-capsule/blob/4aed61ed9b4bc492414b11c300791631dbf6ed7c/vectors/evidence-request/carriage.json"><code>vectors/evidence-request/carriage.json</code></a> case <code>neg-bind-envelope-other-request</code>: does not answer<br><a class="ln" href="https://github.com/action-state-group/agent-action-capsule/blob/4aed61ed9b4bc492414b11c300791631dbf6ed7c/vectors/adapters/nostr-mailbox/vectors.json"><code>vectors/adapters/nostr-mailbox/vectors.json</code></a> case <code>mailbox-envelope-replayed</code>: request_binding FAIL</p></div>
+    </div>
+    <div class="attack" id="refuse-to-show">
+      <div><h3>Refuse to show<span class="tag full">vector</span></h3><p>A refusal is signed by the party that refused, with its reason, so the refusal is itself a record; an unsigned or altered one is not.</p><p class="vec"><a class="ln" href="https://github.com/action-state-group/agent-action-capsule/blob/4aed61ed9b4bc492414b11c300791631dbf6ed7c/vectors/evidence-request/refusal.json"><code>vectors/evidence-request/refusal.json</code></a> case <code>pos-reason-policy_declined</code>: valid<br><a class="ln" href="https://github.com/action-state-group/agent-action-capsule/blob/4aed61ed9b4bc492414b11c300791631dbf6ed7c/vectors/evidence-request/refusal.json"><code>vectors/evidence-request/refusal.json</code></a> case <code>neg-unsigned</code>: invalid</p></div>
+    </div>
+    <div class="attack" id="rewrite-history">
+      <div><h3>Rewrite history<span class="tag full">vector</span></h3><p>Changing a sealed record changes its id, and a log's consistency proof fails if an earlier entry changed.</p><p class="vec"><a class="ln" href="https://github.com/action-state-group/agent-action-capsule/blob/4aed61ed9b4bc492414b11c300791631dbf6ed7c/vectors/capsule/neg-v4-chain-tampered/expected.json"><code>vectors/capsule/neg-v4-chain-tampered/expected.json</code></a>: capsule_id_mismatch<br><a class="ln" href="https://github.com/action-state-group/agent-action-capsule/blob/4aed61ed9b4bc492414b11c300791631dbf6ed7c/vectors/checkpoint-consistency/vectors.json"><code>vectors/checkpoint-consistency/vectors.json</code></a> case <code>neg-witness-tampered</code>: fail</p></div>
+    </div>
+    <div class="attack" id="different-story">
+      <div><h3>Tell each reader a different story<span class="tag part">partly covered</span></h3><p>A reader that keeps the signed checkpoint it saw catches a log that later shows another history of the same size. No vector yet shows two readers comparing the checkpoints they were each shown.</p><p class="vec"><a class="ln" href="https://github.com/action-state-group/agent-action-capsule/blob/4aed61ed9b4bc492414b11c300791631dbf6ed7c/vectors/checkpoint-consistency/vectors.json"><code>vectors/checkpoint-consistency/vectors.json</code></a> case <code>neg-same-size-root-differs</code>: fail</p></div>
+    </div>
+    <div class="attack" id="check-never-ran">
+      <div><h3>Pass off a check that never ran<span class="tag part">partly covered</span></h3><p>A verifier reports what it checked itself: a cited grade with nothing behind it is not established, never a pass. A bundle's own verification report counts only as producer self-report; no vector yet covers that label.</p><p class="vec"><a class="ln" href="https://github.com/action-state-group/agent-action-capsule/blob/4aed61ed9b4bc492414b11c300791631dbf6ed7c/vectors/interop/ran_under/neg-ran-under-grade-absent/expected.json"><code>vectors/interop/ran_under/neg-ran-under-grade-absent/expected.json</code></a>: not_established</p></div>
+    </div>
+  </div>
+</section>
+
+<section class="part" data-part="how" id="not-closed">
+  <div class="wrap split">
+    <figure class="fig" style="max-width:380px"><img src="/figures/attack-not-closed.svg" width="300" height="150" alt="Two owners who collude, or a deal never recorded, leave nothing for a check to catch."></figure>
+    <div>
+      <h2>Not closed</h2>
+      <p>Two owners who collude can sign the same false record, and a deal never recorded leaves nothing to check. A signature shows who said something, not that it is true.</p>
+      <p><a class="ln" href="/docs/conformance">Run the vectors yourself &rarr;</a></p>
+    </div>
+  </div>
+</section>
+
+<section class="part" data-part="faq" id="faq">
+  <div class="wrap">
+    <h2>FAQ</h2>
+    <div class="faq">
+      <details class="qa"><summary>What does "partly covered" mean?</summary><p>The record's defence is specified, but the vectors test only part of it. The page says which part has no vector yet.</p></details>
+      <details class="qa"><summary>Can a valid record still be wrong?</summary><p>Yes. A valid record can still carry an inaccurate claim. A check shows the record is intact and signed, not that the event happened.</p></details>
+      <details class="qa"><summary>Who decides which keys and witnesses count?</summary><p>The verifier's own trust policy. A record signed under a key the policy does not accept fails.</p></details>
+      <details class="qa"><summary>Does a refusal count as a failure?</summary><p>No. A signed refusal is a valid answer to a request, and it is a record that the holder said no.</p></details>
+      <details class="qa"><summary>Where do I run these checks?</summary><p>Offline, with the verifiers in Python, TypeScript, Go or Rust, against the same conformance vectors.</p></details>
+    </div>
+  </div>
+</section>

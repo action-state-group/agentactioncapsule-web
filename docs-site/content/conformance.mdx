@@ -86,7 +86,7 @@ Both kinds of row are listed the same way, in the same table. The site's build r
 
 ## Verdicts [#verdicts]
 
-Three records from the vectors, each shown exactly as it is in the file, with its path and line numbers.
+A record from the vectors, shown exactly as it is in the file, with its path and line numbers.
 
 ### A deterministic check [#constraint]
 
@@ -94,14 +94,3 @@ A capsule whose constraint check failed and blocked the action. The check is a r
 
 <VectorSample id="constraint" />
 
-### A model judge's verdict [#judge]
-
-An evaluation report from the [judge record family](/docs/spec/judge-record-family-v1): a per-case verdict reached by interpretation, with the judge pinned by `judge_pin` (its `model_id`, its `prompt_digest` and its sampling). No language runner maps tests to this set; that repository checks it with `schemas/check_judge_record_examples.py`, so the runner reports it as `SKIP`.
-
-<VectorSample id="judge" />
-
-### The judgment extension, provisional [#judgment]
-
-A capsule carrying a judgment in the [`x-judgment-v1`](/docs/spec/judgment-extension-v1) member. This extension is provisional: it is held for ratification and not registered, and its digest rules are proposed, as the set's own status line says.
-
-<VectorSample id="judgment" />

@@ -1,0 +1,36 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 440 300" width="440" height="300" role="img" aria-labelledby="ht-t ht-d">
+<title id="ht-t">Today: two agents, two logs, and neither side can check the other's</title>
+<desc id="ht-d">A buyer's agent at company A and a seller's agent at company B complete one order. Each side keeps only its own log, and the logs disagree: A's says it ordered 40 units, B's says it was asked for 400. Neither side can check the other's log, so both trust one platform or nobody can tell who is right.</desc>
+<style>
+  text{font-family:Inter,system-ui,-apple-system,'Segoe UI',Roboto,sans-serif;font-size:15px;fill:#0B0E14}
+  .hd{font-weight:600} .mu{fill:#5C6573;font-size:13px} .mono{font-family:'IBM Plex Mono',ui-monospace,Menlo,monospace;font-size:13px}
+  .bad{fill:#B42318;font-weight:600}
+  .box{fill:#FFFFFF;stroke:#8A919C;stroke-width:1.5}
+  .log{fill:#FFFFFF;stroke:#B9BEC6;stroke-width:1.5;stroke-dasharray:5 4}
+  .ln{stroke:#8A919C;stroke-width:1.5;fill:none}
+  .rd{stroke:#B42318;stroke-width:2;fill:none}
+</style>
+<defs><marker id="ht-a" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0 0L10 5L0 10z" fill="#B42318"/></marker></defs>
+<rect class="box" x="10" y="14" width="160" height="66" rx="10"/>
+<text class="hd" x="90" y="42" text-anchor="middle">Buyer's agent</text>
+<text class="mu" x="90" y="63" text-anchor="middle">Company A</text>
+<rect class="box" x="270" y="14" width="160" height="66" rx="10"/>
+<text class="hd" x="350" y="42" text-anchor="middle">Seller's agent</text>
+<text class="mu" x="350" y="63" text-anchor="middle">Company B</text>
+<path class="ln" d="M172 47H268"/>
+<text class="mu" x="220" y="38" text-anchor="middle">one order</text>
+<path class="ln" d="M90 82V120M350 82V120"/>
+<rect class="log" x="14" y="122" width="152" height="64" rx="7"/>
+<text class="mono" x="90" y="148" text-anchor="middle">A's log:</text>
+<text class="mono" x="90" y="170" text-anchor="middle">"ordered 40"</text>
+<rect class="log" x="274" y="122" width="152" height="64" rx="7"/>
+<text class="mono" x="350" y="148" text-anchor="middle">B's log:</text>
+<text class="mono" x="350" y="170" text-anchor="middle">"asked for 400"</text>
+<path class="rd" d="M170 146C206 132 234 132 268 146" marker-end="url(#ht-a)"/>
+<path class="rd" d="M270 164C234 178 206 178 172 164" marker-end="url(#ht-a)"/>
+<circle cx="220" cy="155" r="16" fill="#B42318"/>
+<text x="220" y="161.5" text-anchor="middle" style="fill:#fff;font-weight:700;font-size:18px">?</text>
+<text class="bad" x="220" y="234" text-anchor="middle">Neither side can check the other's log.</text>
+<text class="mu" x="220" y="258" text-anchor="middle">So both trust one platform,</text>
+<text class="mu" x="220" y="277" text-anchor="middle">or nobody can tell who is right.</text>
+</svg>

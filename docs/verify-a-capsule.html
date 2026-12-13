@@ -3,7 +3,7 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
-<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self' 'unsafe-inline'; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; font-src https://fonts.gstatic.com; img-src 'self' data:; connect-src 'none'; base-uri 'none'; form-action 'none'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self' 'unsafe-inline'; style-src 'self' 'unsafe-inline'; font-src 'self'; img-src 'self' data:; connect-src 'none'; base-uri 'none'; form-action 'none'">
 <title>Verify a capsule &mdash; Agent Action Capsule docs</title>
 <meta name="description" content="Verify an Agent Action Capsule or Evidence Bundle: in this page with producer signatures, with the hosted receipt verifier, on the command line, or as a library — all running the same open-source checks.">
 <link rel="canonical" href="https://agentactioncapsule.org/docs/verify-a-capsule.html">
@@ -21,21 +21,25 @@
 <link rel="icon" href="/favicon.ico" sizes="any">
 <link rel="icon" type="image/png" sizes="32x32" href="/favicon-32.png">
 <link rel="apple-touch-icon" href="/apple-touch-icon.png">
-<link rel="preconnect" href="https://fonts.googleapis.com">
-<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=IBM+Plex+Mono:wght@400;500;600&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="/fonts/fonts.css">
 <style>
   :root{
     --ink:#0B0E14; --ink-2:#161B25; --paper:#FCFCFA; --paper-2:#F4F4F0;
     --line:#E3E3DC; --line-2:#2A313F;
     --muted:#5C6573; --muted-2:#6B7280;
-    --accent:#3A5BD9; --accent-soft:#EAEEFC;
-    --verify:#127A52; --verify-soft:#E6F2EC;
+    --brand:#0B8F6C; --capsule:#2BD4A4;
+    --accent:#0A7A5C; --accent-soft:#E6F4EF;
+    --verify:#0A7A5C; --verify-soft:#E6F4EF;
+    --warn:#9A5B00; --warn-soft:#FBF1E1;
+    --sans:'Inter',system-ui,-apple-system,'Segoe UI',sans-serif;
+    --display:'Space Grotesk','Inter',system-ui,sans-serif;
     --mono:'IBM Plex Mono',ui-monospace,SFMono-Regular,Menlo,monospace;
+    --ease:cubic-bezier(.23,1,.32,1);
   }
+  h1,h2,h3{font-family:var(--display);font-weight:700}
   *{margin:0;padding:0;box-sizing:border-box}
   html{scroll-behavior:smooth}
-  body{font-family:'Inter',system-ui,sans-serif;background:var(--paper);color:var(--ink);line-height:1.65;-webkit-font-smoothing:antialiased}
+  body{font-family:var(--sans);background:var(--paper);color:var(--ink);line-height:1.65;-webkit-font-smoothing:antialiased}
   a{color:inherit}
   .sr-only{position:absolute;width:1px;height:1px;padding:0;margin:-1px;overflow:hidden;clip:rect(0,0,0,0);border:0}
   .skip{position:absolute;left:8px;top:-48px;z-index:100;background:var(--ink);color:var(--paper);padding:9px 16px;border-radius:8px;text-decoration:none;transition:top .15s}
@@ -65,7 +69,7 @@
   pre.code{background:var(--ink);color:#E8ECF4;border-radius:12px;padding:20px;overflow-x:auto;white-space:pre-wrap;overflow-wrap:anywhere;font-family:var(--mono);font-size:13px;line-height:1.7;border:1px solid var(--line-2);margin:6px 0 18px}
   pre.code code{background:none;border:none;padding:0;font-size:inherit;color:inherit}
   pre.code .c{color:#7E8AA0} pre.code .s{color:#9DE2B8} pre.code .k{color:#C58AF9}
-  pre.code .fn{color:#7FB4FF} pre.code .ok{color:#54D08A;font-weight:600}
+  pre.code .fn{color:#7FB4FF} pre.code .ok{color:var(--capsule);font-weight:600}
   .tw{overflow-x:auto;-webkit-overflow-scrolling:touch;margin:6px 0 20px;border:1px solid var(--line);border-radius:10px}
   table.t{border-collapse:collapse;width:100%;font-size:13.5px}
   table.t th,table.t td{padding:11px 14px;text-align:left;vertical-align:top;border-bottom:1px solid var(--line)}
@@ -118,8 +122,8 @@
   nav{position:sticky;top:0;z-index:50;background:rgba(252,252,250,0.92);backdrop-filter:blur(10px);border-bottom:1px solid var(--line)}
   .nav-in{max-width:1140px;margin:0 auto;padding:14px 32px;display:flex;align-items:center;justify-content:space-between;gap:18px}
   .brand{display:flex;align-items:center;gap:10px;font-weight:600;font-size:15px;letter-spacing:-0.2px;text-decoration:none;color:var(--ink);white-space:nowrap}
-  .brand .glyph{width:22px;height:22px;border:1.5px solid var(--ink);border-radius:5px;position:relative;flex-shrink:0}
-  .brand .glyph::after{content:'';position:absolute;inset:4px;border-left:1.5px solid var(--accent);border-bottom:1.5px solid var(--accent);transform:rotate(-45deg) translate(1px,-1px)}
+  .brand{font-family:var(--display);font-weight:700}
+  .brand .glyph{width:34px;height:16px;flex-shrink:0;display:block}
   .nav-links{display:flex;gap:22px;align-items:center}
   .nav-links a{font-size:13.5px;color:var(--muted);text-decoration:none;transition:color .15s;white-space:nowrap}
   .nav-links a:hover{color:var(--ink)}
@@ -177,14 +181,15 @@
 <a class="skip" href="#main">Skip to content</a>
 <!--chrome:nav--><nav aria-label="Site">
   <div class="nav-in">
-    <a class="brand" href="/"><span class="glyph"></span> Agent Action Capsule</a>
+    <a class="brand" href="/"><img class="glyph" src="/mark.svg" width="34" height="16" alt=""> Agent Action Capsule</a>
     <button class="nav-toggle" type="button" aria-expanded="false" aria-controls="nav-links"><span class="bars" aria-hidden="true"></span>Menu</button>
     <div class="nav-links" id="nav-links">
-      <a href="/docs/">Stories</a>
-      <a href="/docs/specifications.html">Specifications</a>
-      <a class="active" href="/docs/verify-a-capsule.html">Verify</a>
+      <a href="/how-it-works">How it works</a>
+      <a href="/why">Why</a>
+      <a href="/attacks">Attacks</a>
+      <a href="/try">Try it</a>
+      <a href="/specs">Specifications</a>
       <a href="/docs/implementations.html">Implementations</a>
-      <a href="/docs/governance.html">Governance</a>
       <a class="nav-ghost" href="https://github.com/action-state-group">Source &#x2197;</a>
     </div>
   </div>
@@ -195,14 +200,8 @@
 <nav class="side" aria-label="Docs">
 <h2>Documentation</h2>
 <a href="/docs/">Overview</a>
-<h2>Stories</h2>
-<a href="/docs/problem.html">The problem</a>
-<a href="/docs/capsule.html">The capsule</a>
-<a href="/docs/composition.html">Composition</a>
-<a href="/docs/local-log.html">The checkpointed local log</a>
-<a href="/docs/evidence-layer.html">The evidence layer</a>
 <h2>Walkthroughs</h2>
-<a href="/docs/how-it-works.html">How it works</a>
+<a href="/docs/how-it-works.html">A record, then a check</a>
 <a href="/docs/how-it-composes.html">How it composes</a>
 <a href="/docs/a2a-ap2-example.html">A2A + AP2 example</a>
 <a href="/docs/case-study-mesh-llm.html">Mesh-LLM</a>
@@ -286,7 +285,7 @@ r = verify_receipt(receipt, leaf_entry_hex=leaf,
   <li>The leaf is included under the receipt's signed root. Its tree size and position are authenticated only against a tree head you already trust.</li>
   <li>Optionally, the log has stayed append-only between two tree heads (consistency).</li>
 </ul>
-<p>Why each check exists is in the stories: <a class="ln" href="/docs/capsule.html">the capsule</a> (its id and signature) and <a class="ln" href="/docs/local-log.html">the checkpointed local log</a> (inclusion and consistency).</p>
+<p>Why each check exists is in the stories: <a class="ln" href="/how-it-works#record">the capsule</a> (its id and signature) and <a class="ln" href="/how-it-works#verify">the checkpointed local log</a> (inclusion and consistency).</p>
 
       <!--chrome:next--><div class="next"><a class="p" href="/docs/case-study-mesh-llm.html"><div class="dir">&#8592; Previous</div><div class="ttl">Mesh-LLM</div></a><a class="n" href="/docs/explore.html"><div class="dir">Next &#8594;</div><div class="ttl">Explore a capsule</div></a></div><!--/chrome:next-->
     </article>
@@ -296,14 +295,16 @@ r = verify_receipt(receipt, leaf_entry_hex=leaf,
   <div class="wrap">
     <div class="foot-in">
       <div class="foot-brand">
-        <a class="brand" href="/"><span class="glyph"></span> Agent Action Capsule</a>
+        <a class="brand" href="/"><img class="glyph" src="/mark.svg" width="34" height="16" alt=""> Agent Action Capsule</a>
         <p>An open, individual profile (an IETF Internet-Draft; not WG-adopted) built on the SCITT Architecture (<a href="https://www.rfc-editor.org/rfc/rfc9943" style="color:inherit">RFC&nbsp;9943</a>), for verifiable records of agent actions. Stewarded today by Action State Group, built to be donated to a neutral home.</p>
       </div>
       <div class="foot-cols">
         <div class="foot-col">
           <h2>Read</h2>
-          <a href="/docs/">The four stories</a>
-          <a href="/docs/specifications.html">Specifications</a>
+          <a href="/how-it-works">How it works</a>
+          <a href="/why">Why</a>
+          <a href="/attacks">Attacks</a>
+          <a href="/specs">Specifications</a>
           <a href="/docs/glossary.html">Glossary</a>
           <a href="https://canonicalpayloadbinding.org/">CPB: Canonicalization Declaration &#x2197;</a>
         </div>
@@ -313,7 +314,7 @@ r = verify_receipt(receipt, leaf_entry_hex=leaf,
           <a href="https://datatracker.ietf.org/doc/draft-mih-sato-agent-accountability-composition/">Composition &#x2197;</a>
           <a href="https://datatracker.ietf.org/doc/draft-mih-scitt-checkpointed-local-log/">CLL &#x2197;</a>
           <a href="https://datatracker.ietf.org/doc/draft-mih-agent-evidence-layer/">Evidence layer &#x2197;</a>
-          <a href="/docs/specifications.html">All specifications</a>
+          <a href="/specs">All specifications</a>
         </div>
         <div class="foot-col">
           <h2>Services</h2>
@@ -331,6 +332,7 @@ r = verify_receipt(receipt, leaf_entry_hex=leaf,
           <h2>Project</h2>
           <a href="/docs/governance.html">Governance</a>
           <a href="/ip">Patent posture</a>
+          <a href="https://github.com/aaif/project-proposals/issues/80">AAIF proposal #80 &#x2197;</a>
           <a href="/talks/lf-aaif-scitt-aac-cll-cpb-2026-09-02.pdf">Talk slides (Sep 2026) &#x2197;</a>
         </div>
       </div>
@@ -380,7 +382,7 @@ function show(state, result) {
       html += "<tr><td>" + esc(LABEL[c.name] || LABEL2[c.name] || c.name) + '</td><td class="' + esc(c.status) + '">' + esc(c.status) + "</td><td>" +
         (c.findings.length ? c.findings.map((f) => "<code>" + esc(f) + "</code>").join(" ") : "&mdash;") + "</td></tr>";
     }
-    html += '</tbody></table><p class="vb-note">Row names are the Evidence Bundle draft’s names for its checks; <a class="ln" href="/docs/evidence-layer.html">the evidence layer</a> explains the checks.</p>';
+    html += '</tbody></table><p class="vb-note">Row names are the Evidence Bundle draft’s names for its checks; <a class="ln" href="/how-it-works#ask">the evidence layer</a> explains the checks.</p>';
     const bad = result.records.filter((r) => !r.identityOk || r.signature !== "authored");
     if (bad.length) {
       html += '<p class="vb-note">Records without a verified signature: ' +

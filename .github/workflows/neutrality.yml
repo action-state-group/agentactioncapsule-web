@@ -159,11 +159,15 @@ jobs:
         if: hashFiles('docs-site/scripts/pull-sources.mjs') != ''
         env:
           SCAN_ROOT: ${{ github.event_name == 'pull_request' && 'pr' || '.' }}
+        # A manifest may pull no pages (2026-12-08: the drafts, spec and notes mounts were retired), and the
+        # base branch's script then never creates --out. mkdir -p and --allow-empty let an empty pull commit, so
+        # the scan below still runs, over whatever was pulled; the scan itself is unchanged.
         run: |
+          mkdir -p "$RUNNER_TEMP/pulled"
           node docs-site/scripts/pull-sources.mjs --manifest "$SCAN_ROOT/docs-site/docs-sources.json" --out "$RUNNER_TEMP/pulled"
           git -C "$RUNNER_TEMP/pulled" init -q
           git -C "$RUNNER_TEMP/pulled" add -A
-          git -C "$RUNNER_TEMP/pulled" -c user.name=ci -c user.email=ci@invalid commit -q -m pulled
+          git -C "$RUNNER_TEMP/pulled" -c user.name=ci -c user.email=ci@invalid commit -q --allow-empty -m pulled
 
       - name: Reserved-vocabulary scan of the pulled docs pages (term list from secret)
         if: hashFiles('docs-site/scripts/pull-sources.mjs') != ''

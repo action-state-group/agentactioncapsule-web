@@ -1,0 +1,55 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 600 320" width="600" height="320" role="img" aria-labelledby="c4-t c4-d">
+<title id="c4-t">Step four: every action is its own capsule, in a linked history with a witness</title>
+<desc id="c4-d">Zoomed out, each party keeps a log in which every action is its own capsule: A's quote, order and payment; B's quote, acceptance and invoice. Each log's signed checkpoint, a root hash over its records, goes to a witness, which sees hashes only and never a record.</desc>
+<style>
+  text{font-family:Inter,system-ui,-apple-system,'Segoe UI',Roboto,sans-serif;font-size:15px;fill:#0B0E14}
+  .hd{font-weight:600} .mu{fill:#5C6573;font-size:13px}
+  .vb{font-family:'IBM Plex Mono',ui-monospace,Menlo,monospace;font-size:12px;font-weight:600;letter-spacing:.6px}
+  .dg{font-family:'IBM Plex Mono',ui-monospace,Menlo,monospace;font-size:12px;fill:#0B0E14}
+  .g{fill:#0A7A5C} .b{fill:#0B0E14}
+  .box{fill:#FFFFFF;stroke:#8A919C;stroke-width:1.5}
+  .q{fill:#FFFFFF;stroke:#C9CCD2;stroke-width:1.2}
+  .half{fill:#E6F4EF;stroke:#0B8F6C;stroke-width:1.5}
+  .wait{fill:#FAFAF7;stroke:#8A919C;stroke-width:1.5;stroke-dasharray:6 5}
+  .wit{fill:#FFFFFF;stroke:#0B0E14;stroke-width:1.5}
+  .ln{stroke:#8A919C;stroke-width:1.5;fill:none}
+  .lg{stroke:#0B8F6C;stroke-width:1.5;fill:none}
+  .lb{stroke:#0B0E14;stroke-width:1.5;fill:none;stroke-dasharray:5 4}
+  .node{fill:#E6F4EF;stroke:#0B8F6C;stroke-width:1.2}
+  .pill{fill:#F4F4F0}
+</style>
+<defs>
+  <marker id="c4-a" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" fill="#8A919C"/></marker>
+  <marker id="c4-g" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" fill="#0B8F6C"/></marker>
+  <marker id="c4-b" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" fill="#0B0E14"/></marker>
+  <g id="c4-lock"><rect x="-6" y="-2" width="12" height="9" rx="2" fill="#0B8F6C"/><path d="M-3.5 -2V-5a3.5 3.5 0 0 1 7 0V-2" fill="none" stroke="#0B8F6C" stroke-width="1.6"/></g>
+</defs>
+<text class="hd" x="20" y="34">A's log</text>
+<text class="hd" x="20" y="154">B's log</text>
+<rect class="node" x="20" y="48" width="100" height="40" rx="8"/>
+<text x="70" y="73" text-anchor="middle">quote</text>
+<rect class="node" x="140" y="48" width="100" height="40" rx="8"/>
+<text x="190" y="73" text-anchor="middle">order</text>
+<path class="lg" d="M120 68H138" marker-end="url(#c4-g)"/>
+<rect class="node" x="260" y="48" width="100" height="40" rx="8"/>
+<text x="310" y="73" text-anchor="middle">pay</text>
+<path class="lg" d="M240 68H258" marker-end="url(#c4-g)"/>
+<path class="lb" d="M362 68C400 68 410 118 438 118" marker-end="url(#c4-b)"/>
+<rect class="node" x="20" y="168" width="100" height="40" rx="8"/>
+<text x="70" y="193" text-anchor="middle">quote</text>
+<rect class="node" x="140" y="168" width="100" height="40" rx="8"/>
+<text x="190" y="193" text-anchor="middle">accept</text>
+<path class="lg" d="M120 188H138" marker-end="url(#c4-g)"/>
+<rect class="node" x="260" y="168" width="100" height="40" rx="8"/>
+<text x="310" y="193" text-anchor="middle">invoice</text>
+<path class="lg" d="M240 188H258" marker-end="url(#c4-g)"/>
+<path class="lb" d="M362 188C400 188 410 142 438 142" marker-end="url(#c4-b)"/>
+<text class="vb b" x="372" y="56">checkpoint</text>
+<text class="vb b" x="372" y="216">checkpoint</text>
+<rect class="wit" x="440" y="100" width="140" height="60" rx="10"/>
+<text class="hd" x="510" y="125" text-anchor="middle">Witness</text>
+<text class="mu" x="510" y="145" text-anchor="middle">sees hashes only</text>
+<text class="mu" x="300" y="268" text-anchor="middle">Every action is its own capsule, linked into its party's log.</text>
+<text class="mu" x="300" y="288" text-anchor="middle">Each log's checkpoint, a root hash, goes to a witness.</text>
+<text class="mu" x="300" y="308" text-anchor="middle">The witness never sees a record.</text>
+</svg>

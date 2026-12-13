@@ -1,0 +1,47 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 600 276" width="600" height="276" role="img" aria-labelledby="c3-t c3-d">
+<title id="c3-t">Step three: B answers, each half refers to the other, and the record is complete</title>
+<desc id="c3-d">The seller's agent answers: its half records that it accepted the order and references A's half by digest, and A's acknowledgment records that it received B's half. The two halves match on one shared action digest. Each half is signed by its own party and kept in its own log, so neither side can revise the record alone. Digests are illustrative.</desc>
+<style>
+  text{font-family:Inter,system-ui,-apple-system,'Segoe UI',Roboto,sans-serif;font-size:15px;fill:#0B0E14}
+  .hd{font-weight:600} .mu{fill:#5C6573;font-size:13px}
+  .vb{font-family:'IBM Plex Mono',ui-monospace,Menlo,monospace;font-size:12px;font-weight:600;letter-spacing:.6px}
+  .dg{font-family:'IBM Plex Mono',ui-monospace,Menlo,monospace;font-size:12px;fill:#0B0E14}
+  .g{fill:#0A7A5C} .b{fill:#0B0E14}
+  .box{fill:#FFFFFF;stroke:#8A919C;stroke-width:1.5}
+  .q{fill:#FFFFFF;stroke:#C9CCD2;stroke-width:1.2}
+  .half{fill:#E6F4EF;stroke:#0B8F6C;stroke-width:1.5}
+  .wait{fill:#FAFAF7;stroke:#8A919C;stroke-width:1.5;stroke-dasharray:6 5}
+  .wit{fill:#FFFFFF;stroke:#0B0E14;stroke-width:1.5}
+  .ln{stroke:#8A919C;stroke-width:1.5;fill:none}
+  .lg{stroke:#0B8F6C;stroke-width:1.5;fill:none}
+  .lb{stroke:#0B0E14;stroke-width:1.5;fill:none;stroke-dasharray:5 4}
+  .node{fill:#E6F4EF;stroke:#0B8F6C;stroke-width:1.2}
+  .pill{fill:#F4F4F0}
+</style>
+<defs>
+  <marker id="c3-a" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" fill="#8A919C"/></marker>
+  <marker id="c3-g" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" fill="#0B8F6C"/></marker>
+  <marker id="c3-b" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" fill="#0B0E14"/></marker>
+  <g id="c3-lock"><rect x="-6" y="-2" width="12" height="9" rx="2" fill="#0B8F6C"/><path d="M-3.5 -2V-5a3.5 3.5 0 0 1 7 0V-2" fill="none" stroke="#0B8F6C" stroke-width="1.6"/></g>
+</defs>
+<rect class="half" x="20" y="20" width="230" height="120" rx="12"/>
+<use href="#c3-lock" x="44" y="46"/>
+<text class="hd g" x="60" y="50">A's half</text>
+<text class="mu" x="40" y="78">order: 40 units</text>
+<text class="mu" x="40" y="98">signed by A, in A's log</text>
+<rect class="half" x="350" y="20" width="230" height="120" rx="12"/>
+<use href="#c3-lock" x="374" y="46"/>
+<text class="hd g" x="390" y="50">B's half</text>
+<text class="mu" x="370" y="78">accepted: 40 units</text>
+<text class="mu" x="370" y="98">signed by B, in B's log</text>
+<path class="lg" d="M252 70H348" marker-end="url(#c3-g)"/>
+<text class="mu" x="300" y="62" text-anchor="middle">acknowledges</text>
+<path class="lg" d="M348 120H252" marker-end="url(#c3-g)"/>
+<text class="mu" x="300" y="112" text-anchor="middle">references</text>
+<text class="mu" x="300" y="140" text-anchor="middle">by digest</text>
+<rect class="pill" x="150" y="166" width="300" height="34" rx="8"/>
+<text class="dg" x="300" y="188" text-anchor="middle">shared action digest  9d0c47ab</text>
+<path class="ln" d="M135 142V166M465 142V166"/>
+<text class="mu" x="300" y="236" text-anchor="middle">Each half is kept by its owner and refers to the other.</text>
+<text class="mu" x="300" y="256" text-anchor="middle">Neither side can revise the record alone.</text>
+</svg>
