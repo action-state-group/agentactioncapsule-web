@@ -128,8 +128,8 @@
   .nav-links a{font-size:13.5px;color:var(--muted);text-decoration:none;transition:color .15s;white-space:nowrap}
   .nav-links a:hover{color:var(--ink)}
   .nav-links a.active{color:var(--ink);font-weight:600}
-  .nav-ghost{font-family:var(--mono);font-size:13px;border:1px solid var(--line);padding:7px 14px;border-radius:7px;color:var(--ink)!important}
-  .nav-ghost:hover{border-color:var(--ink)}
+  .nav-ghost{display:inline-flex;align-items:center;gap:7px;font-weight:600;border:1.5px solid var(--ink);padding:6px 12px;border-radius:7px;color:var(--ink)!important}
+  .nav-ghost:hover{background:var(--paper-2)}
   .nav-toggle{display:none;align-items:center;gap:8px;font:inherit;font-size:13.5px;color:var(--ink);background:transparent;border:1px solid var(--line);border-radius:7px;padding:6px 12px;cursor:pointer}
   .nav-toggle .bars{width:14px;height:10px;border-top:1.5px solid currentColor;border-bottom:1.5px solid currentColor;position:relative}
   .nav-toggle .bars::after{content:'';position:absolute;left:0;right:0;top:3.5px;border-top:1.5px solid currentColor}
@@ -172,7 +172,7 @@
     html.js .nav-links.open{display:flex}
     html.js .nav-links a{display:block;padding:10px 0;font-size:15px}
     html.js .nav-links a:not(.nav-ghost){display:block}
-    html.js .nav-ghost{border:none;padding:10px 0;font-family:inherit;font-size:15px}
+    html.js .nav-links a.nav-ghost{display:inline-flex;border:none;padding:10px 0;font-size:15px}
   }
   @media(max-width:560px){ .wrap{padding-left:16px;padding-right:16px} footer{padding:36px 0 44px} .foot-cols{gap:28px} }
 </style><!--/chrome:head-->
@@ -190,7 +190,7 @@
       <a href="/try">Try it</a>
       <a href="/specs">Specifications</a>
       <a href="/docs/implementations.html">Implementations</a>
-      <a class="nav-ghost" href="https://github.com/action-state-group">Source &#x2197;</a>
+      <a class="nav-ghost" href="https://github.com/action-state-group"><svg viewBox="0 0 16 16" width="15" height="15" fill="currentColor" aria-hidden="true"><path d="M8 0C3.58 0 0 3.58 0 8c0 3.54 2.29 6.53 5.47 7.59.4.07.55-.17.55-.38v-1.33c-2.23.48-2.7-1.07-2.7-1.07-.36-.92-.89-1.17-.89-1.17-.73-.5.05-.49.05-.49.81.06 1.23.83 1.23.83.72 1.23 1.88.87 2.34.67.07-.52.28-.87.51-1.07-1.78-.2-3.64-.89-3.64-3.95 0-.87.31-1.59.82-2.15-.08-.2-.36-1.02.08-2.12 0 0 .67-.21 2.2.82a7.6 7.6 0 0 1 4 0c1.53-1.04 2.2-.82 2.2-.82.44 1.1.16 1.92.08 2.12.51.56.82 1.27.82 2.15 0 3.07-1.87 3.75-3.65 3.95.29.25.54.73.54 1.48v2.2c0 .21.15.46.55.38A8 8 0 0 0 16 8c0-4.42-3.58-8-8-8z"/></svg>GitHub</a>
     </div>
   </div>
 </nav><!--/chrome:nav-->

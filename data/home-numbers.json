@@ -1,13 +1,21 @@
 {
   "_comment": "Every number the home page shows, in its text or its figures, with where it comes from. tools/check_pages.py fails on a number not listed here; when a local .p80.json snapshot of aaif/project-proposals#80 is present it also checks each #80 quote is in it. source: \"#80\" or a dated site design decision.",
   "numbers": {
+    "1": {
+      "source": "site design decision, 2026-12-14 (numbered steps: the harness tabs and the action-digest strip)",
+      "quote": "1. Before it acts, the agent fingerprints the action"
+    },
+    "2": {
+      "source": "site design decision, 2026-12-14 (numbered steps in the harness tabs)",
+      "quote": "2 Claude Code: add the skill"
+    },
+    "2.0": {
+      "source": "each repository's LICENSE (capsule-evidence, scitt-cose)",
+      "quote": "Apache-2.0"
+    },
     "3": {
       "source": "#80",
       "quote": "W3C Verifiable Credentials"
-    },
-    "5": {
-      "source": "site design decision, 2026-12-09 (the \"Try it in 5 minutes\" button)",
-      "quote": "Try it in 5 minutes"
     },
     "40": {
       "source": "#80",
@@ -25,9 +33,17 @@
       "source": "#80",
       "quote": "it was asked for 400 units and her log says 40"
     },
+    "551": {
+      "source": "site design decision, 2026-12-14 (illustrative record ID in the four-systems strip)",
+      "quote": "seq 551"
+    },
     "8785": {
       "source": "#80",
       "quote": "JSON canonicalisation per RFC 8785"
+    },
+    "8812": {
+      "source": "site design decision, 2026-12-14 (illustrative record ID in the four-systems strip)",
+      "quote": "decision #8812"
     },
     "9162": {
       "source": "#80",

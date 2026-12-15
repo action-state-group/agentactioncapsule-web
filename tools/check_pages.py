@@ -13,12 +13,16 @@
   5. figures     every <img> in <main> is an SVG under figures/ that exists, with alt text that is one
                  sentence stating the figure's claim (8+ words, ends with a full stop); every SVG
                  figure carries <title> and <desc>; a <picture>'s narrow <source> is checked the same way
-  5b. legible    every hero panel figure (.panels in the why part) sets its smallest text at 11px or more in
-                 a 393px-wide window: the figure shown there (a narrow <source> if it has one) is drawn 323px
-                 wide, as measured in Chrome, so its smallest font-size times 323 over its viewBox width
+  5b. legible    every panel figure (figure.panel, anywhere on the page) and every figure with a narrow <source>
+                 sets its smallest text at 11px or more in a 393px-wide window: the figure shown there (the narrow
+                 <source> if it has one) is drawn 323px wide, as measured in Chrome, so its smallest font-size
+                 times 323 over its viewBox width
   6. json-ld     each page has a FAQPage whose questions and answers equal the page's FAQ, and a
                  SoftwareSourceCode graph naming the five repositories
-  7. home        the hero (above the fold) names the four verbs and the four questions; every number
+  7. home        the hero (above the fold) names the four verbs, and the page's own text names the four
+                 questions; every <pre> command block in a harness tab names its source (data-source), and a
+                 block marked data-adapted sits in a panel that says "Adapted from"; every tab controls a panel
+                 and every panel names its tab; every number
                  on the home page, in its text and in the figures it shows, is in data/home-numbers.json
                  with the #80 sentence it comes from (and, when a local .p80.json snapshot of #80 is
                  present, that sentence is in it)
@@ -146,9 +150,12 @@ def main() -> int:
             elif "<title" not in (svg := f.read_text(encoding="utf-8")) or "<desc" not in svg:
                 fail("figures", f"{src} has no <title> and <desc>")
         # 5b. legible
-        hero_panels = "".join(re.findall(r'<div class="panels">.*?</figure>\s*</div>', first.group(0) if first else "", re.S))
-        for shown in re.findall(r"<picture>.*?</picture>|<img\b[^>]*>", hero_panels, re.S):
-            narrow = re.search(r'<source\b[^>]*srcset="([^"]+)"', shown) or re.search(r'src="([^"]+)"', shown)
+        shown_figs = re.findall(r'<figure class="panel[^"]*">.*?</figure>', main_html, re.S)
+        shown_figs += [p for p in re.findall(r"<picture>.*?</picture>", main_html, re.S) if not any(p in f for f in shown_figs)]
+        for shown in shown_figs:
+            narrow = re.search(r'<source\b[^>]*srcset="([^"]+)"', shown) or re.search(r'<img\b[^>]*src="([^"]+)"', shown)
+            if not narrow:
+                continue
             f = ROOT / narrow.group(1).lstrip("/")
             if not f.exists():
                 continue
@@ -171,9 +178,24 @@ def main() -> int:
         if name == "home":
             hero = first.group(0) if first else ""
             hero_text = visible_text(hero)
-            for w in ["RECORD", "ASK", "VERIFY", "SHOW", "CAN", "WHO", "WHAT", "AUDIT"]:
+            page_text = visible_text(main_html)
+            for w in ["RECORD", "ASK", "VERIFY", "SHOW"]:
                 if not re.search(rf"\b{w}\b", hero_text):
                     fail("home", f"the hero does not name {w}")
+            for w in ["CAN", "WHO", "WHAT", "AUDIT"]:
+                if not re.search(rf"\b{w}\b", page_text):
+                    fail("home", f"the page does not name {w}")
+            panels = re.split(r'(?=<div class="tpanel)', main_html)[1:]
+            tab_ids = re.findall(r'role="tab" id="([^"]+)" aria-controls="([^"]+)"', main_html)
+            panel_ids = re.findall(r'role="tabpanel" id="([^"]+)" aria-labelledby="([^"]+)"', main_html)
+            if not tab_ids or [(p, t) for t, p in tab_ids] != panel_ids:
+                fail("home", f"the harness tabs {tab_ids} and panels {panel_ids} do not pair up")
+            for (pid, _), panel in zip(panel_ids, panels):
+                for block in re.findall(r'<pre class="term"[^>]*>', panel):
+                    if "data-source=" not in block:
+                        fail("home", f"{pid}: a command block names no data-source")
+                    if " data-adapted" in block and "Adapted from" not in panel:
+                        fail("home", f"{pid}: an adapted block, but the panel does not say it is adapted")
             shown = visible_text(main_html) + " " + svg_text
             for n in sorted(numbers(shown)):
                 row = ledger.get(n)

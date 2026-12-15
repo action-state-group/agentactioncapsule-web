@@ -39,7 +39,7 @@ PROPOSAL_URL = "https://github.com/aaif/project-proposals/issues/80"
 REPOS = [
     ("capsule-evidence", "Apache-2.0", "RECORD, ASK (the store library) and SHOW (a viewer)"),
     ("agent-action-capsule", "BSD-3-Clause", "ASK (the Evidence Request) and VERIFY (verifiers, conformance vectors)"),
-    ("checkpointed-local-log", "Apache-2.0", "VERIFY (an append-only log whose signed checkpoints go to witnesses)"),
+    ("checkpointed-local-log", "BSD-3-Clause", "VERIFY (an append-only log whose signed checkpoints go to witnesses)"),
     ("scitt-cose", "Apache-2.0", "VERIFY (COSE receipts) and SHOW (a viewer)"),
     ("scitt-payload-binding", "BSD-3-Clause", "VERIFY (payload binding)"),
 ]
@@ -259,6 +259,157 @@ PAGE_CSS = PALETTE + """
   @media(prefers-reduced-motion:reduce){ *{transition:none!important;scroll-behavior:auto!important} }
 """
 
+# Home only, added after PAGE_CSS on that page.
+HOME_CSS = """
+  .home-hero{padding:34px 0 40px}
+  .home-hero .hero-grid{grid-template-columns:minmax(0,1fr) minmax(0,1.12fr);gap:40px}
+  .home-hero h1{font-size:clamp(32px,3.7vw,46px);letter-spacing:-1.2px}
+  .home-hero .sub{font-size:17px;line-height:1.5;margin-top:14px}
+  .home-hero .ctas{margin-top:20px;gap:10px}
+  .home-hero .badges{margin-top:18px}
+  .home-hero .badges li{background:#fff;font-size:12px}
+  .home-hero .panel{padding:14px 14px 16px}
+  .home-hero .lockup{gap:16px;margin-bottom:10px}
+  .home-hero .lockup .mark{width:64px;margin-bottom:20px}
+  .home-hero .mascot svg{width:92px}
+  .home-hero .mascot figcaption{font-size:11.5px;margin-top:-4px}
+  .kick{display:inline-block;font-size:13px;font-weight:600;color:var(--accent);background:var(--accent-soft);border:1px solid #B5E0D2;border-radius:999px;padding:3px 12px;margin-bottom:12px}
+  section.part .eyebrow{font-family:var(--mono);font-size:12.5px;font-weight:600;letter-spacing:1.4px;text-transform:uppercase;color:var(--accent);margin-bottom:8px}
+  section.part .lede{color:var(--muted);font-size:16.5px;max-width:76ch;margin-bottom:22px}
+  .lede b{color:var(--ink)}
+  #start,#protocol,#compose,#code,#where,#how,#existing,#involved,#faq{scroll-margin-top:58px}
+
+  /* getting started: one tab per harness; with no script every panel is shown, under its own heading */
+  .start{background:#F1F4EF}
+  .ev{color:var(--brand)}
+  .tabs{display:flex;flex-wrap:wrap;gap:6px}
+  html:not(.js) .tabs{display:none}
+  .tabs button{font-family:var(--mono);font-size:13.5px;font-weight:600;color:#454D5A;background:#E1E6DD;border:0;border-radius:10px 10px 0 0;padding:11px 16px;cursor:pointer;transition:background-color 160ms var(--ease)}
+  .tabs button:hover{background:#D3DACE;color:var(--ink)}
+  .tabs button[aria-selected=true]{background:var(--ink);color:#fff}
+  .harness button:focus-visible,.harness pre:focus-visible{outline:2px solid var(--brand);outline-offset:2px}
+  .tpanel{display:grid;grid-template-columns:minmax(0,1.75fr) minmax(0,1fr);gap:18px;background:var(--ink);color:#E8ECF4;border-radius:14px;padding:20px}
+  html.js .tpanel{display:none;border-radius:0 14px 14px 14px}
+  html.js .tpanel.on{display:grid}
+  html:not(.js) .tpanel{margin-bottom:14px}
+  .tpanel .ph{grid-column:1/-1;margin:0}
+  html.js .tpanel .ph{display:none}
+  .tpanel p{margin:0}
+  section.part .tpanel .st{font-size:13.5px;color:#B7C0CD;margin:16px 0 8px;padding-right:72px}
+  section.part .tpanel .st:first-child{margin-top:0}
+  .st b{display:inline-block;font-family:var(--mono);font-size:12px;color:var(--ink);background:var(--capsule);border-radius:5px;padding:0 7px;margin-right:6px}
+  .tpanel pre.term{margin:0;background:#141A24;border:1px solid #232C3A;border-radius:10px;padding:12px 14px;font-size:12.5px;line-height:1.6}
+  section.part .tpanel .from{font-size:12.5px;color:#97A2B3;margin:12px 0 0;max-width:none}
+  .tpanel a.ln{color:var(--capsule)}
+  .tpanel a:focus-visible{outline-color:var(--capsule)}
+  .cp{position:relative}
+  .cp button{position:absolute;top:-31px;right:0;font-family:var(--sans);font-size:12px;font-weight:600;color:#DCE3EC;background:#252F3E;border:1px solid #3A4658;border-radius:6px;padding:3px 9px;cursor:pointer}
+  .cp button:hover{background:#334054}
+  .tside{display:flex;flex-direction:column;gap:12px}
+  .tk{background:#16202B;border-radius:10px;padding:14px 15px;font-size:14px;line-height:1.5;color:#C9D2DC}
+  .tk h4{font-family:var(--mono);font-size:12px;letter-spacing:1px;text-transform:uppercase;font-weight:600;color:var(--capsule);margin-bottom:6px}
+  section.part .tk p{margin:0}
+  section.part .tk p+p{margin-top:8px}
+  .tk pre.term{margin-top:10px}
+  .tk code{white-space:nowrap;background:#0B0E14;border-color:#2C3846;color:#E8ECF4}
+  .tk .term code{background:none;white-space:inherit}
+  .tk .cp pre.term{white-space:pre-wrap;overflow-wrap:anywhere}
+  .hn{display:flex;flex-wrap:wrap;gap:6px;list-style:none;margin-top:8px}
+  .hn a{display:block;font-size:12.5px;color:#E8ECF4;text-decoration:none;border:1px solid #33404F;border-radius:999px;padding:2px 10px}
+  .hn a:hover{border-color:var(--capsule);color:var(--capsule)}
+  .pkgs{display:grid;grid-template-columns:212px 1fr 232px 1fr;gap:12px;list-style:none;margin-top:14px}
+  .pkgs li{background:#fff;border:1px solid var(--line);border-radius:10px;padding:11px 14px}
+  .pkgs a{display:block;font-weight:600;font-size:14.5px;text-decoration:none;margin-bottom:2px}
+  .pkgs a:hover{color:var(--accent);text-decoration:underline}
+  .pkgs code{display:block;background:none;border:0;padding:0;font-size:12.5px;line-height:1.5}
+  section.part .pkgnote{font-size:13px;color:var(--muted);margin:10px 0 0;max-width:none}
+
+  /* the protocol */
+  .why2{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.1fr);gap:24px;align-items:stretch;margin-top:20px}
+  .why2 .defs{grid-template-columns:1fr;gap:14px;margin-top:10px}
+  #evidence{display:flex;flex-direction:column;justify-content:center;scroll-margin-top:80px}
+  section.part .why2 .def p{margin:0} section.part .why2 .def .src{margin-top:8px}
+  .why2 .panel img{max-width:470px;margin-inline:auto}
+  .verbs{list-style:none;display:grid;grid-template-columns:repeat(4,auto);justify-content:space-between;gap:8px 20px;background:var(--ink);color:#B7C0CD;border-radius:12px;padding:14px 20px;margin:22px 0;font-size:14px}
+  .verbs li{position:relative}
+  .verbs b{font-family:var(--mono);letter-spacing:.8px;color:#fff;margin-right:5px}
+  .verbs li+li::before{content:"\\2192";color:var(--capsule);position:absolute;left:-19px}
+  .ask2{display:grid;grid-template-columns:minmax(0,1.1fr) minmax(0,1fr);gap:24px;align-items:stretch}
+  .plab{font-family:var(--mono);font-size:12.5px;font-weight:600;letter-spacing:1px;text-transform:uppercase}
+  figure.fig .plab{color:var(--ink);font-size:12.5px;margin:0 0 12px}
+  .askers{list-style:none;display:flex;flex-direction:column;justify-content:center;gap:12px}
+  .askers li{background:#fff;border:1px solid var(--line);border-radius:12px;padding:15px 18px;font-size:15.5px}
+  .askers .ok{background:var(--accent-soft);border-color:#B5E0D2;color:var(--accent);font-weight:500}
+
+  /* what RECORD seals */
+  .silos{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:12px;list-style:none}
+  .silos li{background:#fff;border:1px solid var(--line);border-radius:12px;padding:13px 14px;font-weight:600;font-size:15px}
+  .silos b{display:block;font-family:var(--mono);font-size:13px;letter-spacing:.8px;color:var(--accent)}
+  .silos span{display:block;border:1.5px dashed #E0B4AB;border-radius:8px;padding:7px 10px;margin-top:10px;font-size:13.5px;font-weight:500}
+  .silos code{display:block;background:none;border:0;padding:0;color:#B42318;font-size:13px;font-weight:400}
+  section.part .nojoin{max-width:none;text-align:center;color:#B42318;font-size:14px;margin:10px 0 26px}
+  .digest{display:grid;grid-template-columns:minmax(0,1.25fr) 84px minmax(0,1fr);align-items:center;margin-bottom:18px}
+  .digest .act{background:#fff;border:1px solid var(--line);border-radius:14px;padding:16px 18px}
+  .digest .act p{font-size:14.5px;color:var(--muted);margin-bottom:8px} .digest .act b{font-family:var(--mono);color:var(--accent)}
+  .digest pre{font-family:var(--mono);font-size:13.5px;line-height:1.55;overflow-x:auto}
+  .digest .arrow{text-align:center;font-family:var(--mono);font-size:12.5px;color:var(--muted);line-height:1.3}
+  .digest .arrow span{display:block;font-size:26px;color:var(--ink)}
+  .digest .ad{background:var(--ink);border-radius:14px;padding:20px 22px;color:#C9D2DC;font-size:14.5px}
+  .digest .ad p{margin:0} .digest .ad .t{font-family:var(--mono);font-size:12.5px;font-weight:600;letter-spacing:1px;text-transform:uppercase;color:var(--capsule)}
+  .digest .ad .h{font-family:var(--mono);font-size:24px;font-weight:600;color:#fff;margin:2px 0 6px}
+  .steps.from2{counter-reset:st 1}
+  .steps.from2 .fig{height:100%;display:flex;flex-direction:column}
+  .steps.from2 figcaption{order:-1;margin:0 0 10px;font-size:15px;font-weight:500;color:var(--ink);max-width:none}
+  .notes{list-style:none;display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:14px;margin-top:18px}
+  .notes li{background:var(--accent-soft);border-radius:12px;padding:14px 16px;font-size:14.5px;line-height:1.5}
+  .notes b{display:block}
+
+  /* repositories, deployments, get involved */
+  .repos{list-style:none;display:grid;grid-template-columns:repeat(6,minmax(0,1fr));gap:14px}
+  .repos li{grid-column:span 2} .repos li:nth-child(-n+2){grid-column:span 3}
+  .repo{display:grid;grid-template-columns:auto 1fr;gap:4px 9px;align-content:start;align-items:center;height:100%;background:#fff;border:1px solid var(--line);border-radius:12px;padding:16px 18px;text-decoration:none;transition:border-color 160ms var(--ease)}
+  .repo:hover,.contrib a:hover{border-color:var(--brand)}
+  .repo svg{fill:var(--muted)}
+  section.part .repo h3{font-family:var(--mono);font-size:15px;margin:0;color:var(--accent);letter-spacing:0;overflow-wrap:anywhere}
+  .repo .d{grid-column:1/-1;font-size:14.5px;color:var(--muted);line-height:1.5;margin:2px 0 8px}
+  .langs-dot{grid-column:1/-1;list-style:none;display:flex;flex-wrap:wrap;gap:4px 14px;font-size:13px;color:var(--muted)}
+  .langs-dot i{display:inline-block;width:10px;height:10px;border-radius:50%;margin-right:5px;vertical-align:-1px}
+  .repo .lic{grid-column:1/-1;font-size:13px;color:var(--muted)}
+  .cards5{list-style:none;display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:12px;margin-top:16px}
+  .cards5 .card{background:#fff;border:1px solid var(--line);border-radius:12px;padding:15px 16px;font-size:14px;line-height:1.5}
+  .cards5 .card>a{display:block;font-weight:600;font-size:15.5px;margin-bottom:4px}
+  .cards5 .disc{display:block;margin-top:8px;font-size:13px;color:var(--warn)}
+  .contrib{list-style:none;display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:14px}
+  .contrib a{display:block;height:100%;background:var(--ink);color:#fff;border:1px solid var(--ink);border-radius:12px;padding:18px;text-decoration:none;transition:border-color 160ms var(--ease)}
+  .contrib a b{display:block;font-size:16.5px;margin-bottom:4px}
+  .contrib a b::after{content:" \\2192";color:var(--capsule)}
+  .contrib span{font-size:14.5px;color:#B7C0CD;line-height:1.5;display:block}
+
+  @media(max-width:1000px){
+    .home-hero .hero-grid,.why2,.ask2{grid-template-columns:minmax(0,1fr);gap:22px}
+    .home-hero .panel{max-width:680px}
+    .tpanel{grid-template-columns:minmax(0,1fr)}
+    .verbs{grid-template-columns:repeat(2,minmax(0,1fr))} .verbs li+li::before{content:none}
+    .pkgs,.silos,.contrib{grid-template-columns:repeat(2,minmax(0,1fr))}
+    .cards5{grid-template-columns:repeat(2,minmax(0,1fr))}
+    .repos li,.repos li:nth-child(-n+2){grid-column:span 3}
+  }
+  @media(max-width:640px){
+    .home-hero{padding:22px 0 32px}
+    .home-hero .plab{font-size:11px;letter-spacing:.4px}
+    .home-hero .ctas .btn{padding:10px 14px;font-size:14.5px}
+    .tabs{margin-bottom:8px} .tabs button{border-radius:999px;font-size:12.5px;padding:9px 13px}
+    html.js .tpanel,.tpanel{border-radius:12px;padding:14px 12px}
+    .tpanel pre.term{font-size:12px}
+    .verbs,.pkgs,.notes,.cards5,.contrib{grid-template-columns:minmax(0,1fr)}
+    .silos{gap:8px} .silos li{padding:11px 10px;font-size:14px} .silos span{padding:6px 8px}
+    .repos li,.repos li:nth-child(-n+2){grid-column:1/-1}
+    .digest{grid-template-columns:minmax(0,1fr);gap:8px}
+    .digest .act{padding:14px} .digest pre{font-size:13px}
+    .digest .arrow span{display:inline-block;transform:rotate(90deg);margin-right:10px;font-size:20px;vertical-align:-3px}
+  }
+"""
+
 HEAD = """<!DOCTYPE html>
 <html lang="en">
 <head>
@@ -312,7 +463,7 @@ def render(name: str, chrome: dict) -> tuple[str, str]:
     body = re.sub(r"<!--data:([a-z-]+)-->", lambda m: chrome["data"][m.group(1)], body)
     page = HEAD.format(
         title=html.escape(meta["title"], quote=True), desc=html.escape(meta["description"], quote=True),
-        url=ORIGIN + meta["path"], twin=ORIGIN + twin_path(meta), css=PAGE_CSS, ld=json_ld(meta, body),
+        url=ORIGIN + meta["path"], twin=ORIGIN + twin_path(meta), css=PAGE_CSS + (HOME_CSS if name == "home" else ""), ld=json_ld(meta, body),
         name=name, body=body.strip(), **{k: v(meta) if callable(v) else v for k, v in chrome.items() if k != "data"},
     )
     return meta["out"], page
