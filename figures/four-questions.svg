@@ -6,9 +6,9 @@
   .k{font-family:'IBM Plex Mono',ui-monospace,Menlo,monospace;font-weight:600;font-size:22px;letter-spacing:1px;fill:#0B0E14}
   .kon{fill:#FFFFFF}
   .d{font-size:19px}
-  .r{font-family:'IBM Plex Mono',ui-monospace,Menlo,monospace;font-size:14px;fill:#5C6573}
+  .r{font-family:'IBM Plex Mono',ui-monospace,Menlo,monospace;font-size:14px;fill:#2F3742}
   .n{font-family:'IBM Plex Mono',ui-monospace,Menlo,monospace;font-size:13px;fill:#6B7280}
-  .t{fill:#FFFFFF;stroke:#E3E3DC;stroke-width:1.5}
+  .t{fill:#FFFFFF;stroke:#8A919C;stroke-width:1.5}
   .on{fill:#F2F5F7;stroke:#0B0E14;stroke-width:2}
   .kb{fill:#F2F5F7} .kbon{fill:#0B0E14}
 </style>

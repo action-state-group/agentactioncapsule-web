@@ -3,11 +3,11 @@
 <desc id="ht-d">A buyer's agent at company A and a seller's agent at company B complete one order. Each side keeps only its own log, and the logs disagree: A's says it ordered 40 units, B's says it was asked for 400. Neither side can check the other's log, so both trust one platform or nobody can tell who is right.</desc>
 <style>
   text{font-family:Inter,system-ui,-apple-system,'Segoe UI',Roboto,sans-serif;font-size:15px;fill:#0B0E14}
-  .hd{font-weight:600} .mu{fill:#5C6573;font-size:13px} .mono{font-family:'IBM Plex Mono',ui-monospace,Menlo,monospace;font-size:13px}
+  .hd{font-weight:600} .mu{fill:#2F3742;font-size:13px} .mono{font-family:'IBM Plex Mono',ui-monospace,Menlo,monospace;font-size:13px}
   .bad{fill:#B42318;font-weight:600}
-  .box{fill:#FFFFFF;stroke:#8A919C;stroke-width:1.5}
-  .log{fill:#FFFFFF;stroke:#B9BEC6;stroke-width:1.5;stroke-dasharray:5 4}
-  .ln{stroke:#8A919C;stroke-width:1.5;fill:none}
+  .box{fill:#FFFFFF;stroke:#4A5361;stroke-width:1.5}
+  .log{fill:#FFFFFF;stroke:#6B7480;stroke-width:1.5;stroke-dasharray:5 4}
+  .ln{stroke:#4A5361;stroke-width:1.5;fill:none}
   .rd{stroke:#B42318;stroke-width:2;fill:none}
 </style>
 <defs><marker id="ht-a" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0 0L10 5L0 10z" fill="#B42318"/></marker></defs>

@@ -3,9 +3,9 @@
 <desc id="ws-d">The model decides and the agent harness acts. Agent Action Capsule sits beside the harness, through a hook such as a tool wrapper, a callback or a gateway hook, and seals a record of each action the harness hands it. It does not run the agent, hold policy or block anything, so it works with any model, harness or framework.</desc>
 <style>
   text{font-family:Inter,system-ui,-apple-system,'Segoe UI',Roboto,sans-serif;font-size:17px;fill:#0B0E14}
-  .hd{font-weight:600} .mu{fill:#5C6573;font-size:14.5px}
-  .lab{font-family:'IBM Plex Mono',ui-monospace,Menlo,monospace;font-size:12.5px;font-weight:600;letter-spacing:.8px;fill:#0A7A5C}
-  .box{fill:#FFFFFF;stroke:#8A919C;stroke-width:1.5}
+  .hd{font-weight:600} .mu{fill:#2F3742;font-size:14.5px}
+  .lab{font-family:'IBM Plex Mono',ui-monospace,Menlo,monospace;font-size:12.5px;font-weight:600;letter-spacing:.8px;fill:#07614A}
+  .box{fill:#FFFFFF;stroke:#4A5361;stroke-width:1.5}
   .cap{fill:#E6F4EF;stroke:#0B8F6C;stroke-width:1.5}
   .ln{stroke:#0B0E14;stroke-width:1.5;fill:none}
   .hk{stroke:#0B8F6C;stroke-width:1.5;fill:none;stroke-dasharray:5 4}

@@ -3,18 +3,18 @@
 <desc id="rqn-d">An asker sends an Evidence Request to the holder of the records. The holder answers in one of three ways: a bundle the asker can verify, a signed refusal, or a recorded absence. A recorded absence tells three cases apart: never had it, deleted it under retention, or will not show you.</desc>
 <style>
   text{font-family:Inter,system-ui,-apple-system,'Segoe UI',Roboto,sans-serif;font-size:15px;fill:#0B0E14}
-  .hd{font-weight:600} .mu{fill:#5C6573;font-size:13px}
+  .hd{font-weight:600} .mu{fill:#2F3742;font-size:13px}
   .vb{font-family:'IBM Plex Mono',ui-monospace,Menlo,monospace;font-size:13px;font-weight:600;letter-spacing:.6px;fill:#0B0E14}
-  .box{fill:#FFFFFF;stroke:#8A919C;stroke-width:1.5}
+  .box{fill:#FFFFFF;stroke:#4A5361;stroke-width:1.5}
   .ok{fill:#E6F4EF;stroke:#0B8F6C;stroke-width:1.5}
   .ref{fill:#FFFFFF;stroke:#0B0E14;stroke-width:1.5}
-  .abs{fill:#F4F4F0;stroke:#8A919C;stroke-width:1.5;stroke-dasharray:6 4}
-  .kind{fill:#FFFFFF;stroke:#E3E3DC;stroke-width:1.2}
+  .abs{fill:#F4F4F0;stroke:#4A5361;stroke-width:1.5;stroke-dasharray:6 4}
+  .kind{fill:#FFFFFF;stroke:#8A919C;stroke-width:1.2}
   .ln{stroke:#0B0E14;stroke-width:1.5;fill:none}
-  .lg{stroke:#8A919C;stroke-width:1.5;fill:none}
+  .lg{stroke:#4A5361;stroke-width:1.5;fill:none}
 </style>
 <defs><marker id="rqn-a" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0 0L10 5L0 10z" fill="#0B0E14"/></marker>
-<marker id="rqn-g" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0 0L10 5L0 10z" fill="#8A919C"/></marker></defs>
+<marker id="rqn-g" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0 0L10 5L0 10z" fill="#4A5361"/></marker></defs>
 <rect class="box" x="60" y="4" width="200" height="54" rx="10"/>
 <text class="hd" x="160" y="28" text-anchor="middle">Asker</text>
 <text class="mu" x="160" y="47" text-anchor="middle">a party or an auditor</text>
@@ -38,7 +38,7 @@
 <text class="hd" x="18" y="348">a recorded absence</text>
 <text class="mu" x="18" y="367">which kind of "no"</text>
 <path class="lg" d="M160 382V400"/>
-<rect x="2" y="400" width="316" height="92" rx="12" fill="none" stroke="#8A919C" stroke-width="1.2" stroke-dasharray="4 4"/>
+<rect x="2" y="400" width="316" height="92" rx="12" fill="none" stroke="#4A5361" stroke-width="1.2" stroke-dasharray="4 4"/>
 <text class="mu" x="160" y="420" text-anchor="middle">a recorded absence tells apart:</text>
 <rect class="kind" x="10" y="430" width="86" height="52" rx="9"/>
 <text class="hd" x="53.0" y="452" text-anchor="middle">never</text>

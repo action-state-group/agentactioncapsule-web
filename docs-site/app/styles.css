@@ -1,23 +1,23 @@
 /* SPDX-License-Identifier: Apache-2.0 */
 /* Site palette and type: the values of tools/site_pages.py PALETTE (brand draft 1), with a dark-theme set for
    Nextra's toggle. Fonts are self-hosted at /fonts (SIL OFL 1.1). Deep green #0B8F6C is the mark; text in green
-   uses its shade #0A7A5C, which meets AA on the light grounds; on Ground the accent is Capsule green #2BD4A4. */
+   uses its shade #07614A, which meets AA on the light grounds; on Ground the accent is Capsule green #2BD4A4. */
 @import url("/fonts/fonts.css");
 :root {
   --ink: #0b0e14;
-  --paper: #fcfcfa;
-  --paper-2: #f4f4f0;
+  --paper: #ffffff;
+  --paper-2: #eef1ea;
   --card: #fff;
-  --line: #e3e3dc;
+  --line: #b4bac1;
   --line-2: #2a313f;
-  --muted: #5c6573;
-  --muted-2: #6b7280;
+  --muted: #3a424e;
+  --muted-2: #3a424e;
   --brand: #0b8f6c;
   --capsule: #2bd4a4;
-  --accent: #0a7a5c;
-  --accent-soft: #e6f4ef;
-  --verify: #0a7a5c;
-  --verify-soft: #e6f4ef;
+  --accent: #07614a;
+  --accent-soft: #d8efe6;
+  --verify: #07614a;
+  --verify-soft: #d8efe6;
   --fail: #b42318;
   --fail-soft: #fdecea;
   --mono: "IBM Plex Mono", ui-monospace, SFMono-Regular, Menlo, monospace;
