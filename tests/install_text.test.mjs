@@ -27,12 +27,12 @@ test("home names the Go module and resolves the newest capsulectl release from c
   assert.match(t, /http_code.*releases\/download\/capsulectl%2F\$t\/SHA256SUMS/);
   assert.match(t, /\[ "\$c" = 404 \] \|\| break/);
   assert.doesNotMatch(t, /V=v0\.1\.17/);
-  assert.match(t, /Couldn(&#39;|&#x27;|')t select a capsulectl release\. Try again\./);
+  assert.match(t, /Couldn(&#39;|&#x27;|')t find a capsulectl release to download, so nothing was installed\. Check your connection to GitHub and try again\./);
 });
 
 // Run the home page's step 1 block as a reader pastes it (HTML unescaped), with git and curl stubbed:
 // `tags` is what git ls-remote prints, `codes` maps a tag to curl's http_code ("ERR" = a transport error).
-const MSG = "Couldn't select a capsulectl release. Try again.";
+const MSG = "Couldn't find a capsulectl release to download, so nothing was installed. Check your connection to GitHub and try again.";
 function runInstall(shell, { tags, codes }) {
   const html = read("index.html");
   const m = html.match(/<code>(R=https:\/\/github\.com\/action-state-group\/capsule-evidence V= &amp;&amp;[\s\S]*?)<\/code>/);
@@ -84,7 +84,7 @@ for (const sh of shells) {
       assert.equal(r.downloaded.length, 1, JSON.stringify(r.downloaded));
       assert.ok(r.downloaded[0].startsWith(`capsulectl-${want}-`), `${r.downloaded[0]} should be ${want}`);
       assert.equal(r.status, 0, r.stderr);
-      assert.doesNotMatch(r.stderr, /Try again/);
+      assert.doesNotMatch(r.stderr, /nothing was installed/);
       assert.equal(r.installed, true);
     }
   });
