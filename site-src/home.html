@@ -74,7 +74,7 @@
 for t in $(git ls-remote --tags --refs $R 'capsulectl/v*' | sed 's#.*capsulectl/##' | grep -v -e - | sort -rV); do
   c=$(curl -sIL -o /dev/null -w '%{http_code}' "$R/releases/download/capsulectl%2F$t/SHA256SUMS") || break
   [ "$c" = 200 ] &amp;&amp; { V=$t; break; }; [ "$c" = 404 ] || break
-done &amp;&amp; [ -n "$V" ] &amp;&amp;
+done &amp;&amp; { [ -n "$V" ] || { echo "Couldn't find a capsulectl release to download, so nothing was installed. Check your connection to GitHub and try again." &gt;&amp;2; false; }; } &amp;&amp;
 OS=$(uname -s | tr A-Z a-z) &amp;&amp;
 ARCH=$(uname -m | sed 's/x86_64/amd64/;s/aarch64/arm64/') &amp;&amp;
 base=$R/releases/download/capsulectl%2F$V &amp;&amp;
