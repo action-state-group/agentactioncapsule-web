@@ -42,9 +42,9 @@ CPB_SITE_URL = "https://canonicalpayloadbinding.org/"
 IP_URL = "/ip"
 PROPOSAL_URL = "https://github.com/aaif/project-proposals/issues/80"
 
-# The quickstart is capsule-emit's, so it points into that library's own docs. Every other page is
+# The quickstart is capsule-evidence's, so it points into that library's own docs. Every other page is
 # implementation-independent and points to the Implementations page instead.
-CE_DOCS = "https://github.com/action-state-group/capsule-emit/blob/main/docs"
+CE_DOCS = "https://github.com/action-state-group/capsule-evidence/blob/main/docs"
 GO_DEEPER = {
     "quickstart": [("Tutorial: your first capsule", f"{CE_DOCS}/tutorials/01-your-first-capsule.md"),
                    ("Confirming &amp; chaining", f"{CE_DOCS}/tutorials/02-confirming-and-chaining.md")],
@@ -57,7 +57,7 @@ def go_deeper_html(slug: str) -> str:
         return ""
     links = " &middot; ".join(f'<a class="ln" href="{u}">{label} &#x2197;</a>' for label, u in items)
     return ('<div class="callout deeper"><strong>Go deeper</strong> &mdash; '
-            f'implementation &amp; usage docs in <code>capsule-emit</code>: {links}</div>')
+            f'implementation &amp; usage docs in <code>capsule-evidence</code>: {links}</div>')
 
 # ---------------------------------------------------------------------------
 # Specifications: the Internet-Draft set, generated. data/specifications.json is the hand-kept part
@@ -291,8 +291,8 @@ TOC = [
     ("Build", "Build on it", [
         ("implementations", "/docs/implementations.html", "Implementations", "Implementations",
          "Every implementation we know of, listed the same way, each linked to its source."),
-        ("quickstart", "/docs/quickstart.html", "Quickstart (capsule-emit)", "Quickstart (capsule-emit)",
-         "Seal a first capsule with one implementation, capsule-emit, then verify it."),
+        ("quickstart", "/docs/quickstart.html", "Quickstart (capsule-evidence)", "Quickstart (capsule-evidence)",
+         "Seal a first capsule with one implementation, capsule-evidence, then verify it."),
     ]),
     ("Reference", "Reference", [
         ("specifications", "/docs/specifications.html", "Specifications", "Specifications",
@@ -771,16 +771,16 @@ PAGES["verify-a-capsule"] = dict(
 <div class="callout">Open <a class="ln" href="https://verify.agentactioncapsule.org">verify.agentactioncapsule.org</a>. The page runs the identical library you can install locally; for maximal privacy, verify locally instead.</div>
 
 <h2>On the command line</h2>
-<pre class="code"><code>pip install capsule-emit
-capsule-emit verify --store ./capsule-ledger   <span class="c"># the ledger store seal() writes by default</span>
+<pre class="code"><code>pip install capsule-evidence
+capsule-evidence verify --store ./capsule-ledger   <span class="c"># the ledger store seal() writes by default</span>
 
   <span class="ok">VALID</span>
 
 1/1 <span class="ok">VALID</span></code></pre>
-<p><code>capsule-emit verify</code> recomputes every capsule's digest and chain link with the reference verifier from <code>agent-action-capsule</code> (which ships as a dependency, and whose own <code>agent-action-capsule verify</code> runs that structural check alone) <em>and</em> checks each producer signature it finds. A tampered record prints <code>INVALID</code> and the command exits 1. Neither check needs the network.</p>
+<p><code>capsule-evidence verify</code> recomputes every capsule's digest and chain link with the reference verifier from <code>agent-action-capsule</code> (which ships as a dependency, and whose own <code>agent-action-capsule verify</code> runs that structural check alone) <em>and</em> checks each producer signature it finds. A tampered record prints <code>INVALID</code> and the command exits 1. Neither check needs the network.</p>
 
 <h2>With the Go CLI: <code>capsulectl</code></h2>
-<p>If you would rather not run Python, <code>capsulectl</code> is a standalone Go binary (built on capsule-emit&rsquo;s Go module, <code>capsule-emit/go</code>) that seals and verifies its own artifact records &mdash; it does not read the Python ledger store above, so use it end to end. Only pre-releases exist so far: <a class="ln" href="https://github.com/action-state-group/capsule-cli/releases">the latest pre-release</a> has binaries for Linux (amd64, arm64) and macOS (arm64), with a <code>SHA256SUMS</code> file and a Sigstore bundle. Or install it from source with Go 1.27 or later (the command below). Then create a profile that pins the producer's public key, seal a request (format in the <a class="ln" href="https://github.com/action-state-group/capsule-cli#seal-request-and-stored-artifact">capsule-cli README</a>), and verify:</p>
+<p>If you would rather not run Python, <code>capsulectl</code> is a standalone Go binary (built on capsule-evidence&rsquo;s Go module) that seals and verifies its own artifact records &mdash; it does not read the Python ledger store above, so use it end to end. <a class="ln" href="https://github.com/action-state-group/capsule-cli/releases">The latest release</a> has binaries for Linux (amd64, arm64) and macOS (arm64), with a <code>SHA256SUMS</code> file and a Sigstore bundle. Or install it from source with Go 1.27 or later (the command below). Then create a profile that pins the producer's public key, seal a request (format in the <a class="ln" href="https://github.com/action-state-group/capsule-cli#seal-request-and-stored-artifact">capsule-cli README</a>), and verify:</p>
 <pre class="code"><code>go install github.com/action-state-group/capsule-cli/cmd/capsulectl@latest
 capsulectl key generate --output producer.seed        <span class="c"># prints the public key</span>
 capsulectl profile create --name local --type jsonl --jsonl-path ./capsules \\

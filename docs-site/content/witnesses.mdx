@@ -27,7 +27,7 @@ A Rekor entry is always `countersigned-observed`: Rekor records that the bytes e
 
 ## Using more than one
 
-With `capsule-emit`, the binding is the URL's scheme, so one setting takes all three:
+With `capsule-evidence`, the binding is the URL's scheme, so one setting takes all three:
 
 ```
 export CAPSULE_WITNESS_URL="https://witness.example,rekor+https://rekor.sigstore.dev,scrapi+https://ts.example"
@@ -37,4 +37,4 @@ Each checkpoint goes to each witness independently. One failing never blocks the
 
 ## Adding a row
 
-Open a pull request that adds one row to [`witnesses.json` ↗](https://github.com/action-state-group/capsule-emit/blob/main/witnesses.json) in `capsule-emit`, using its directory-row template. The fields are described in [the schema ↗](https://github.com/action-state-group/capsule-emit/blob/main/docs/schemas/witnesses.schema.json).
+Open a pull request that adds one row to [`witnesses.json` ↗](https://github.com/action-state-group/capsule-evidence/blob/main/witnesses.json) in `capsule-evidence`, using its directory-row template. The fields are described in [the schema ↗](https://github.com/action-state-group/capsule-evidence/blob/main/docs/schemas/witnesses.schema.json).

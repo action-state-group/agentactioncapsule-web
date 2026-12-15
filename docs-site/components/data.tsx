@@ -3,7 +3,7 @@
 //   data/specifications.json  drafts, vectors and implementations (hand-kept)
 //   data/datatracker.json     revision, title and status, read from the IETF Datatracker by
 //                             tools/build_docs.py (refreshed online, reused with --offline)
-//   data/witnesses.json       a copy of capsule-emit's witnesses.json (tools/check_witness_directory.py)
+//   data/witnesses.json       a copy of capsule-evidence's witnesses.json (tools/check_witness_directory.py)
 // Ports of spec_rows_html, impl_rows_html, cited_rows_html and witness_rows_html from the former
 // generator, so the rendered rows are the same.
 import specs from "../../data/specifications.json";

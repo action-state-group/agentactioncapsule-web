@@ -1,8 +1,8 @@
 #!/usr/bin/env python3
 # SPDX-License-Identifier: Apache-2.0
-"""Check that the built witness directory page lists exactly the rows of capsule-emit's witnesses.json.
+"""Check that the built witness directory page lists exactly the rows of capsule-evidence's witnesses.json.
 
-The directory's source of truth is the root witnesses.json in capsule-emit. This site keeps a
+The directory's source of truth is the root witnesses.json in capsule-evidence. This site keeps a
 copy in data/witnesses.json, and the docs build renders the page from that copy
 (docs-site/components/data.tsx -> docs-site/out/witnesses.html; run `npm run build` in docs-site first). The check
 fails if any of these differ:
@@ -13,7 +13,7 @@ fails if any of these differ:
 
 Run:
   python3 tools/check_witness_directory.py --source path/to/witnesses.json
-  python3 tools/check_witness_directory.py --capsule-emit ../capsule-emit --commit <sha>
+  python3 tools/check_witness_directory.py --capsule-evidence ../capsule-evidence --commit <sha>
 
 Exit 0 when they match, 1 on a mismatch, 2 on a usage or read error.
 """
@@ -35,7 +35,7 @@ ROW = re.compile(r'<tr><th>(?P<name>[^<]*)</th><td><a class="ln" href="(?P<endpo
 def load_source(args: argparse.Namespace) -> dict:
     if args.source:
         return json.loads(pathlib.Path(args.source).read_text(encoding="utf-8"))
-    out = subprocess.run(["git", "-C", args.capsule_emit, "show", f"{args.commit}:witnesses.json"],
+    out = subprocess.run(["git", "-C", args.capsule_evidence, "show", f"{args.commit}:witnesses.json"],
                          check=True, capture_output=True, text=True)
     return json.loads(out.stdout)
 
@@ -57,8 +57,9 @@ def main() -> int:
     ap = argparse.ArgumentParser(description=__doc__.splitlines()[0])
     src = ap.add_mutually_exclusive_group(required=True)
     src.add_argument("--source", help="a witnesses.json file")
-    src.add_argument("--capsule-emit", help="a capsule-emit checkout; use with --commit")
-    ap.add_argument("--commit", default="origin/main", help="capsule-emit commit to read (default origin/main)")
+    src.add_argument("--capsule-evidence", "--capsule-emit", dest="capsule_evidence",
+                     help="a capsule-evidence checkout; use with --commit (--capsule-emit is the old name of this flag)")
+    ap.add_argument("--commit", default="origin/main", help="capsule-evidence commit to read (default origin/main)")
     ap.add_argument("--page", default=str(ROOT / "docs-site" / "out" / "witnesses.html"))
     ap.add_argument("--data", default=str(ROOT / "data" / "witnesses.json"))
     args = ap.parse_args()
