@@ -20,7 +20,8 @@ test("no page names the old capsulectl install source or the old Go module", () 
 test("home names the Go module and resolves the newest capsulectl release from capsule-evidence at run time", () => {
   const t = read("index.html");
   assert.match(t, /go get github\.com\/action-state-group\/capsule-evidence\/go</);
-  assert.match(t, /api\.github\.com\/repos\/action-state-group\/capsule-evidence\/releases/);
+  assert.match(t, /git ls-remote --tags --refs https:\/\/github\.com\/action-state-group\/capsule-evidence \x27capsulectl\/v\*\x27/);
+  assert.match(t, /\[ -n "\$V" \]/);
   assert.match(t, /capsule-evidence\/releases\/download\/capsulectl%2F\$V/);
   assert.doesNotMatch(t, /V=v0\.1\.17/);
 });

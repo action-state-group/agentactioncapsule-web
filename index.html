@@ -597,18 +597,17 @@
         <h3 class="ph">Claude Code &middot; Codex</h3>
         <div class="tmain">
           <p class="st"><b>1</b> Install capsulectl: the latest release, checked against its SHA256SUMS</p>
-          <pre class="term" data-source="https://github.com/action-state-group/capsule-evidence/blob/74d928bce50504fcb08ff6b52643ed63caf68b4a/capsulectl/docs/RELEASING.md" data-adapted aria-label="Commands that install capsulectl"><code>V=$(curl -fsS "https://api.github.com/repos/action-state-group/capsule-evidence/releases?per_page=100" |
-  grep -o '"tag_name": *"capsulectl/v[^"]*"' | sed 's/.*capsulectl\///;s/"//' |
-  grep -v -e - | sort -V | tail -1)
-OS=$(uname -s | tr A-Z a-z)
-ARCH=$(uname -m | sed 's/x86_64/amd64/;s/aarch64/arm64/')
-base=https://github.com/action-state-group/capsule-evidence/releases/download/capsulectl%2F$V
-curl -fsSL -O "$base/capsulectl-$V-$OS-$ARCH" -O "$base/SHA256SUMS"
+          <pre class="term" data-source="https://github.com/action-state-group/capsule-evidence/blob/74d928bce50504fcb08ff6b52643ed63caf68b4a/capsulectl/docs/RELEASING.md" data-adapted aria-label="Commands that install capsulectl"><code>V=$(git ls-remote --tags --refs https://github.com/action-state-group/capsule-evidence 'capsulectl/v*' |
+  sed 's#.*capsulectl/##' | grep -v -e - | sort -V | tail -1) &amp;&amp; [ -n "$V" ] &amp;&amp;
+OS=$(uname -s | tr A-Z a-z) &amp;&amp;
+ARCH=$(uname -m | sed 's/x86_64/amd64/;s/aarch64/arm64/') &amp;&amp;
+base=https://github.com/action-state-group/capsule-evidence/releases/download/capsulectl%2F$V &amp;&amp;
+curl -fsSL -O "$base/capsulectl-$V-$OS-$ARCH" -O "$base/SHA256SUMS" &amp;&amp;
 $(command -v shasum &gt;/dev/null &amp;&amp; echo shasum -a 256 || echo sha256sum) \
   --ignore-missing -c SHA256SUMS &amp;&amp;
   mkdir -p ~/.local/bin &amp;&amp;
-  install -m 0755 "capsulectl-$V-$OS-$ARCH" ~/.local/bin/capsulectl
-export PATH="$HOME/.local/bin:$PATH"</code></pre>
+  install -m 0755 "capsulectl-$V-$OS-$ARCH" ~/.local/bin/capsulectl &amp;&amp;
+  export PATH="$HOME/.local/bin:$PATH"</code></pre>
           <p class="st"><b>2</b> Claude Code: add the skill</p>
           <pre class="term" data-source="https://github.com/action-state-group/capsule-evidence/blob/74d928bce50504fcb08ff6b52643ed63caf68b4a/capsulectl/skills/capsulectl/SKILL.md" data-adapted aria-label="Commands that add the Claude Code skill"><code>V=$(capsulectl --version | cut -d' ' -f2)
 git clone --depth 1 --branch "capsulectl/$V" https://github.com/action-state-group/capsule-evidence.git
