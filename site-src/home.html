@@ -69,8 +69,11 @@
       <div class="tpanel on" role="tabpanel" id="panel-skill" aria-labelledby="tab-skill">
         <h3 class="ph">Claude Code &middot; Codex</h3>
         <div class="tmain">
-          <p class="st"><b>1</b> Install capsulectl v0.1.17, checked against its SHA256SUMS</p>
-          <pre class="term" data-source="https://github.com/action-state-group/capsule-evidence/blob/74d928bce50504fcb08ff6b52643ed63caf68b4a/capsulectl/docs/RELEASING.md" data-adapted aria-label="Commands that install capsulectl"><code>V=v0.1.17 OS=$(uname -s | tr A-Z a-z)
+          <p class="st"><b>1</b> Install capsulectl: the latest release, checked against its SHA256SUMS</p>
+          <pre class="term" data-source="https://github.com/action-state-group/capsule-evidence/blob/74d928bce50504fcb08ff6b52643ed63caf68b4a/capsulectl/docs/RELEASING.md" data-adapted aria-label="Commands that install capsulectl"><code>V=$(curl -fsS "https://api.github.com/repos/action-state-group/capsule-evidence/releases?per_page=100" |
+  grep -o '"tag_name": *"capsulectl/v[^"]*"' | sed 's/.*capsulectl\///;s/"//' |
+  grep -v -e - | sort -V | tail -1)
+OS=$(uname -s | tr A-Z a-z)
 ARCH=$(uname -m | sed 's/x86_64/amd64/;s/aarch64/arm64/')
 base=https://github.com/action-state-group/capsule-evidence/releases/download/capsulectl%2F$V
 curl -fsSL -O "$base/capsulectl-$V-$OS-$ARCH" -O "$base/SHA256SUMS"
@@ -86,7 +89,7 @@ mkdir -p ~/.claude/skills &amp;&amp; cp -r capsule-evidence/capsulectl/skills/ca
           <p class="st"><b>3</b> Codex: add it to a project</p>
           <pre class="term" data-source="https://github.com/action-state-group/capsule-evidence/blob/74d928bce50504fcb08ff6b52643ed63caf68b4a/capsulectl/skills/capsulectl/SKILL.md" aria-label="Commands that add the skill to a Codex project"><code>cp -r capsule-evidence/capsulectl/skills/capsulectl /path/to/project/capsulectl-skill
 echo 'Before calling capsulectl, read and follow capsulectl-skill/AGENTS.md.' &gt;&gt; /path/to/project/AGENTS.md</code></pre>
-          <p class="from">Adapted from the <a class="ln" href="https://github.com/action-state-group/capsule-evidence/releases/tag/capsulectl%2Fv0.1.17">capsulectl v0.1.17 release</a>. Binaries: linux/amd64, linux/arm64, darwin/arm64.</p>
+          <p class="from">Adapted from the <a class="ln" href="https://github.com/action-state-group/capsule-evidence/blob/74d928bce50504fcb08ff6b52643ed63caf68b4a/capsulectl/docs/RELEASING.md">capsulectl release notes</a>. Binaries: linux/amd64, linux/arm64, darwin/arm64.</p>
         </div>
         <div class="tside">
           <div class="tk"><h4>What your agent learns</h4><p>RECORD &middot; ASK &middot; VERIFY &middot; SHOW as capsulectl verbs: one skill, as SKILL.md for Claude Code and AGENTS.md for Codex.</p><p>The skill teaches the verbs. To seal tool calls automatically, add an adapter.</p></div>
@@ -233,7 +236,7 @@ print(capsule.capsule_id, capsule.signature)   # sealed and signed; witnessed on
       <li><a href="https://pypi.org/project/capsule-evidence/">Python</a><code>pip install capsule-evidence</code></li>
       <li><a href="https://www.npmjs.com/package/@action-state-group/capsule-evidence">TypeScript</a><code>npm i @action-state-group/capsule-evidence</code></li>
       <li><a href="https://crates.io/crates/capsule-evidence">Rust</a><code>cargo add capsule-evidence</code></li>
-      <li><a href="https://pkg.go.dev/github.com/action-state-group/capsule-evidence/go">Go</a><code>go get github.com/action-state-group/capsule-evidence/go@v0.8.0</code></li>
+      <li><a href="https://pkg.go.dev/github.com/action-state-group/capsule-evidence/go">Go</a><code>go get github.com/action-state-group/capsule-evidence/go</code></li>
     </ul>
     <p class="pkgnote">One library, four languages: it was renamed from capsule-emit. The old Python, TypeScript and Rust packages still install, but get no new releases.</p>
   </div>

@@ -17,16 +17,17 @@ test("no page names the old capsulectl install source or the old Go module", () 
   }
 });
 
-test("home names the Go module at go/v0.8.0 and installs capsulectl v0.1.17 from capsule-evidence", () => {
+test("home names the Go module and resolves the newest capsulectl release from capsule-evidence at run time", () => {
   const t = read("index.html");
-  assert.match(t, /go get github\.com\/action-state-group\/capsule-evidence\/go@v0\.8\.0/);
-  assert.match(t, /V=v0\.1\.17 /);
+  assert.match(t, /go get github\.com\/action-state-group\/capsule-evidence\/go</);
+  assert.match(t, /api\.github\.com\/repos\/action-state-group\/capsule-evidence\/releases/);
   assert.match(t, /capsule-evidence\/releases\/download\/capsulectl%2F\$V/);
+  assert.doesNotMatch(t, /V=v0\.1\.17/);
 });
 
-test("verify page installs capsulectl v0.1.17 and shows the full verify --store output", () => {
+test("verify page installs capsulectl at @latest and shows the full verify --store output", () => {
   const t = read("docs/verify-a-capsule.html");
-  assert.match(t, /go install github\.com\/action-state-group\/capsule-evidence\/capsulectl\/cmd\/capsulectl@v0\.1\.17/);
+  assert.match(t, /go install github\.com\/action-state-group\/capsule-evidence\/capsulectl\/cmd\/capsulectl@latest/);
   assert.match(t, /by provenance mode:/);
   assert.match(t, /ledger: INCOMPLETE: no signed checkpoint/);
 });
