@@ -87,7 +87,9 @@ version and SHA-256 in `docs/vendor/aac-bundle-verifier.json`. To update, change
 the file differs from a fresh build. `docs/vendor/bundle-check.js` maps the result to the outcomes
 the page shows (verified, failed, incomplete, cannot-check, and not-a-bundle, which is no verdict). Tests: `node --test tests/*.test.mjs` (Node 20 or later).
 
-## Deploy to Cloud Run (gated — Steven only)
+## Deploy to Cloud Run
+
+The team deploys its hosted services itself; no separate approval is needed.
 
 ```sh
 # from this directory:

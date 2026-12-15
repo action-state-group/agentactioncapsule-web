@@ -69,12 +69,10 @@
       <div class="tpanel on" role="tabpanel" id="panel-skill" aria-labelledby="tab-skill">
         <h3 class="ph">Claude Code &middot; Codex</h3>
         <div class="tmain">
-          <p class="st"><b>1</b> Install capsulectl: the latest release, checked against its SHA256SUMS</p>
-          <pre class="term" data-source="https://github.com/action-state-group/capsule-cli/blob/08b7546422bd10a3d96c37485206f629aec150e7/README.md#install" data-adapted aria-label="Commands that install capsulectl"><code>V=$(curl -fsSLI -o /dev/null -w '%{url_effective}' \
-  https://github.com/action-state-group/capsule-cli/releases/latest)
-V=${V##*/} OS=$(uname -s | tr A-Z a-z)
+          <p class="st"><b>1</b> Install capsulectl v0.1.17, checked against its SHA256SUMS</p>
+          <pre class="term" data-source="https://github.com/action-state-group/capsule-evidence/blob/74d928bce50504fcb08ff6b52643ed63caf68b4a/capsulectl/docs/RELEASING.md" data-adapted aria-label="Commands that install capsulectl"><code>V=v0.1.17 OS=$(uname -s | tr A-Z a-z)
 ARCH=$(uname -m | sed 's/x86_64/amd64/;s/aarch64/arm64/')
-base=https://github.com/action-state-group/capsule-cli/releases/download/$V
+base=https://github.com/action-state-group/capsule-evidence/releases/download/capsulectl%2F$V
 curl -fsSL -O "$base/capsulectl-$V-$OS-$ARCH" -O "$base/SHA256SUMS"
 $(command -v shasum &gt;/dev/null &amp;&amp; echo shasum -a 256 || echo sha256sum) \
   --ignore-missing -c SHA256SUMS &amp;&amp;
@@ -82,13 +80,13 @@ $(command -v shasum &gt;/dev/null &amp;&amp; echo shasum -a 256 || echo sha256su
   install -m 0755 "capsulectl-$V-$OS-$ARCH" ~/.local/bin/capsulectl
 export PATH="$HOME/.local/bin:$PATH"</code></pre>
           <p class="st"><b>2</b> Claude Code: add the skill</p>
-          <pre class="term" data-source="https://github.com/action-state-group/capsule-cli/blob/08b7546422bd10a3d96c37485206f629aec150e7/README.md#agent-skill-claude-code-and-codex" data-adapted aria-label="Commands that add the Claude Code skill"><code>V=$(capsulectl --version | cut -d' ' -f2)
-git clone --depth 1 --branch "$V" https://github.com/action-state-group/capsule-cli.git
-mkdir -p ~/.claude/skills &amp;&amp; cp -r capsule-cli/skills/capsulectl ~/.claude/skills/</code></pre>
+          <pre class="term" data-source="https://github.com/action-state-group/capsule-evidence/blob/74d928bce50504fcb08ff6b52643ed63caf68b4a/capsulectl/skills/capsulectl/SKILL.md" data-adapted aria-label="Commands that add the Claude Code skill"><code>V=$(capsulectl --version | cut -d' ' -f2)
+git clone --depth 1 --branch "capsulectl/$V" https://github.com/action-state-group/capsule-evidence.git
+mkdir -p ~/.claude/skills &amp;&amp; cp -r capsule-evidence/capsulectl/skills/capsulectl ~/.claude/skills/</code></pre>
           <p class="st"><b>3</b> Codex: add it to a project</p>
-          <pre class="term" data-source="https://github.com/action-state-group/capsule-cli/blob/08b7546422bd10a3d96c37485206f629aec150e7/README.md#agent-skill-claude-code-and-codex" aria-label="Commands that add the skill to a Codex project"><code>cp -r capsule-cli/skills/capsulectl /path/to/project/capsulectl-skill
+          <pre class="term" data-source="https://github.com/action-state-group/capsule-evidence/blob/74d928bce50504fcb08ff6b52643ed63caf68b4a/capsulectl/skills/capsulectl/SKILL.md" aria-label="Commands that add the skill to a Codex project"><code>cp -r capsule-evidence/capsulectl/skills/capsulectl /path/to/project/capsulectl-skill
 echo 'Before calling capsulectl, read and follow capsulectl-skill/AGENTS.md.' &gt;&gt; /path/to/project/AGENTS.md</code></pre>
-          <p class="from">Adapted from the <a class="ln" href="https://github.com/action-state-group/capsule-cli/blob/08b7546422bd10a3d96c37485206f629aec150e7/README.md">capsule-cli README</a>. Binaries: linux/amd64, linux/arm64, darwin/arm64.</p>
+          <p class="from">Adapted from the <a class="ln" href="https://github.com/action-state-group/capsule-evidence/releases/tag/capsulectl%2Fv0.1.17">capsulectl v0.1.17 release</a>. Binaries: linux/amd64, linux/arm64, darwin/arm64.</p>
         </div>
         <div class="tside">
           <div class="tk"><h4>What your agent learns</h4><p>RECORD &middot; ASK &middot; VERIFY &middot; SHOW as capsulectl verbs: one skill, as SKILL.md for Claude Code and AGENTS.md for Codex.</p><p>The skill teaches the verbs. To seal tool calls automatically, add an adapter.</p></div>
@@ -235,10 +233,9 @@ print(capsule.capsule_id, capsule.signature)   # sealed and signed; witnessed on
       <li><a href="https://pypi.org/project/capsule-evidence/">Python</a><code>pip install capsule-evidence</code></li>
       <li><a href="https://www.npmjs.com/package/@action-state-group/capsule-evidence">TypeScript</a><code>npm i @action-state-group/capsule-evidence</code></li>
       <li><a href="https://crates.io/crates/capsule-evidence">Rust</a><code>cargo add capsule-evidence</code></li>
-      <li><a href="https://pkg.go.dev/github.com/action-state-group/capsule-emit/go">Go</a><code>go get github.com/action-state-group/capsule-emit/go</code></li>
+      <li><a href="https://pkg.go.dev/github.com/action-state-group/capsule-evidence/go">Go</a><code>go get github.com/action-state-group/capsule-evidence/go@v0.8.0</code></li>
     </ul>
-    <!-- Remove the last sentence of the note, and use the capsule-evidence/go path above, when a go/v* tag declares github.com/action-state-group/capsule-evidence/go (go/v0.7.1 still declares capsule-emit/go). -->
-    <p class="pkgnote">One library, four languages: it was renamed from capsule-emit. The old Python, TypeScript and Rust packages still install, but get no new releases. For Go, keep using capsule-emit/go until a Go release uses the new one.</p>
+    <p class="pkgnote">One library, four languages: it was renamed from capsule-emit. The old Python, TypeScript and Rust packages still install, but get no new releases.</p>
   </div>
   <script>
   (function(){
