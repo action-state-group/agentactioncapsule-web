@@ -21,7 +21,8 @@ test("home names the Go module and resolves the newest capsulectl release from c
   const t = read("index.html");
   assert.match(t, /go get github\.com\/action-state-group\/capsule-evidence\/go</);
   assert.match(t, /git ls-remote --tags --refs \$R \x27capsulectl\/v\*\x27/);
-  assert.match(t, /curl -fsIL -o \/dev\/null "\$R\/releases\/download\/capsulectl%2F\$t\/SHA256SUMS"/);
+  assert.match(t, /http_code.*releases\/download\/capsulectl%2F\$t\/SHA256SUMS/);
+  assert.match(t, /\[ "\$c" = 404 \] \|\| break/);
   assert.doesNotMatch(t, /V=v0\.1\.17/);
 });
 
