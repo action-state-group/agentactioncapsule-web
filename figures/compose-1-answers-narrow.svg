@@ -1,0 +1,58 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 320 372" width="320" height="372" role="img" aria-labelledby="c1n-t c1n-d">
+<title id="c1n-t">Step one: four answers, each a digest</title>
+<desc id="c1n-d">The buyer's agent orders 40 units from Company B. Four questions about that action each get an answer: CAN (its mandate allowed the order), WHO (the buyer's agent, acting for Company A), WHAT (the order it sent) and AUDIT (its log and the witness it uses). Each answer is carried as a digest of its canonical record, so the content stays with the buyer. Digests are illustrative.</desc>
+<style>
+  text{font-family:Inter,system-ui,-apple-system,'Segoe UI',Roboto,sans-serif;font-size:15px;fill:#0B0E14}
+  .hd{font-weight:600} .mu{fill:#5C6573;font-size:13px}
+  .vb{font-family:'IBM Plex Mono',ui-monospace,Menlo,monospace;font-size:12px;font-weight:600;letter-spacing:.6px}
+  .dg{font-family:'IBM Plex Mono',ui-monospace,Menlo,monospace;font-size:12px;fill:#0B0E14}
+  .g{fill:#0A7A5C} .b{fill:#0B0E14}
+  .box{fill:#FFFFFF;stroke:#8A919C;stroke-width:1.5}
+  .q{fill:#FFFFFF;stroke:#C9CCD2;stroke-width:1.2}
+  .half{fill:#E6F4EF;stroke:#0B8F6C;stroke-width:1.5}
+  .wait{fill:#FAFAF7;stroke:#8A919C;stroke-width:1.5;stroke-dasharray:6 5}
+  .wit{fill:#FFFFFF;stroke:#0B0E14;stroke-width:1.5}
+  .ln{stroke:#8A919C;stroke-width:1.5;fill:none}
+  .lg{stroke:#0B8F6C;stroke-width:1.5;fill:none}
+  .lb{stroke:#0B0E14;stroke-width:1.5;fill:none;stroke-dasharray:5 4}
+  .node{fill:#E6F4EF;stroke:#0B8F6C;stroke-width:1.2}
+  .pill{fill:#F4F4F0}
+</style>
+<defs>
+  <marker id="c1n-a" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" fill="#8A919C"/></marker>
+  <marker id="c1n-g" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" fill="#0B8F6C"/></marker>
+  <marker id="c1n-b" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" fill="#0B0E14"/></marker>
+  <g id="c1n-lock"><rect x="-6" y="-2" width="12" height="9" rx="2" fill="#0B8F6C"/><path d="M-3.5 -2V-5a3.5 3.5 0 0 1 7 0V-2" fill="none" stroke="#0B8F6C" stroke-width="1.6"/></g>
+</defs>
+<rect class="box" x="60" y="4" width="200" height="50" rx="10"/>
+<text class="hd" x="160" y="26" text-anchor="middle">Buyer's agent</text>
+<text class="mu" x="160" y="44" text-anchor="middle">orders from Company B</text>
+<path class="ln" d="M160 56C160 70 77 66 77 80" marker-end="url(#c1n-a)"/>
+<path class="ln" d="M160 56C160 70 243 66 243 80" marker-end="url(#c1n-a)"/>
+<rect class="q" x="2" y="84" width="150" height="114" rx="10"/>
+<text class="vb b" x="16" y="108">CAN</text>
+<text class="mu" x="16" y="128">its mandate</text>
+<text class="mu" x="16" y="146">allowed the order</text>
+<rect class="pill" x="12" y="160" width="130" height="26" rx="6"/>
+<text class="dg" x="77" y="178" text-anchor="middle">c4d81e07</text>
+<rect class="q" x="168" y="84" width="150" height="114" rx="10"/>
+<text class="vb b" x="182" y="108">WHO</text>
+<text class="mu" x="182" y="128">the buyer's agent,</text>
+<text class="mu" x="182" y="146">for Company A</text>
+<rect class="pill" x="178" y="160" width="130" height="26" rx="6"/>
+<text class="dg" x="243" y="178" text-anchor="middle">a7f29c10</text>
+<rect class="q" x="2" y="210" width="150" height="114" rx="10"/>
+<text class="vb b" x="16" y="234">WHAT</text>
+<text class="mu" x="16" y="254">the order it</text>
+<text class="mu" x="16" y="272">sent: 40 units</text>
+<rect class="pill" x="12" y="286" width="130" height="26" rx="6"/>
+<text class="dg" x="77" y="304" text-anchor="middle">5be1f96d</text>
+<rect class="q" x="168" y="210" width="150" height="114" rx="10"/>
+<text class="vb b" x="182" y="234">AUDIT</text>
+<text class="mu" x="182" y="254">its log and the</text>
+<text class="mu" x="182" y="272">witness it uses</text>
+<rect class="pill" x="178" y="286" width="130" height="26" rx="6"/>
+<text class="dg" x="243" y="304" text-anchor="middle">e2b95f3a</text>
+<text class="mu" x="160" y="346" text-anchor="middle">Each answer is a hash over its own record.</text>
+<text class="mu" x="160" y="364" text-anchor="middle">The content stays with the buyer.</text>
+</svg>

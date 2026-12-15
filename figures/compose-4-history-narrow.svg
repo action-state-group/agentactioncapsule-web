@@ -1,0 +1,53 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 320 330" width="320" height="330" role="img" aria-labelledby="c4n-t c4n-d">
+<title id="c4n-t">Step four: every action is its own capsule, in a linked history with a witness</title>
+<desc id="c4n-d">Zoomed out, each party keeps a log in which every action is its own capsule: A's quote, order and payment; B's quote, acceptance and invoice. Each log's signed checkpoint, a root hash over its records, goes to a witness, which sees hashes only and never a record.</desc>
+<style>
+  text{font-family:Inter,system-ui,-apple-system,'Segoe UI',Roboto,sans-serif;font-size:15px;fill:#0B0E14}
+  .hd{font-weight:600} .mu{fill:#5C6573;font-size:13px}
+  .vb{font-family:'IBM Plex Mono',ui-monospace,Menlo,monospace;font-size:12px;font-weight:600;letter-spacing:.6px}
+  .dg{font-family:'IBM Plex Mono',ui-monospace,Menlo,monospace;font-size:12px;fill:#0B0E14}
+  .g{fill:#0A7A5C} .b{fill:#0B0E14}
+  .box{fill:#FFFFFF;stroke:#8A919C;stroke-width:1.5}
+  .q{fill:#FFFFFF;stroke:#C9CCD2;stroke-width:1.2}
+  .half{fill:#E6F4EF;stroke:#0B8F6C;stroke-width:1.5}
+  .wait{fill:#FAFAF7;stroke:#8A919C;stroke-width:1.5;stroke-dasharray:6 5}
+  .wit{fill:#FFFFFF;stroke:#0B0E14;stroke-width:1.5}
+  .ln{stroke:#8A919C;stroke-width:1.5;fill:none}
+  .lg{stroke:#0B8F6C;stroke-width:1.5;fill:none}
+  .lb{stroke:#0B0E14;stroke-width:1.5;fill:none;stroke-dasharray:5 4}
+  .node{fill:#E6F4EF;stroke:#0B8F6C;stroke-width:1.2}
+  .pill{fill:#F4F4F0}
+</style>
+<defs>
+  <marker id="c4n-a" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" fill="#8A919C"/></marker>
+  <marker id="c4n-g" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" fill="#0B8F6C"/></marker>
+  <marker id="c4n-b" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" fill="#0B0E14"/></marker>
+  <g id="c4n-lock"><rect x="-6" y="-2" width="12" height="9" rx="2" fill="#0B8F6C"/><path d="M-3.5 -2V-5a3.5 3.5 0 0 1 7 0V-2" fill="none" stroke="#0B8F6C" stroke-width="1.6"/></g>
+</defs>
+<text class="hd" x="2" y="18">A's log</text>
+<rect class="node" x="2" y="28" width="92" height="38" rx="8"/>
+<text x="48" y="52" text-anchor="middle">quote</text>
+<rect class="node" x="114" y="28" width="92" height="38" rx="8"/>
+<text x="160" y="52" text-anchor="middle">order</text>
+<path class="lg" d="M94 47H112" marker-end="url(#c4n-g)"/>
+<rect class="node" x="226" y="28" width="92" height="38" rx="8"/>
+<text x="272" y="52" text-anchor="middle">pay</text>
+<path class="lg" d="M206 47H224" marker-end="url(#c4n-g)"/>
+<text class="hd" x="2" y="102">B's log</text>
+<rect class="node" x="2" y="112" width="92" height="38" rx="8"/>
+<text x="48" y="136" text-anchor="middle">quote</text>
+<rect class="node" x="114" y="112" width="92" height="38" rx="8"/>
+<text x="160" y="136" text-anchor="middle">accept</text>
+<path class="lg" d="M94 131H112" marker-end="url(#c4n-g)"/>
+<rect class="node" x="226" y="112" width="92" height="38" rx="8"/>
+<text x="272" y="136" text-anchor="middle">invoice</text>
+<path class="lg" d="M206 131H224" marker-end="url(#c4n-g)"/>
+<path class="lb" d="M160 152V194" marker-end="url(#c4n-b)"/>
+<text class="vb b" x="172" y="178">both checkpoints</text>
+<rect class="wit" x="80" y="198" width="160" height="58" rx="10"/>
+<text class="hd" x="160" y="222" text-anchor="middle">Witness</text>
+<text class="mu" x="160" y="242" text-anchor="middle">sees hashes only</text>
+<text class="mu" x="160" y="284" text-anchor="middle">Every action is its own capsule, in its party's</text>
+<text class="mu" x="160" y="302" text-anchor="middle">log. The checkpoint, a root hash, goes to a</text>
+<text class="mu" x="160" y="320" text-anchor="middle">witness, which never sees a record.</text>
+</svg>
