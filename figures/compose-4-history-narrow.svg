@@ -3,23 +3,23 @@
 <desc id="c4n-d">Zoomed out, each party keeps a log in which every action is its own capsule: A's quote, order and payment; B's quote, acceptance and invoice. Each log's signed checkpoint, a root hash over its records, goes to a witness, which sees hashes only and never a record.</desc>
 <style>
   text{font-family:Inter,system-ui,-apple-system,'Segoe UI',Roboto,sans-serif;font-size:15px;fill:#0B0E14}
-  .hd{font-weight:600} .mu{fill:#5C6573;font-size:13px}
+  .hd{font-weight:600} .mu{fill:#2F3742;font-size:13px}
   .vb{font-family:'IBM Plex Mono',ui-monospace,Menlo,monospace;font-size:12px;font-weight:600;letter-spacing:.6px}
   .dg{font-family:'IBM Plex Mono',ui-monospace,Menlo,monospace;font-size:12px;fill:#0B0E14}
-  .g{fill:#0A7A5C} .b{fill:#0B0E14}
-  .box{fill:#FFFFFF;stroke:#8A919C;stroke-width:1.5}
-  .q{fill:#FFFFFF;stroke:#C9CCD2;stroke-width:1.2}
+  .g{fill:#07614A} .b{fill:#0B0E14}
+  .box{fill:#FFFFFF;stroke:#4A5361;stroke-width:1.5}
+  .q{fill:#FFFFFF;stroke:#6B7480;stroke-width:1.2}
   .half{fill:#E6F4EF;stroke:#0B8F6C;stroke-width:1.5}
-  .wait{fill:#FAFAF7;stroke:#8A919C;stroke-width:1.5;stroke-dasharray:6 5}
+  .wait{fill:#FAFAF7;stroke:#4A5361;stroke-width:1.5;stroke-dasharray:6 5}
   .wit{fill:#FFFFFF;stroke:#0B0E14;stroke-width:1.5}
-  .ln{stroke:#8A919C;stroke-width:1.5;fill:none}
+  .ln{stroke:#4A5361;stroke-width:1.5;fill:none}
   .lg{stroke:#0B8F6C;stroke-width:1.5;fill:none}
   .lb{stroke:#0B0E14;stroke-width:1.5;fill:none;stroke-dasharray:5 4}
   .node{fill:#E6F4EF;stroke:#0B8F6C;stroke-width:1.2}
   .pill{fill:#F4F4F0}
 </style>
 <defs>
-  <marker id="c4n-a" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" fill="#8A919C"/></marker>
+  <marker id="c4n-a" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" fill="#4A5361"/></marker>
   <marker id="c4n-g" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" fill="#0B8F6C"/></marker>
   <marker id="c4n-b" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" fill="#0B0E14"/></marker>
   <g id="c4n-lock"><rect x="-6" y="-2" width="12" height="9" rx="2" fill="#0B8F6C"/><path d="M-3.5 -2V-5a3.5 3.5 0 0 1 7 0V-2" fill="none" stroke="#0B8F6C" stroke-width="1.6"/></g>

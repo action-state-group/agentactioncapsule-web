@@ -93,16 +93,17 @@ def json_ld(meta: dict, body: str) -> str:
 
 # The site's one palette and type (brand draft 1), used by these pages and, through tools/build_docs.py, by every
 # chromed page. Ground #0B0E14, Capsule green #2BD4A4 (on dark), Deep green #0B8F6C (the mark and graphics on light).
-# Deep green is 4.07:1 on white, under AA for body text, so text in green uses its darker shade #0A7A5C (5.31:1).
+# Deep green is 4.07:1 on white, under AA for body text, so text in green uses its darker shade #07614A (7.4:1),
+# and grey text is #3A424E (10:1).
 PALETTE = """
   :root{
-    --ink:#0B0E14; --ink-2:#161B25; --paper:#FCFCFA; --paper-2:#F4F4F0;
-    --line:#E3E3DC; --line-2:#2A313F;
-    --muted:#5C6573; --muted-2:#6B7280;
+    --ink:#0B0E14; --ink-2:#161B25; --paper:#FFFFFF; --paper-2:#EEF1EA;
+    --line:#B4BAC1; --line-2:#2A313F;
+    --muted:#3A424E; --muted-2:#3A424E;
     --brand:#0B8F6C; --capsule:#2BD4A4;
-    --accent:#0A7A5C; --accent-soft:#E6F4EF;
-    --verify:#0A7A5C; --verify-soft:#E6F4EF;
-    --warn:#9A5B00; --warn-soft:#FBF1E1;
+    --accent:#07614A; --accent-soft:#D8EFE6;
+    --verify:#07614A; --verify-soft:#D8EFE6;
+    --warn:#7A4600; --warn-soft:#FBF1E1;
     --sans:'Inter',system-ui,-apple-system,'Segoe UI',sans-serif;
     --display:'Space Grotesk','Inter',system-ui,sans-serif;
     --mono:'IBM Plex Mono',ui-monospace,SFMono-Regular,Menlo,monospace;
@@ -181,9 +182,6 @@ PAGE_CSS = PALETTE + """
   .rows li{display:grid;grid-template-columns:minmax(150px,.9fr) minmax(0,2fr);gap:4px 20px;padding:11px 0;border-bottom:1px solid var(--line);font-size:15px;align-items:baseline}
   .rows li>:first-child{font-weight:600}
   .rows .muted{font-size:14px}
-  .answers{list-style:none;margin-top:12px;display:flex;flex-wrap:wrap;gap:8px}
-  .answers li{border-radius:999px;padding:6px 16px;font-size:15px;background:var(--paper-2);border:1px solid var(--line)}
-  .answers li.ok{background:var(--accent-soft);border-color:#B5E0D2;color:var(--accent);font-weight:600}
   .not{list-style:none;margin-top:14px;display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:6px 28px;max-width:860px}
   .not li{padding-left:22px;position:relative;font-size:15px}
   .not li::before{content:"\\2715";position:absolute;left:0;color:var(--muted-2);font-size:13px;top:1px}
@@ -193,13 +191,6 @@ PAGE_CSS = PALETTE + """
   pre.term{background:var(--ink);color:#E8ECF4;border-radius:12px;padding:16px 18px;overflow-x:auto;font-family:var(--mono);font-size:13px;line-height:1.65;margin:12px 0 0;white-space:pre}
   pre.term .ok{color:var(--capsule);font-weight:600} pre.term .c{color:#7E8AA0}
   pre.term code{background:none;border:0;padding:0;color:inherit;font-size:inherit;overflow-wrap:normal}
-  /* home only: the mark with the mascot beside it (brand draft 1: never in place of the mark, never under 48 px) */
-  .lockup{display:flex;align-items:flex-end;gap:22px;margin-bottom:22px}
-  .lockup .mark{width:96px;height:auto;margin-bottom:34px;flex-shrink:0}
-  .mascot{margin:0;display:flex;flex-direction:column;align-items:center}
-  .mascot svg{width:150px;height:auto;display:block}
-  .mascot figcaption{font-family:var(--mono);font-size:12px;color:var(--muted);margin-top:-6px}
-  @media (max-width:720px){.lockup .mark{width:72px;margin-bottom:26px}.mascot svg{width:112px}}
   /* home: the definition and the four-step sequence */
   .defs{display:grid;grid-template-columns:1fr 1fr;gap:18px;max-width:960px}
   .def{margin:0;padding:18px 20px;border-radius:12px;border:1px solid var(--line);background:#fff;font-size:17px;line-height:1.5}
@@ -269,10 +260,6 @@ HOME_CSS = """
   .home-hero .badges{margin-top:18px}
   .home-hero .badges li{background:#fff;font-size:12px}
   .home-hero .panel{padding:14px 14px 16px}
-  .home-hero .lockup{gap:16px;margin-bottom:10px}
-  .home-hero .lockup .mark{width:64px;margin-bottom:20px}
-  .home-hero .mascot svg{width:92px}
-  .home-hero .mascot figcaption{font-size:11.5px;margin-top:-4px}
   .kick{display:inline-block;font-size:13px;font-weight:600;color:var(--accent);background:var(--accent-soft);border:1px solid #B5E0D2;border-radius:999px;padding:3px 12px;margin-bottom:12px}
   section.part .eyebrow{font-family:var(--mono);font-size:12.5px;font-weight:600;letter-spacing:1.4px;text-transform:uppercase;color:var(--accent);margin-bottom:8px}
   section.part .lede{color:var(--muted);font-size:16.5px;max-width:76ch;margin-bottom:22px}
@@ -360,9 +347,6 @@ HOME_CSS = """
   .steps.from2{counter-reset:st 1}
   .steps.from2 .fig{height:100%;display:flex;flex-direction:column}
   .steps.from2 figcaption{order:-1;margin:0 0 10px;font-size:15px;font-weight:500;color:var(--ink);max-width:none}
-  .notes{list-style:none;display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:14px;margin-top:18px}
-  .notes li{background:var(--accent-soft);border-radius:12px;padding:14px 16px;font-size:14.5px;line-height:1.5}
-  .notes b{display:block}
 
   /* repositories, deployments, get involved */
   .repos{list-style:none;display:grid;grid-template-columns:repeat(6,minmax(0,1fr));gap:14px}
@@ -401,12 +385,89 @@ HOME_CSS = """
     .tabs{margin-bottom:8px} .tabs button{border-radius:999px;font-size:12.5px;padding:9px 13px}
     html.js .tpanel,.tpanel{border-radius:12px;padding:14px 12px}
     .tpanel pre.term{font-size:12px}
-    .verbs,.pkgs,.notes,.cards5,.contrib{grid-template-columns:minmax(0,1fr)}
+    .verbs,.pkgs,.cards5,.contrib{grid-template-columns:minmax(0,1fr)}
     .silos{gap:8px} .silos li{padding:11px 10px;font-size:14px} .silos span{padding:6px 8px}
     .repos li,.repos li:nth-child(-n+2){grid-column:1/-1}
     .digest{grid-template-columns:minmax(0,1fr);gap:8px}
     .digest .act{padding:14px} .digest pre{font-size:13px}
     .digest .arrow span{display:inline-block;transform:rotate(90deg);margin-right:10px;font-size:20px;vertical-align:-3px}
+  }
+  /* Contrast and rhythm (2026-12-15): white, black, tint and green bands in turn, so no divider lines.
+     The mascot stands on the hero figure and again on the closing band, facing the copy (brand draft 1: never in
+     place of the mark, which stays in the nav). */
+  .ev{color:#087A5B}
+  .home-hero{padding:52px 0 64px;border-bottom:0}
+  .home-hero .hero-grid{grid-template-columns:minmax(0,1fr) minmax(0,1.06fr);gap:26px 48px}
+  .headline{grid-column:1/-1}
+  .home-hero h1{font-size:clamp(32px,5.3vw,74px);line-height:1.02;letter-spacing:-.04em;max-width:none}
+  .home-hero h1 .ev{display:block}
+  .home-hero .sub{font-size:18.5px;color:#252C37;margin-top:0}
+  .home-hero .btn{font-size:17px;padding:14px 24px;border-width:2px}
+  .home-hero .badges li{border-color:#6B7480;font-weight:500}
+  .kick{border-color:var(--accent);font-size:14px}
+  .stage{position:relative}
+  .home-hero .panel{border:2px solid var(--accent);background:#EAF6F0;padding:18px}
+  .mascot{position:absolute;bottom:100%;right:20px;margin:0}
+  .mascot svg{display:block;width:230px;height:auto;margin-bottom:-12px}
+  .mascot figcaption{position:absolute;right:216px;bottom:10px;white-space:nowrap;font-family:var(--mono);font-size:13px;color:#252C37}
+  section.part{padding:76px 0;border-bottom:0}
+  section.part h2{font-size:clamp(28px,3.2vw,42px);letter-spacing:-.028em;line-height:1.1;margin-bottom:14px}
+  section.part .lede{font-size:18px}
+  section.part .eyebrow{font-size:13.5px}
+  #start{background:var(--ink);color:#fff}
+  #start .eyebrow,#start .ev{color:var(--capsule)}
+  section.part#start .lede,section.part#start .pkgnote{color:#D5DCE5}
+  #start .pkgs{margin:0} #start .pkgs li{border:0;color:var(--ink)}
+  #start .harness{margin-top:30px}
+  .tabs button{background:#2A3444;color:#E8ECF4}
+  .tabs button:hover{background:#3B475A;color:#fff}
+  .tabs button[aria-selected=true]{background:var(--capsule);color:var(--ink)}
+  .tpanel{background:#151B26;border:1px solid #3B475A}
+  .tpanel pre.term{background:var(--ink);border-color:#3B475A}
+  section.part .tpanel .st{color:#E8ECF4;font-size:15px}
+  section.part .tpanel .from{color:#C3CCD8}
+  .tk{background:#202A39;color:#E8ECF4} .hn a{border-color:#66758A}
+  .verbs{color:#E1E7EE}
+  #compose,#where{background:var(--paper-2)}
+  .def,.askers li,.silos li,.repo,.cards5 .card,figure.fig,.digest .act{border-width:1.5px}
+  .silos span{border-color:#B42318}
+  section.part .nojoin{font-size:17px;font-weight:600}
+  section.part .slot{margin:18px 0 0;max-width:none;background:var(--accent);color:#fff;border-radius:12px;padding:16px 20px;font-size:17px}
+  .repo .d,.cards5 .card{font-size:15.5px}
+  #how .wrap{display:grid;grid-template-columns:minmax(0,1.1fr) minmax(0,1fr);gap:16px 48px;align-items:start}
+  #how .wrap>*{grid-column:1;margin:0} #how .wrap>h2{grid-column:1/-1}
+  #how .wrap>.notcol{grid-column:2;grid-row:2/span 3;background:var(--ink);color:#fff;border-radius:16px;padding:28px 32px 32px}
+  section.part .notcol h3{font-size:24px;margin-bottom:8px}
+  .notcol .not{grid-template-columns:minmax(0,1fr);gap:13px} .notcol .not li{font-size:18px;padding-left:30px}
+  .notcol .not li::before{color:#FF8D7A;font-size:17px;font-weight:700}
+  section.part#faq{padding-bottom:0}
+  .faqgrid{display:grid;grid-template-columns:minmax(0,1.15fr) minmax(0,1fr);gap:56px}
+  .faqgrid>div{padding-bottom:76px}
+  .faqgrid aside{display:flex;flex-direction:column}
+  section.part .faqgrid aside h2{font-size:26px;letter-spacing:-.5px}
+  .perch{display:block;width:230px;height:auto;margin:auto 0 -1px;align-self:flex-end}
+  details.qa summary{font-size:18px}
+  #involved{background:var(--accent);color:#fff}
+  #involved .eyebrow{color:#8FF0D0} section.part#involved .lede{color:#fff}
+  .contrib a{border:0} .contrib span{color:#E1E7EE}
+  #involved a:focus-visible{outline-color:#fff}
+  #involved+footer,main:has(#involved)+footer{border-top:0}
+  @media(max-width:1000px){
+    .home-hero .hero-grid,#how .wrap,.faqgrid{grid-template-columns:minmax(0,1fr)}
+    #how .wrap>.notcol{grid-column:1;grid-row:auto}
+    .stage{max-width:680px;margin-top:150px}
+    .faqgrid{gap:0} .faqgrid>div{padding-bottom:32px}
+    .perch{margin-top:20px}
+  }
+  @media(max-width:640px){
+    .home-hero{padding:24px 0 36px}
+    .home-hero .ctas .btn{font-size:16px;padding:12px 18px}
+    .stage{margin-top:92px}
+    .home-hero .panel{padding:14px 12px}
+    .mascot{right:6px} .mascot svg{width:150px;margin-bottom:-8px} .mascot figcaption{right:146px;bottom:8px;font-size:12px}
+    section.part{padding:48px 0}
+    #how .wrap>.notcol{padding:22px 20px 24px}
+    .perch{width:160px}
   }
 """
 
