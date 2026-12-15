@@ -14,7 +14,7 @@ export default {
   witnesses: "Witness directory",
   implementations: "Implementations",
   conformance: "Conformance vectors",
-  quickstart: "Quickstart (capsule-emit)",
+  quickstart: "Quickstart (capsule-evidence)",
   "-- reference": { type: "separator", title: "Reference" },
   specifications: "Specifications",
   glossary: "Glossary",
