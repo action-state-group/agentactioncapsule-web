@@ -89,8 +89,6 @@ the page shows (verified, failed, incomplete, cannot-check, and not-a-bundle, wh
 
 ## Deploy to Cloud Run
 
-The team deploys its hosted services itself; no separate approval is needed.
-
 ```sh
 # from this directory:
 gcloud run deploy agentactioncapsule-site \
