@@ -69,14 +69,15 @@
       <div class="tpanel on" role="tabpanel" id="panel-skill" aria-labelledby="tab-skill">
         <h3 class="ph">Claude Code &middot; Codex</h3>
         <div class="tmain">
-          <p class="st"><b>1</b> Install capsulectl (needs the GitHub CLI): the latest release, checked against its SHA256SUMS</p>
-          <pre class="term" data-source="https://github.com/action-state-group/capsule-evidence/blob/74d928bce50504fcb08ff6b52643ed63caf68b4a/capsulectl/docs/RELEASING.md" data-adapted aria-label="Commands that install capsulectl"><code>R=action-state-group/capsule-evidence &amp;&amp;
-V=$(gh release list --repo $R --limit 1000 --exclude-drafts --exclude-pre-releases --json tagName \
-  --jq '[.[].tagName | select(startswith("capsulectl/v"))] | map(ltrimstr("capsulectl/v") | split(".") | map(tonumber)) | sort | last | "v" + join(".")') &amp;&amp;
-[ "$V" != v ] &amp;&amp; [ -n "$V" ] &amp;&amp;
+          <p class="st"><b>1</b> Install capsulectl: the latest release, checked against its SHA256SUMS</p>
+          <pre class="term" data-source="https://github.com/action-state-group/capsule-evidence/blob/74d928bce50504fcb08ff6b52643ed63caf68b4a/capsulectl/docs/RELEASING.md" data-adapted aria-label="Commands that install capsulectl"><code>R=https://github.com/action-state-group/capsule-evidence V= &amp;&amp;
+for t in $(git ls-remote --tags --refs $R 'capsulectl/v*' | sed 's#.*capsulectl/##' | grep -v -e - | sort -rV); do
+  curl -fsIL -o /dev/null "$R/releases/download/capsulectl%2F$t/SHA256SUMS" &amp;&amp; { V=$t; break; }
+done &amp;&amp; [ -n "$V" ] &amp;&amp;
 OS=$(uname -s | tr A-Z a-z) &amp;&amp;
 ARCH=$(uname -m | sed 's/x86_64/amd64/;s/aarch64/arm64/') &amp;&amp;
-gh release download "capsulectl/$V" --repo $R --pattern "capsulectl-$V-$OS-$ARCH" --pattern SHA256SUMS &amp;&amp;
+base=$R/releases/download/capsulectl%2F$V &amp;&amp;
+curl -fsSL -O "$base/capsulectl-$V-$OS-$ARCH" &amp;&amp; curl -fsSL -O "$base/SHA256SUMS" &amp;&amp;
 $(command -v shasum &gt;/dev/null &amp;&amp; echo shasum -a 256 || echo sha256sum) \
   --ignore-missing -c SHA256SUMS &amp;&amp;
   mkdir -p ~/.local/bin &amp;&amp;
