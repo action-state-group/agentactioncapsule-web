@@ -8,7 +8,7 @@ source path and sha256. The check fails if any of these hold:
 
   1. a served file's sha256 differs from its pin;
   2. a served file's $id is not https://agentactioncapsule.org/ followed by its own path;
-  3. a file under schemas/ has no pin, or a pin has no file;
+  3. a file under schemas/ or ucp/ has no pin, or a pin has no file;
   4. with --upstream: the file at the pinned repo and commit differs from the pin.
 
 Run:
@@ -34,7 +34,7 @@ import urllib.request
 
 ROOT = pathlib.Path(__file__).resolve().parent.parent
 PIN = ROOT / "data" / "schemas-pin.json"
-SERVED_DIR = ROOT / "schemas"
+SERVED_DIRS = [ROOT / "schemas", ROOT / "ucp"]
 ORIGIN = "https://agentactioncapsule.org/"
 
 
@@ -56,7 +56,7 @@ def check(upstream: bool, clones: dict[str, str]) -> list[str]:
     pins = json.loads(PIN.read_text(encoding="utf-8"))["files"]
     problems = []
     pinned_paths = {p["path"] for p in pins}
-    served_paths = {f.relative_to(ROOT).as_posix() for f in SERVED_DIR.rglob("*") if f.is_file()}
+    served_paths = {f.relative_to(ROOT).as_posix() for d in SERVED_DIRS for f in d.rglob("*") if f.is_file()}
     for path in sorted(served_paths - pinned_paths):
         problems.append(f"UNPINNED  {path}: served but not in {PIN.relative_to(ROOT)}")
     for path in sorted(pinned_paths - served_paths):
