@@ -1,6 +1,6 @@
 # SPDX-License-Identifier: Apache-2.0
 # Served JSON Schemas must be byte-identical to their pinned upstream files.
-# tools/check_schemas.py compares each file under schemas/ to data/schemas-pin.json and, with
+# tools/check_schemas.py compares each file under schemas/ and ucp/ to data/schemas-pin.json and, with
 # --upstream, fetches the file at its pinned repo and commit. Runs on pull_request (no secrets).
 name: schemas
 
