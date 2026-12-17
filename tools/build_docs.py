@@ -768,7 +768,7 @@ PAGES["verify-a-capsule"] = dict(
 
 <h2>Check a receipt or statement: the hosted verifier</h2>
 <p>The hosted verifier checks a single receipt or signed statement, not an Evidence Bundle. Paste a receipt or statement (and a key, if you want the signature checked) and read the verdict and reasons. It is stateless &mdash; nothing you submit is stored.</p>
-<div class="callout">Open <a class="ln" href="https://verify.agentactioncapsule.org">verify.agentactioncapsule.org</a>. The page runs the identical library you can install locally; for maximal privacy, verify locally instead.</div>
+<div class="callout">Open <a class="ln" href="https://verify.agentactioncapsule.org">verify.agentactioncapsule.org</a>. Action State Group runs it as a free community service. The page runs the identical library you can install locally; for maximal privacy, verify locally instead.</div>
 
 <h2>On the command line</h2>
 <pre class="code"><code>pip install capsule-evidence
