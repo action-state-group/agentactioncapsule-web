@@ -13,7 +13,8 @@
 <style>
   :root{--ink:#0B0E14;--paper:#FFFFFF;--line:#B4BAC1;--muted:#3A424E;--accent:#07614A;--mono:'IBM Plex Mono',ui-monospace,Menlo,monospace}
   *{margin:0;padding:0;box-sizing:border-box}
-  body{font-family:'Inter',system-ui,sans-serif;background:var(--paper);color:var(--ink);min-height:100vh;display:flex;align-items:center;justify-content:center;text-align:center;padding:32px}
+  body{font-family:'Inter',system-ui,sans-serif;background:var(--paper);color:var(--ink);min-height:100vh;display:flex;flex-direction:column}
+  main{flex:1;display:flex;align-items:center;justify-content:center;text-align:center;padding:32px}
   .glyph{display:block;width:60px;height:28px;margin:0 auto 22px}
   h1,h2{font-family:'Space Grotesk','Inter',system-ui,sans-serif;font-weight:700}
   .code{font-family:var(--mono);font-size:13px;letter-spacing:2px;text-transform:uppercase;color:var(--accent);margin-bottom:10px}
@@ -26,6 +27,9 @@
 </style>
 </head>
 <body>
+<!--chrome:banner--><div class="site-banner" role="region" aria-label="Site notice" style="background:#0B0E14;color:#FCFCFA;font-family:Inter,system-ui,sans-serif;font-size:14px;line-height:1.5;text-align:center;padding:9px 16px;margin:0"><strong style="font-weight:600">Post-quantum:</strong> Agent Action Capsule records are moving to ML-DSA signatures. <a href="/docs/post-quantum" style="color:#FCFCFA;font-weight:600;text-decoration:underline;text-underline-offset:3px">Read our position</a></div>
+<!--/chrome:banner-->
+<main>
   <div>
     <img class="glyph" src="/mark.svg" width="60" height="28" alt="">
     <div class="code">404 · not found</div>
@@ -38,5 +42,6 @@
       <a href="/docs/log.html">The public log</a>
     </div>
   </div>
+</main>
 </body>
 </html>
