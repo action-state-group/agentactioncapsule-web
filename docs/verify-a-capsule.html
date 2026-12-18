@@ -240,7 +240,7 @@
   </div>
   <div class="vb-out" id="vb-out" role="status" aria-live="polite" hidden></div>
 </div>
-<p><strong>What this checks.</strong> Each record&rsquo;s identity (its digest recomputed from its bytes), each record&rsquo;s producer signature against the key the record carries, the signed checkpoint, graph closure, interval coverage and per-record membership proofs, the disclosures overlay, and category coverage where the bundle carries what it needs (otherwise shown as withheld, not passed). A bundle that passes all of them is <em>verified</em>; one that fails any is <em>failed</em>; one where nothing failed but something could not be shown is <em>incomplete</em>. A row marked withheld (for example witness receipts, which this page cannot check without a witness directory) is named at the top of the result and was not checked; on its own it does not make a bundle incomplete.</p>
+<p><strong>What this checks.</strong> Each record&rsquo;s identity (its digest recomputed from its bytes), each record&rsquo;s producer signature against the key the record carries, the signed checkpoint, graph closure, interval coverage and per-record membership proofs, the disclosures overlay, and category coverage where the bundle carries what it needs (otherwise shown as withheld, not passed). A bundle that passes all of them is <em>verified</em>; one that fails any is <em>failed</em>; one where nothing failed but something could not be shown is <em>incomplete</em>. Witness receipts, the parent-log witness and category coverage can be marked withheld without making a bundle incomplete. Any other withheld row makes it incomplete. Withheld rows are named at the top of the result.</p>
 <p><strong>What it does not check.</strong> That the signing key belongs to anyone you trust: this page does not know your pinned key, so use <code>capsulectl verify</code> with a profile for that. Bound original artifacts, which are not in the bundle. Witness receipts against trusted witness keys: this page supplies no witness directory, so no witness is trusted (a malformed receipt still fails the bundle). And whether what the records say is true or the agent did the right thing.</p>
 <p><strong>When this browser cannot check signatures.</strong> Signature checking needs Ed25519 from the browser&rsquo;s own crypto, which is available only on secure pages (https) in a current browser. Where it is missing &mdash; a page opened from a file, or an in-app viewer on a phone &mdash; the result is <em>Can&rsquo;t check signatures in this browser</em>, never <em>failed</em>. The bundle may be fine; this page just cannot tell.</p>
 
@@ -383,10 +383,18 @@ function show(state, result) {
   let [title, body] = COPY[state];
   const cls = state === "not-an-evidence-bundle" ? "not-a-bundle" : state;
   // Name every withheld row in the banner itself, so a green or amber state never reads as every check ran.
-  const withheld = result && result.claims ? result.claims.concat(result.beside || []).filter((c) => c.status === "withheld").map((c) => esc(LABEL[c.name] || LABEL2[c.name] || c.name) + (c.findings.includes("witness_receipt_absent") ? " (this bundle has none, and this page cannot check them without a witness directory)" : "")) : [];
-  if (withheld.length) {
-    body = "<strong>Withheld, not checked: " + withheld.join(", ") + ".</strong> " + body;
-    if (state === "verified") title = "Verified, but some checks were withheld";
+  const rows = result && result.claims ? result.claims.concat(result.beside || []).filter((c) => c.status === "withheld") : [];
+  if (rows.length) {
+    const label = (c) => esc(LABEL[c.name] || LABEL2[c.name] || c.name);
+    const leads = [];
+    const w = rows.find((c) => c.name === "witnesses");
+    if (w) leads.push(w.findings.includes("witness_receipt_absent")
+      ? "No outside witness has vouched for this log: the bundle carries no witness receipt."
+      : "A witness receipt came with this log, but this page could not check it. A bad receipt would look the same here. To check it, use <code>capsulectl verify --bundle</code> with <code>--witness-directory</code>.");
+    const rest = rows.filter((c) => c !== w);
+    if (rest.length) leads.push("Not shown to hold: " + rest.map(label).join(", ") + ".");
+    body = "<strong>" + leads.join(" ") + "</strong> " + body.replace(" Rows marked withheld were not checked.", "");
+    if (state === "verified") title += ". Not checked: " + rows.map(label).join(", ");
   }
   let html = '<div class="vb-state ' + cls + '"><h3>' + title + "</h3><p>" + body + "</p>";
   if (result && result.claims) {

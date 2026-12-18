@@ -27,34 +27,39 @@ async function banner(input, src = script) {
   return { cls: m[1], title: m[2], body: m[3], out };
 }
 
-test("a good receipt bundle without the witness directory names the withheld witness row", async () => {
+const NO_RECEIPT = "No outside witness has vouched for this log: the bundle carries no witness receipt.";
+const HAS_RECEIPT = /^<strong>A witness receipt came with this log, but this page could not check it\. A bad receipt would look the same here\. To check it, use <code>capsulectl verify --bundle<\/code> with <code>--witness-directory<\/code>\.<\/strong> /;
+
+test("a bundle with no witness receipt says no outside witness vouched, and the title lists what was not checked", async () => {
   const b = await banner(fx("strict-valid-bundle.json"));
   assert.equal(b.cls, "verified");
-  assert.match(b.title, /withheld/i);
-  assert.match(b.body, /^<strong>Withheld, not checked: [^<]*Witness receipts \(this bundle has none, and this page cannot check them without a witness directory\)/);
-  assert.doesNotMatch(b.body, /Every strict check passed/);
+  assert.equal(b.title, "Verified: intact, and signed by the keys it carries. Not checked: Witness receipts");
+  assert.ok(b.body.startsWith(`<strong>${NO_RECEIPT}</strong> Every check that ran passed, and each record`));
+  assert.doesNotMatch(b.body, /Every strict check passed|Rows marked withheld/);
 });
 
-test("a bundle carrying a good witness receipt, checked without the witness directory, names Witness receipts as withheld", async () => {
+test("a bundle carrying a good witness receipt, checked without the witness directory, says it could not be checked", async () => {
   const c = witnessCases.find((x) => x.id === "pos-witness-cll");
   const b = await banner(JSON.stringify(c.bundle));
   assert.equal(b.cls, "verified");
-  assert.match(b.body, /^<strong>Withheld, not checked: Witness receipts\./);
-  assert.doesNotMatch(b.body, /this bundle has none/);
+  assert.match(b.body, HAS_RECEIPT);
+  assert.match(b.title, /Not checked: Witness receipts/);
+  assert.doesNotMatch(b.body, /no witness receipt/);
 });
 
-test("the bad-signature -19 receipt bundle shows withheld in the banner, not a plain green pass", async () => {
+test("the bad-signature -19 receipt looks like a good one on this page, and the banner says so", async () => {
   const c = witnessCases.find((x) => x.id === "neg-witness-cll-alg-19-bad-signature");
   const b = await banner(JSON.stringify(c.bundle));
-  assert.match(b.title + b.body, /withheld/i);
+  assert.equal(b.cls, "verified");
+  assert.match(b.body, HAS_RECEIPT);
   assert.doesNotMatch(b.body, /Every strict check passed/);
-  assert.match(b.body, /Witness receipts/);
 });
 
-test("an incomplete bundle names all its withheld rows in the banner", async () => {
+test("an incomplete bundle says which rows are not shown to hold, and keeps its Incomplete title", async () => {
   const b = await banner(fx("strict-incomplete-unsigned-record.json"));
   assert.equal(b.cls, "incomplete");
-  assert.match(b.body, /^<strong>Withheld, not checked: [^<]*Producer signatures[^<]*Witness receipts/);
+  assert.equal(b.title, "Incomplete");
+  assert.match(b.body, /^<strong>No outside witness has vouched[^<]*Not shown to hold: Producer signatures\.<\/strong> /);
 });
 
 test("a failed bundle with a withheld row names it in the banner", async () => {
@@ -62,7 +67,8 @@ test("a failed bundle with a withheld row names it in the banner", async () => {
   bundle.records[0].signature = "00";
   const b = await banner(JSON.stringify(bundle));
   assert.equal(b.cls, "failed");
-  assert.match(b.body, /^<strong>Withheld, not checked: [^<]*Witness receipts/);
+  assert.equal(b.title, "Failed");
+  assert.ok(b.body.startsWith(`<strong>${NO_RECEIPT}</strong> At least one check failed`));
 });
 
 test("a bundle with no withheld row keeps the plain banner", async () => {
