@@ -72,12 +72,17 @@ test("a failed bundle with a withheld row names it in the banner", async () => {
   assert.ok(b.body.endsWith(`<strong>${NO_RECEIPT}</strong>`));
 });
 
-test("a receipt that cannot be read fails the bundle, while a well-formed bad-signature one is only not checked", async () => {
+test("without a witness directory the page does not look inside a receipt: only a missing, empty or non-base64 one fails", async () => {
   const c = witnessCases.find((x) => x.id === "pos-witness-cll");
-  const bundle = JSON.parse(JSON.stringify(c.bundle));
-  bundle.checkpoint.witnesses[0].receipt_b64 = "aGVsbG8";
-  const unreadable = await banner(JSON.stringify(bundle));
-  assert.equal(unreadable.cls, "failed");
+  const withReceipt = async (v) => {
+    const bundle = JSON.parse(JSON.stringify(c.bundle));
+    if (v === undefined) delete bundle.checkpoint.witnesses[0].receipt_b64;
+    else bundle.checkpoint.witnesses[0].receipt_b64 = v;
+    return banner(JSON.stringify(bundle));
+  };
+  for (const v of [undefined, "", "!!!notbase64"]) assert.equal((await withReceipt(v)).cls, "failed", `receipt ${JSON.stringify(v)} fails`);
+  // base64 of "hello" is not a receipt at all, yet it reads as unverifiable, like a bad signature does.
+  assert.equal((await withReceipt("aGVsbG8=")).cls, "verified");
   const bad = await banner(JSON.stringify(witnessCases.find((x) => x.id === "neg-witness-cll-alg-19-bad-signature").bundle));
   assert.equal(bad.cls, "verified");
 });
