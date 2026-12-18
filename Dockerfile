@@ -7,11 +7,13 @@ RUN npm ci --no-audit --no-fund
 # data/ holds the Datatracker snapshot, specifications and witness directory the docs tables read
 COPY data/ /src/data/
 # pages served outside the docs build: the docs build reads them for their markdown twin and
-# sitemap entry (their rel=canonical)
+# sitemap entry (their rel=canonical); fragments/ holds the site-wide banner, which the docs build
+# renders and checks on every one of these pages and on 404.html
 COPY docs/verify-a-capsule.html /src/docs/verify-a-capsule.html
-COPY index.html how-it-works.html why.html attacks.html specs.html ip.html /src/
+COPY index.html how-it-works.html why.html attacks.html specs.html ip.html 404.html /src/
 COPY extensions/ /src/extensions/
 COPY profiles/ /src/profiles/
+COPY fragments/ /src/fragments/
 COPY docs-site/ ./
 RUN npm run build && node scripts/check-site.mjs --no-git
 
