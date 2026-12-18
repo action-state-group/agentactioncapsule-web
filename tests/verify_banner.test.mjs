@@ -31,7 +31,7 @@ test("a good receipt bundle without the witness directory names the withheld wit
   const b = await banner(fx("strict-valid-bundle.json"));
   assert.equal(b.cls, "verified");
   assert.match(b.title, /withheld/i);
-  assert.match(b.body, /^<strong>Withheld, not checked: [^<]*Witness receipts/);
+  assert.match(b.body, /^<strong>Withheld, not checked: [^<]*Witness receipts \(this bundle has none, and this page cannot check them without a witness directory\)/);
   assert.doesNotMatch(b.body, /Every strict check passed/);
 });
 
@@ -39,7 +39,8 @@ test("a bundle carrying a good witness receipt, checked without the witness dire
   const c = witnessCases.find((x) => x.id === "pos-witness-cll");
   const b = await banner(JSON.stringify(c.bundle));
   assert.equal(b.cls, "verified");
-  assert.match(b.body, /^<strong>Withheld, not checked: [^<]*Witness receipts/);
+  assert.match(b.body, /^<strong>Withheld, not checked: Witness receipts\./);
+  assert.doesNotMatch(b.body, /this bundle has none/);
 });
 
 test("the bad-signature -19 receipt bundle shows withheld in the banner, not a plain green pass", async () => {

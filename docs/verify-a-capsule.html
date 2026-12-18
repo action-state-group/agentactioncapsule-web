@@ -383,7 +383,7 @@ function show(state, result) {
   let [title, body] = COPY[state];
   const cls = state === "not-an-evidence-bundle" ? "not-a-bundle" : state;
   // Name every withheld row in the banner itself, so a green or amber state never reads as every check ran.
-  const withheld = result && result.claims ? result.claims.concat(result.beside || []).filter((c) => c.status === "withheld").map((c) => esc(LABEL[c.name] || LABEL2[c.name] || c.name)) : [];
+  const withheld = result && result.claims ? result.claims.concat(result.beside || []).filter((c) => c.status === "withheld").map((c) => esc(LABEL[c.name] || LABEL2[c.name] || c.name) + (c.findings.includes("witness_receipt_absent") ? " (this bundle has none, and this page cannot check them without a witness directory)" : "")) : [];
   if (withheld.length) {
     body = "<strong>Withheld, not checked: " + withheld.join(", ") + ".</strong> " + body;
     if (state === "verified") title = "Verified, but some checks were withheld";
