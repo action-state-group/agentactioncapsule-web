@@ -68,7 +68,8 @@ test("a failed bundle with a withheld row names it in the banner", async () => {
   const b = await banner(JSON.stringify(bundle));
   assert.equal(b.cls, "failed");
   assert.equal(b.title, "Failed");
-  assert.ok(b.body.startsWith(`<strong>${NO_RECEIPT}</strong> At least one check failed`));
+  assert.ok(b.body.startsWith("At least one check failed"), "the failure comes first");
+  assert.ok(b.body.endsWith(`<strong>${NO_RECEIPT}</strong>`));
 });
 
 test("a bundle with no withheld row keeps the plain banner", async () => {

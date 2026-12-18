@@ -393,7 +393,10 @@ function show(state, result) {
       : "A witness receipt came with this log, but this page could not check it. A bad receipt would look the same here. To check it, use <code>capsulectl verify --bundle</code> with <code>--witness-directory</code>.");
     const rest = rows.filter((c) => c !== w);
     if (rest.length) leads.push("Not shown to hold: " + rest.map(label).join(", ") + ".");
-    body = "<strong>" + leads.join(" ") + "</strong> " + body.replace(" Rows marked withheld were not checked.", "");
+    const lead = "<strong>" + leads.join(" ") + "</strong>";
+    body = body.replace(" Rows marked withheld were not checked.", "");
+    // A failed bundle leads with the failure, which is what the reader must act on.
+    body = state === "failed" ? body + " " + lead : lead + " " + body;
     if (state === "verified") title += ". Not checked: " + rows.map(label).join(", ");
   }
   let html = '<div class="vb-state ' + cls + '"><h3>' + title + "</h3><p>" + body + "</p>";
