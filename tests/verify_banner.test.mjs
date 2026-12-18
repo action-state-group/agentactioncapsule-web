@@ -72,6 +72,16 @@ test("a failed bundle with a withheld row names it in the banner", async () => {
   assert.ok(b.body.endsWith(`<strong>${NO_RECEIPT}</strong>`));
 });
 
+test("a receipt that cannot be read fails the bundle, while a well-formed bad-signature one is only not checked", async () => {
+  const c = witnessCases.find((x) => x.id === "pos-witness-cll");
+  const bundle = JSON.parse(JSON.stringify(c.bundle));
+  bundle.checkpoint.witnesses[0].receipt_b64 = "aGVsbG8";
+  const unreadable = await banner(JSON.stringify(bundle));
+  assert.equal(unreadable.cls, "failed");
+  const bad = await banner(JSON.stringify(witnessCases.find((x) => x.id === "neg-witness-cll-alg-19-bad-signature").bundle));
+  assert.equal(bad.cls, "verified");
+});
+
 test("a bundle with no withheld row keeps the plain banner", async () => {
   // Same page script with a stub verifier that reports every row as passed.
   const stubbed = script.replace(
