@@ -660,7 +660,7 @@ const LABEL = {
 };
 const COPY = {
   verified: ["Verified: intact, and signed by the keys it carries",
-    "Every strict check passed, and each record’s producer signature holds under the key the record carries. That shows the records and the checkpoint are unchanged since they were signed. Whether those keys belong to who you expect is not checked here; use <code>capsulectl verify</code> with a pinned key. It does not cover any countersignatures or producer self-reports in the bundle, and it does not show that the agent did the right thing. Rows marked withheld were not checked."],
+    "Every check that ran passed, and each record’s producer signature holds under the key the record carries. That shows the records and the checkpoint are unchanged since they were signed. Whether those keys belong to who you expect is not checked here; use <code>capsulectl verify</code> with a pinned key. It does not cover any countersignatures or producer self-reports in the bundle, and it does not show that the agent did the right thing. Rows marked withheld were not checked."],
   failed: ["Failed",
     "At least one check failed: something in the bundle does not match what it claims. The rows below name what failed. Do not rely on it."],
   incomplete: ["Incomplete",
@@ -674,8 +674,14 @@ const COPY = {
 const LABEL2 = { witnesses: "Witness receipts", parent_witness: "Parent-log witness", category_coverage: "Category coverage" };
 const esc = (v) => String(v).replace(/[&<>"']/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
 function show(state, result) {
-  const [title, body] = COPY[state];
+  let [title, body] = COPY[state];
   const cls = state === "not-an-evidence-bundle" ? "not-a-bundle" : state;
+  // Name every withheld row in the banner itself, so a green or amber state never reads as every check ran.
+  const withheld = result && result.claims ? result.claims.concat(result.beside || []).filter((c) => c.status === "withheld").map((c) => esc(LABEL[c.name] || LABEL2[c.name] || c.name)) : [];
+  if (withheld.length) {
+    body = "<strong>Withheld, not checked: " + withheld.join(", ") + ".</strong> " + body;
+    if (state === "verified") title = "Verified, but some checks were withheld";
+  }
   let html = '<div class="vb-state ' + cls + '"><h3>' + title + "</h3><p>" + body + "</p>";
   if (result && result.claims) {
     html += '<table class="vb-claims"><thead><tr><th>Check</th><th>Result</th><th>Findings</th></tr></thead><tbody>';
