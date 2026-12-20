@@ -1,0 +1,41 @@
+---
+title: "Post-quantum position"
+description: "Agent Action Capsule records are moving to post-quantum signatures: ML-DSA-65 as the draft's default, ML-DSA-87 with SHA-384 for CNSA 2.0, and re-anchoring for records sealed under Ed25519."
+---
+
+# Post-quantum position
+
+<p className="lede">Agent Action Capsule records must stay checkable for years. NIST will deprecate quantum-vulnerable signature algorithms, EdDSA among them, after 2030 and disallow them after 2035. So the record format is moving to post-quantum signatures now, rather than waiting for a break.</p>
+
+## The plan [#plan]
+
+The changes are in revision -07 of the Agent Action Capsule Internet-Draft, [posted to the IETF Datatracker](https://datatracker.ietf.org/doc/draft-mih-scitt-agent-action-capsule/07/) on 20 December 2026. Its source is in the [agent-action-capsule repository](https://github.com/action-state-group/agent-action-capsule/blob/c661ceb73aad1e9d5bf9336a8268850247e02c42/spec/draft-mih-scitt-agent-action-capsule-07.md).
+
+1. **Three signature algorithms.** A verifier must implement Ed25519 (COSE algorithm -8), ML-DSA-65 (-49) and ML-DSA-87 (-50) (FIPS 204, RFC 9964). A signer should use ML-DSA-65 for a new signing key. ML-DSA-65 is the draft's choice of default, a balance of signature size against security category; no other body is claimed to recommend it.
+2. **A CNSA 2.0 profile.** A deployment that follows NSA's CNSA 2.0, which specifies ML-DSA-87 for signatures and SHA-384 or SHA-512 for hashing, signs with ML-DSA-87 and identifies its key by a SHA-384 thumbprint. A verifier needs no configuration to accept a profile envelope: the length of the key identifier selects the thumbprint hash, and the envelope's content type selects the Capsule ID's.
+3. **Digests under the profile are SHA-384.** A Capsule under the CNSA 2.0 profile declares `digest_alg: "SHA-384"`, and its Capsule ID and every JSON digest it carries, the committed payload digests included, are SHA-384. SHA-256 stays the default: a Capsule without the declaration is a SHA-256 Capsule, and every SHA-256 Capsule valid under an earlier revision verifies unchanged. A verifier that does not implement the profile rejects a SHA-384 Capsule rather than reading it as a SHA-256 one.
+4. **Old records are extended by re-anchoring.** Signing new records with ML-DSA does not reach records or receipts already sealed under Ed25519. An anchored record whose receipt rests on a quantum-vulnerable algorithm should be re-anchored before the end of 2030, by a Re-anchor Statement whose own receipt is signed with ML-DSA. The draft's "Cross-algorithm re-anchoring" section defines the format.
+5. **What the record format does not control.** Some objects a record carries come from other protocols and keep their own signatures. For example, the [Nostr mailbox binding](https://github.com/action-state-group/agent-action-capsule/blob/c661ceb73aad1e9d5bf9336a8268850247e02c42/spec/bindings/nostr-mailbox-v0.md) uses secp256k1 keys. Evidence that needs a long life is anchored in a SCITT receipt, which re-anchoring can carry forward.
+
+## Why these choices [#why]
+
+- NIST IR 8547 deprecates quantum-vulnerable digital signature algorithms, EdDSA among them, after 2030 and disallows them under NIST standards after 2035.
+- NSA's CNSA 2.0 specifies ML-DSA-87 for signatures and SHA-384 or SHA-512 for hashing.
+- The draft takes its algorithms from the IANA COSE Algorithms registry and defines none of its own, so it rides on SCITT (RFC 9943) and COSE Receipts (RFC 9942) as they are.
+
+## Cost [#cost]
+
+The cost is size. An ML-DSA-65 signature is 3,309 bytes and an ML-DSA-87 signature is 4,627 bytes, compared with 64 bytes for Ed25519. An ML-DSA public key (1,952 or 2,592 bytes) is not carried in the record: the record names it by thumbprint, and the verifier is given the candidate keys.
+
+## Status [#status]
+
+Revision -07 is posted, and the repository has a conformance vector set at [vectors/pq-mldsa](https://github.com/action-state-group/agent-action-capsule/tree/c661ceb73aad1e9d5bf9336a8268850247e02c42/vectors/pq-mldsa) that covers the three algorithms, the CNSA 2.0 profile and a re-anchor chain from an Ed25519 receipt to an ML-DSA one. The repository's [changelog](https://github.com/action-state-group/agent-action-capsule/blob/c661ceb73aad1e9d5bf9336a8268850247e02c42/CHANGELOG.md) records which verifiers check ML-DSA signatures. This page changes as each part ships.
+
+## Sources [#sources]
+
+- FIPS 204: [csrc.nist.gov/pubs/fips/204/final](https://csrc.nist.gov/pubs/fips/204/final)
+- NIST IR 8547: [doi.org/10.6028/NIST.IR.8547](https://doi.org/10.6028/NIST.IR.8547)
+- RFC 9964 (ML-DSA in JOSE and COSE): [rfc-editor.org/rfc/rfc9964](https://www.rfc-editor.org/rfc/rfc9964)
+- RFC 9943 (SCITT architecture): [rfc-editor.org/rfc/rfc9943](https://www.rfc-editor.org/rfc/rfc9943)
+- RFC 9942 (COSE Receipts): [rfc-editor.org/rfc/rfc9942](https://www.rfc-editor.org/rfc/rfc9942)
+- CNSA 2.0 FAQ: [media.defense.gov](https://media.defense.gov/2022/Sep/07/2003071836/-1/-1/0/CSI_CNSA_2.0_FAQ_.PDF)
