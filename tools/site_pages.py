@@ -469,6 +469,23 @@ HOME_CSS = """
     #how .wrap>.notcol{padding:22px 20px 24px}
     .perch{width:160px}
   }
+  /* Hill-climb turn 1 (2026-12-20): the problem stated in the first screen, above the fix (aaif/project-proposals#80,
+     Project Description), and every control at least 44 px on a phone. */
+  .home-hero .prob{font-size:18.5px;line-height:1.5;color:var(--ink);max-width:52ch;margin:0 0 14px;padding:0 0 14px;border-bottom:1.5px solid var(--line)}
+  .home-hero .lbl{display:block;font-family:var(--mono);font-size:12.5px;font-weight:600;letter-spacing:1.2px;text-transform:uppercase;margin-bottom:4px}
+  .home-hero .prob .lbl{color:#B42318}
+  .home-hero .sub .lbl{color:var(--accent)}
+  .tabs button{min-height:44px}
+  @media(max-width:640px){
+    .kick{font-size:12px;padding:3px 10px}
+    .home-hero .prob,.home-hero .sub{font-size:17px}
+    .pkgs a{display:flex;align-items:center;min-height:44px;margin:-6px 0 0}
+    section.part .tpanel .st{padding-right:76px;margin-bottom:12px}
+    .cp button{top:-50px;min-height:44px;min-width:60px}
+    .hn{gap:8px}
+    .hn a{display:flex;align-items:center;min-height:44px;padding:0 14px;font-size:13.5px}
+    .cards5 .card>a{display:flex;align-items:center;min-height:44px;margin:-10px 0 0}
+  }
 """
 
 HEAD = """<!DOCTYPE html>
