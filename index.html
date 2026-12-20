@@ -408,6 +408,39 @@
     .hn a{display:flex;align-items:center;min-height:44px;padding:0 14px;font-size:13.5px}
     .cards5 .card>a{display:flex;align-items:center;min-height:44px;margin:-10px 0 0}
   }
+  /* Hill-climb turn 2 (2026-12-20): a three-step start (install, seal, verify) ahead of the harness tabs; a visible
+     path for AI agents (llms.txt, this page as Markdown, the skill); six repositories (aaif/project-proposals#80). */
+  .vh{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap}
+  .home-hero .agents{display:flex;flex-wrap:wrap;align-items:center;gap:8px;margin:16px 0 0;max-width:none}
+  .home-hero .agents .lbl{width:100%;color:var(--muted);margin:0}
+  .agents a{display:inline-flex;align-items:center;min-height:36px;padding:0 12px;font-family:var(--mono);font-size:13px;font-weight:600;color:var(--accent);background:var(--accent-soft);border:1.5px solid var(--accent);border-radius:8px;text-decoration:none}
+  .agents a:hover{background:#C5E8DA}
+  .three{list-style:none;display:grid;grid-template-columns:minmax(0,1fr);gap:18px;margin-top:6px}
+  .three>li{position:relative;background:#151B26;border:1px solid #3B475A;border-radius:14px;padding:18px 20px;display:flex;flex-direction:column;gap:12px;min-width:0}
+  .three>li+li::before{content:"";position:absolute;left:33px;top:-19px;width:2px;height:18px;background:var(--capsule)}
+  section.part .three h3{font-size:19px;color:#fff;margin:0;display:flex;align-items:center;gap:10px}
+  .three h3 b{display:inline-grid;place-items:center;width:28px;height:28px;font-family:var(--mono);font-size:14px;color:var(--ink);background:var(--capsule);border-radius:7px}
+  #start .three .pkgs{margin:0}
+  #start .three .pkgs code{overflow-wrap:anywhere}
+  section.part .three .pkgnote,section.part .three .from{font-size:13.5px;color:#C3CCD8;margin:0;max-width:none}
+  .three .from code{background:#0B0E14;border-color:#3B475A;color:#E8ECF4}
+  .three .from a.ln{color:var(--capsule)}
+  .three pre.term{margin:0;background:var(--ink);border:1px solid #3B475A;border-radius:10px;padding:12px 14px;font-size:12px;line-height:1.6}
+  .three .cp button{top:-38px}
+  .three .s3 pre.term{white-space:pre-wrap;overflow-wrap:anywhere}
+  section.part .orh{font-size:20px;color:#fff;margin:40px 0 14px}
+  #start .harness{margin-top:0}
+  .repos li,.repos li:nth-child(-n+2){grid-column:span 2}
+  @media(max-width:1000px){
+    .repos li,.repos li:nth-child(-n+2){grid-column:span 3}
+  }
+  @media(max-width:640px){
+    .agents a{min-height:44px}
+    .three>li{padding:14px 12px}
+    .three>li+li::before{left:25px}
+    .three .cp button{top:-50px}
+    .repos li,.repos li:nth-child(-n+2){grid-column:1/-1}
+  }
 </style>
 <script type="application/ld+json">
 {
@@ -521,6 +554,18 @@
     "name": "Agent Action Capsule",
     "url": "https://agentactioncapsule.org/"
    }
+  },
+  {
+   "@type": "SoftwareSourceCode",
+   "name": "capsule-anchor",
+   "codeRepository": "https://github.com/action-state-group/capsule-anchor",
+   "license": "https://spdx.org/licenses/Apache-2.0.html",
+   "description": "Agent Action Capsule: VERIFY (a deployable SCITT Transparency Service that witnesses checkpoints).",
+   "isPartOf": {
+    "@type": "CreativeWork",
+    "name": "Agent Action Capsule",
+    "url": "https://agentactioncapsule.org/"
+   }
   }
  ]
 }
@@ -623,10 +668,11 @@
     <h1>Agent logs are claims. <span class="ev">Capsules are evidence.</span></h1>
     </div>
     <div class="hero-copy">
-    <p class="prob"><span class="lbl">The problem</span> Agents now act, and increasingly pay, across company lines. Each party logs what happened in its own format, so when two agents disagree about an action, neither side can check the other&rsquo;s record.</p>
-    <p class="sub"><span class="lbl">The fix</span> An open protocol and libraries for agents at different companies to ask each other for records of an action, and check them offline, without trusting the sender or a platform in the middle.</p>
+    <p class="prob"><span class="lbl">The problem<span class="vh">:</span></span> Agents now act, and increasingly pay, across company lines. Each party logs what happened in its own format, so when two agents disagree about an action, neither side can check the other&rsquo;s record.</p>
+    <p class="sub"><span class="lbl">The fix<span class="vh">:</span></span> An open protocol and libraries for agents at different companies to ask each other for records of an action, and check them offline, without trusting the sender or a platform in the middle.</p>
     <div class="ctas"><a class="btn p" href="#start">Get started &darr;</a><a class="btn s" href="/specs">Read the specs</a></div>
     <ul class="badges" aria-label="Project facts"><li>Python &middot; TypeScript &middot; Go &middot; Rust</li><li>Individual IETF drafts</li><li>Test vectors</li><li>Apache-2.0 / BSD-3-Clause</li></ul>
+    <p class="agents" id="agents"><span class="lbl">For AI agents<span class="vh">:</span></span> <a href="/llms.txt">llms.txt</a> <a href="/index.md">This page as Markdown</a> <a href="https://github.com/action-state-group/capsule-evidence/blob/74d928bce50504fcb08ff6b52643ed63caf68b4a/capsulectl/skills/capsulectl/SKILL.md">The capsulectl skill</a></p>
     </div>
     <div class="stage">
       <figure class="mascot"><svg class="bird" viewBox="0 0 220 170" width="176" height="136" role="img" aria-label="A secretary bird whose body is the capsule, with the check on its green half, walking left">
@@ -672,20 +718,49 @@
     <p class="eyebrow">Getting started</p>
     <h2>Teach your agent new <span class="ev">(evidence)</span> tricks</h2>
     <p class="lede">Pick your harness. The skill gives your agent the four verbs, an adapter seals its tool calls as they happen, and anyone can check the records offline.</p>
-    <ul class="pkgs" aria-label="The library, by language">
-      <li><a href="https://pypi.org/project/capsule-evidence/">Python</a><code>pip install capsule-evidence</code></li>
-      <li><a href="https://www.npmjs.com/package/@action-state-group/capsule-evidence">TypeScript</a><code>npm i @action-state-group/capsule-evidence</code></li>
-      <li><a href="https://crates.io/crates/capsule-evidence">Rust</a><code>cargo add capsule-evidence</code></li>
-      <li><a href="https://pkg.go.dev/github.com/action-state-group/capsule-evidence/go">Go</a><code>go get github.com/action-state-group/capsule-evidence/go</code></li>
-    </ul>
-    <p class="pkgnote">One library, four languages: it was renamed from capsule-emit. The old packages still install, but get no new releases.</p>
+    <ol class="three" aria-label="Three steps: install, seal, verify">
+      <li class="s1">
+        <h3><b>1</b> Install</h3>
+        <ul class="pkgs" aria-label="The library, by language">
+          <li><a href="https://pypi.org/project/capsule-evidence/">Python</a><code>pip install capsule-evidence</code></li>
+          <li><a href="https://www.npmjs.com/package/@action-state-group/capsule-evidence">TypeScript</a><code>npm i @action-state-group/capsule-evidence</code></li>
+          <li><a href="https://crates.io/crates/capsule-evidence">Rust</a><code>cargo add capsule-evidence</code></li>
+          <li><a href="https://pkg.go.dev/github.com/action-state-group/capsule-evidence/go">Go</a><code>go get github.com/action-state-group/capsule-evidence/go</code></li>
+        </ul>
+        <p class="pkgnote">Renamed from capsule-emit; the old packages get no new releases.</p>
+      </li>
+      <li class="s2">
+        <h3><b>2</b> Seal one action</h3>
+        <pre class="term" data-source="https://github.com/action-state-group/capsule-evidence/blob/c7d9af76fb328e99150a4cfdb7ec52f67af552e6/README.md" aria-label="Python example that seals one action"><code>from capsule_evidence import seal
+
+result = {"po_id": "PO-7781"}            # whatever your action returned
+
+capsule = seal(
+    {"vendor": "Frobozz Supply", "total": "1240.19"},   # payload: any JSON-serializable value (quantities are strings, not floats)
+    action="write_order",
+    operator="acme-co",                  # the accountable tenant
+    developer="po-agent@v1",             # the agent identity + version
+    agent_output=result,
+    model={"provider": "anthropic", "model_id": "claude-sonnet-4-6"},
+    verdict="executed",                  # executed | confirmed | denied | blocked
+    effect={"type": "write_order", "status": "dispatched"},
+)
+print(capsule.capsule_id, capsule.signature)   # sealed and signed; witnessed once you name a witness (CAPSULE_WITNESS_URL); anchor is a legacy opt-in</code></pre>
+        <p class="from">One signed capsule in <code>./capsule-ledger/</code>. Nothing leaves your machine until you name a witness. Or seal at the tool boundary with <code>after_tool()</code>: <a class="ln" href="https://github.com/action-state-group/capsule-evidence/blob/c7d9af76fb328e99150a4cfdb7ec52f67af552e6/docs/adapters/hermes.md">custom loop adapter page</a>.</p>
+      </li>
+      <li class="s3">
+        <h3><b>3</b> Verify it offline</h3>
+        <pre class="term" data-source="https://github.com/action-state-group/capsule-evidence/blob/c7d9af76fb328e99150a4cfdb7ec52f67af552e6/README.md" aria-label="Command that verifies the ledger"><code>agent-action-capsule verify --store ./capsule-ledger</code></pre>
+        <p class="from">Steps 2 and 3 are from the <a class="ln" href="https://github.com/action-state-group/capsule-evidence/blob/c7d9af76fb328e99150a4cfdb7ec52f67af552e6/README.md">capsule-evidence README</a>.</p>
+      </li>
+    </ol>
+    <h3 class="orh">Or seal from your harness</h3>
     <div class="harness">
       <div class="tabs" role="tablist" aria-label="Your harness">
         <button type="button" role="tab" id="tab-skill" aria-controls="panel-skill" aria-selected="true">Claude Code &middot; Codex</button>
         <button type="button" role="tab" id="tab-mcp" aria-controls="panel-mcp" aria-selected="false" tabindex="-1">Goose &middot; any MCP</button>
         <button type="button" role="tab" id="tab-python" aria-controls="panel-python" aria-selected="false" tabindex="-1">Python frameworks</button>
         <button type="button" role="tab" id="tab-gateway" aria-controls="panel-gateway" aria-selected="false" tabindex="-1">Gateway</button>
-        <button type="button" role="tab" id="tab-loop" aria-controls="panel-loop" aria-selected="false" tabindex="-1">Your own loop</button>
       </div>
       <div class="tpanel on" role="tabpanel" id="panel-skill" aria-labelledby="tab-skill">
         <h3 class="ph">Claude Code &middot; Codex</h3>
@@ -824,36 +899,6 @@ capsule-evidence-agentgateway        # listens on :50051 by default</code></pre>
           <div class="tk"><h4>If the service is down</h4><p>With <code>failOpen</code>, calls still go through, unsealed. <a class="ln" href="https://github.com/action-state-group/capsule-evidence/blob/c7d9af76fb328e99150a4cfdb7ec52f67af552e6/docs/adapters/agentgateway.md#failuremode-options">Other failure modes</a>.</p></div>
         </div>
       </div>
-      <div class="tpanel" role="tabpanel" id="panel-loop" aria-labelledby="tab-loop">
-        <h3 class="ph">Your own loop</h3>
-        <div class="tmain">
-          <p class="st"><b>1</b> Install</p>
-          <pre class="term" data-source="https://github.com/action-state-group/capsule-evidence/blob/c7d9af76fb328e99150a4cfdb7ec52f67af552e6/README.md" aria-label="Install command"><code>pip install capsule-evidence</code></pre>
-          <p class="st"><b>2</b> One call to seal</p>
-          <pre class="term" data-source="https://github.com/action-state-group/capsule-evidence/blob/c7d9af76fb328e99150a4cfdb7ec52f67af552e6/README.md" aria-label="Python example that seals one action"><code>from capsule_evidence import seal
-
-result = {"po_id": "PO-7781"}            # whatever your action returned
-
-capsule = seal(
-    {"vendor": "Frobozz Supply", "total": "1240.19"},   # payload: any JSON-serializable value (quantities are strings, not floats)
-    action="write_order",
-    operator="acme-co",                  # the accountable tenant
-    developer="po-agent@v1",             # the agent identity + version
-    agent_output=result,
-    model={"provider": "anthropic", "model_id": "claude-sonnet-4-6"},
-    verdict="executed",                  # executed | confirmed | denied | blocked
-    effect={"type": "write_order", "status": "dispatched"},
-)
-print(capsule.capsule_id, capsule.signature)   # sealed and signed; witnessed once you name a witness (CAPSULE_WITNESS_URL); anchor is a legacy opt-in</code></pre>
-          <p class="st"><b>3</b> Check it on your own machine</p>
-          <pre class="term" data-source="https://github.com/action-state-group/capsule-evidence/blob/c7d9af76fb328e99150a4cfdb7ec52f67af552e6/README.md" aria-label="Command that verifies the ledger"><code>agent-action-capsule verify --store ./capsule-ledger</code></pre>
-          <p class="from">From the <a class="ln" href="https://github.com/action-state-group/capsule-evidence/blob/c7d9af76fb328e99150a4cfdb7ec52f67af552e6/README.md">capsule-evidence README</a>.</p>
-        </div>
-        <div class="tside">
-          <div class="tk"><h4>What gets sealed</h4><p>One signed capsule for each <code>seal()</code> you call, in <code>./capsule-ledger/</code>. Nothing leaves your machine until you name a witness.</p></div>
-          <div class="tk"><h4>Seal at the tool boundary</h4><p>Or call <code>after_tool()</code> wherever your loop finishes a tool: <a class="ln" href="https://github.com/action-state-group/capsule-evidence/blob/c7d9af76fb328e99150a4cfdb7ec52f67af552e6/docs/adapters/hermes.md">custom loop adapter page</a>.</p></div>
-        </div>
-      </div>
     </div>
   </div>
   <script>
@@ -875,7 +920,7 @@ print(capsule.capsule_id, capsule.signature)   # sealed and signed; witnessed on
         e.preventDefault(); pick(tabs[(n+tabs.length)%tabs.length],true);
       });
     });
-    [].forEach.call(box.querySelectorAll('pre.term'),function(p){
+    [].forEach.call(document.querySelectorAll('#start pre.term'),function(p){
       p.tabIndex=0; p.setAttribute('role','region');
       if(!navigator.clipboard) return;
       var w=document.createElement('div'), b=document.createElement('button'), label='Copy: '+p.getAttribute('aria-label');
@@ -950,7 +995,7 @@ print(capsule.capsule_id, capsule.signature)   # sealed and signed; witnessed on
 <section class="part" data-part="what" id="code">
   <div class="wrap">
     <p class="eyebrow">The code</p>
-    <h2>Five repositories, verifiers in four languages</h2>
+    <h2>Six repositories, verifiers in four languages</h2>
     <p class="lede">Libraries, schemas and test vectors. The capsule verifiers in Python, TypeScript, Go and Rust all pass the same conformance vectors.</p>
     <ul class="repos">
       <li><a class="repo" href="https://github.com/action-state-group/agent-action-capsule"><svg viewBox="0 0 16 16" width="15" height="15" aria-hidden="true"><path d="M2 2.5A2.5 2.5 0 0 1 4.5 0h8.75a.75.75 0 0 1 .75.75v12.5a.75.75 0 0 1-.75.75h-2.5v-1.5h1.75v-2h-8a1 1 0 0 0-.71 1.71.75.75 0 0 1-1.06 1.06A2.49 2.49 0 0 1 2 11.5zm10.5-1h-8a1 1 0 0 0-1 1v6.71c.31-.14.65-.21 1-.21h8z"/></svg><h3>agent-action-capsule</h3><span class="d">The capsule format, the Evidence Request, verifiers and conformance vectors.</span><ul class="langs-dot" aria-label="Languages"><li><i style="background:#3572A5"></i>Python</li><li><i style="background:#3178C6"></i>TypeScript</li><li><i style="background:#00ADD8"></i>Go</li><li><i style="background:#DEA584"></i>Rust</li></ul><span class="lic">BSD-3-Clause</span></a></li>
@@ -958,6 +1003,7 @@ print(capsule.capsule_id, capsule.signature)   # sealed and signed; witnessed on
       <li><a class="repo" href="https://github.com/action-state-group/checkpointed-local-log"><svg viewBox="0 0 16 16" width="15" height="15" aria-hidden="true"><path d="M2 2.5A2.5 2.5 0 0 1 4.5 0h8.75a.75.75 0 0 1 .75.75v12.5a.75.75 0 0 1-.75.75h-2.5v-1.5h1.75v-2h-8a1 1 0 0 0-.71 1.71.75.75 0 0 1-1.06 1.06A2.49 2.49 0 0 1 2 11.5zm10.5-1h-8a1 1 0 0 0-1 1v6.71c.31-.14.65-.21 1-.21h8z"/></svg><h3>checkpointed-local-log</h3><span class="d">Each party&rsquo;s own append-only log: a Merkle Mountain Range with signed COSE checkpoints.</span><ul class="langs-dot" aria-label="Languages"><li><i style="background:#3572A5"></i>Python</li><li><i style="background:#DEA584"></i>Rust</li><li><i style="background:#00ADD8"></i>Go</li><li><i style="background:#3178C6"></i>TypeScript</li></ul><span class="lic">BSD-3-Clause</span></a></li>
       <li><a class="repo" href="https://github.com/action-state-group/scitt-cose"><svg viewBox="0 0 16 16" width="15" height="15" aria-hidden="true"><path d="M2 2.5A2.5 2.5 0 0 1 4.5 0h8.75a.75.75 0 0 1 .75.75v12.5a.75.75 0 0 1-.75.75h-2.5v-1.5h1.75v-2h-8a1 1 0 0 0-.71 1.71.75.75 0 0 1-1.06 1.06A2.49 2.49 0 0 1 2 11.5zm10.5-1h-8a1 1 0 0 0-1 1v6.71c.31-.14.65-.21 1-.21h8z"/></svg><h3>scitt-cose</h3><span class="d">SCITT signed statements and receipts in COSE, RFC 9942 and 9943.</span><ul class="langs-dot" aria-label="Languages"><li><i style="background:#3572A5"></i>Python</li><li><i style="background:#00ADD8"></i>Go</li><li><i style="background:#DEA584"></i>Rust</li><li><i style="background:#F1E05A"></i>JavaScript</li></ul><span class="lic">Apache-2.0</span></a></li>
       <li><a class="repo" href="https://github.com/action-state-group/scitt-payload-binding"><svg viewBox="0 0 16 16" width="15" height="15" aria-hidden="true"><path d="M2 2.5A2.5 2.5 0 0 1 4.5 0h8.75a.75.75 0 0 1 .75.75v12.5a.75.75 0 0 1-.75.75h-2.5v-1.5h1.75v-2h-8a1 1 0 0 0-.71 1.71.75.75 0 0 1-1.06 1.06A2.49 2.49 0 0 1 2 11.5zm10.5-1h-8a1 1 0 0 0-1 1v6.71c.31-.14.65-.21 1-.21h8z"/></svg><h3>scitt-payload-binding</h3><span class="d">Binds a payload to its statement, so a record means the same bytes to every verifier.</span><ul class="langs-dot" aria-label="Languages"><li><i style="background:#3572A5"></i>Python</li></ul><span class="lic">BSD-3-Clause</span></a></li>
+      <li><a class="repo" href="https://github.com/action-state-group/capsule-anchor"><svg viewBox="0 0 16 16" width="15" height="15" aria-hidden="true"><path d="M2 2.5A2.5 2.5 0 0 1 4.5 0h8.75a.75.75 0 0 1 .75.75v12.5a.75.75 0 0 1-.75.75h-2.5v-1.5h1.75v-2h-8a1 1 0 0 0-.71 1.71.75.75 0 0 1-1.06 1.06A2.49 2.49 0 0 1 2 11.5zm10.5-1h-8a1 1 0 0 0-1 1v6.71c.31-.14.65-.21 1-.21h8z"/></svg><h3>capsule-anchor</h3><span class="d">A deployable SCITT Transparency Service that witnesses checkpoints. Anyone can run it; using it is not required.</span><ul class="langs-dot" aria-label="Languages"><li><i style="background:#3572A5"></i>Python</li></ul><span class="lic">Apache-2.0</span></a></li>
     </ul>
   </div>
 </section>
@@ -1075,6 +1121,12 @@ print(capsule.capsule_id, capsule.signature)   # sealed and signed; witnessed on
           <a href="/ip">Patent posture</a>
           <a href="https://github.com/aaif/project-proposals/issues/80">AAIF proposal #80 &#x2197;</a>
           <a href="/talks/lf-aaif-scitt-aac-cll-cpb-2026-09-02.pdf">Talk slides (Sep 2026) &#x2197;</a>
+        </div>
+        <div class="foot-col">
+          <h2>For AI agents</h2>
+          <a href="/llms.txt">llms.txt</a>
+          <a href="/llms-full.txt">llms-full.txt</a>
+          <a href="/sitemap.xml">sitemap.xml</a>
         </div>
       </div>
     </div>

@@ -6,7 +6,7 @@ Each page is written in site-src/<name>.html: a meta comment, then the body as s
 which carries data-part="why|what|how|faq" (the same shape on every page). This module renders
 each source into a full page at the repository root (index.html for the home page) with the shared
 head, header, footer and two JSON-LD blocks: a FAQPage read from the page's own FAQ, and a
-SoftwareSourceCode graph naming the five repositories. tools/build_docs.py calls render_all();
+SoftwareSourceCode graph naming the six repositories. tools/build_docs.py calls render_all();
 tools/check_pages.py checks the result.
 
 Source format:
@@ -34,14 +34,15 @@ ORIGIN = "https://agentactioncapsule.org"
 PAGES = ["home", "how-it-works", "why", "attacks", "specs"]
 PROPOSAL_URL = "https://github.com/aaif/project-proposals/issues/80"
 
-# The five repositories of the proposal (aaif/project-proposals#80, "GitHub Repository URL") and the
-# verb each serves there ("Four verbs, five repositories").
+# The six repositories of the proposal (aaif/project-proposals#80, "GitHub Repository URL") and the
+# verb each serves there ("Four verbs, six repositories").
 REPOS = [
     ("capsule-evidence", "Apache-2.0", "RECORD, ASK (the store library) and SHOW (a viewer)"),
     ("agent-action-capsule", "BSD-3-Clause", "ASK (the Evidence Request) and VERIFY (verifiers, conformance vectors)"),
     ("checkpointed-local-log", "BSD-3-Clause", "VERIFY (an append-only log whose signed checkpoints go to witnesses)"),
     ("scitt-cose", "Apache-2.0", "VERIFY (COSE receipts) and SHOW (a viewer)"),
     ("scitt-payload-binding", "BSD-3-Clause", "VERIFY (payload binding)"),
+    ("capsule-anchor", "Apache-2.0", "VERIFY (a deployable SCITT Transparency Service that witnesses checkpoints)"),
 ]
 
 META_RE = re.compile(r"\A<!--meta\s*(\{.*?\})\s*-->\s*", re.S)
@@ -485,6 +486,39 @@ HOME_CSS = """
     .hn{gap:8px}
     .hn a{display:flex;align-items:center;min-height:44px;padding:0 14px;font-size:13.5px}
     .cards5 .card>a{display:flex;align-items:center;min-height:44px;margin:-10px 0 0}
+  }
+  /* Hill-climb turn 2 (2026-12-20): a three-step start (install, seal, verify) ahead of the harness tabs; a visible
+     path for AI agents (llms.txt, this page as Markdown, the skill); six repositories (aaif/project-proposals#80). */
+  .vh{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap}
+  .home-hero .agents{display:flex;flex-wrap:wrap;align-items:center;gap:8px;margin:16px 0 0;max-width:none}
+  .home-hero .agents .lbl{width:100%;color:var(--muted);margin:0}
+  .agents a{display:inline-flex;align-items:center;min-height:36px;padding:0 12px;font-family:var(--mono);font-size:13px;font-weight:600;color:var(--accent);background:var(--accent-soft);border:1.5px solid var(--accent);border-radius:8px;text-decoration:none}
+  .agents a:hover{background:#C5E8DA}
+  .three{list-style:none;display:grid;grid-template-columns:minmax(0,1fr);gap:18px;margin-top:6px}
+  .three>li{position:relative;background:#151B26;border:1px solid #3B475A;border-radius:14px;padding:18px 20px;display:flex;flex-direction:column;gap:12px;min-width:0}
+  .three>li+li::before{content:"";position:absolute;left:33px;top:-19px;width:2px;height:18px;background:var(--capsule)}
+  section.part .three h3{font-size:19px;color:#fff;margin:0;display:flex;align-items:center;gap:10px}
+  .three h3 b{display:inline-grid;place-items:center;width:28px;height:28px;font-family:var(--mono);font-size:14px;color:var(--ink);background:var(--capsule);border-radius:7px}
+  #start .three .pkgs{margin:0}
+  #start .three .pkgs code{overflow-wrap:anywhere}
+  section.part .three .pkgnote,section.part .three .from{font-size:13.5px;color:#C3CCD8;margin:0;max-width:none}
+  .three .from code{background:#0B0E14;border-color:#3B475A;color:#E8ECF4}
+  .three .from a.ln{color:var(--capsule)}
+  .three pre.term{margin:0;background:var(--ink);border:1px solid #3B475A;border-radius:10px;padding:12px 14px;font-size:12px;line-height:1.6}
+  .three .cp button{top:-38px}
+  .three .s3 pre.term{white-space:pre-wrap;overflow-wrap:anywhere}
+  section.part .orh{font-size:20px;color:#fff;margin:40px 0 14px}
+  #start .harness{margin-top:0}
+  .repos li,.repos li:nth-child(-n+2){grid-column:span 2}
+  @media(max-width:1000px){
+    .repos li,.repos li:nth-child(-n+2){grid-column:span 3}
+  }
+  @media(max-width:640px){
+    .agents a{min-height:44px}
+    .three>li{padding:14px 12px}
+    .three>li+li::before{left:25px}
+    .three .cp button{top:-50px}
+    .repos li,.repos li:nth-child(-n+2){grid-column:1/-1}
   }
 """
 
