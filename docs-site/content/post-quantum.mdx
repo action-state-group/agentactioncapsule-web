@@ -9,7 +9,7 @@ description: "Agent Action Capsule records are moving to post-quantum signatures
 
 ## The plan [#plan]
 
-The changes are in revision -07 of the Agent Action Capsule Internet-Draft, which is in the [agent-action-capsule repository](https://github.com/action-state-group/agent-action-capsule/blob/c661ceb73aad1e9d5bf9336a8268850247e02c42/spec/draft-mih-scitt-agent-action-capsule-07.md) and not yet posted to the IETF Datatracker. The [posted drafts](/specs) are unchanged until it is.
+The changes are in revision -07 of the Agent Action Capsule Internet-Draft, [posted to the IETF Datatracker](https://datatracker.ietf.org/doc/draft-mih-scitt-agent-action-capsule/07/) on 20 December 2026. Its source is in the [agent-action-capsule repository](https://github.com/action-state-group/agent-action-capsule/blob/c661ceb73aad1e9d5bf9336a8268850247e02c42/spec/draft-mih-scitt-agent-action-capsule-07.md).
 
 1. **Three signature algorithms.** A verifier must implement Ed25519 (COSE algorithm -8), ML-DSA-65 (-49) and ML-DSA-87 (-50) (FIPS 204, RFC 9964). A signer should use ML-DSA-65 for a new signing key. ML-DSA-65 is the draft's choice of default, a balance of signature size against security category; no other body is claimed to recommend it.
 2. **A CNSA 2.0 profile.** A deployment that follows NSA's CNSA 2.0, which specifies ML-DSA-87 for signatures and SHA-384 or SHA-512 for hashing, signs with ML-DSA-87 and identifies its key by a SHA-384 thumbprint. A verifier needs no configuration to accept a profile envelope: the length of the key identifier selects the thumbprint hash, and the envelope's content type selects the Capsule ID's.
@@ -29,7 +29,7 @@ The cost is size. An ML-DSA-65 signature is 3,309 bytes and an ML-DSA-87 signatu
 
 ## Status [#status]
 
-Revision -07 is in the repository, with a conformance vector set at [vectors/pq-mldsa](https://github.com/action-state-group/agent-action-capsule/tree/c661ceb73aad1e9d5bf9336a8268850247e02c42/vectors/pq-mldsa) that covers the three algorithms, the CNSA 2.0 profile and a re-anchor chain from an Ed25519 receipt to an ML-DSA one. The repository's [changelog](https://github.com/action-state-group/agent-action-capsule/blob/c661ceb73aad1e9d5bf9336a8268850247e02c42/CHANGELOG.md) records which verifiers check ML-DSA signatures. This page changes as each part ships.
+Revision -07 is posted, and the repository has a conformance vector set at [vectors/pq-mldsa](https://github.com/action-state-group/agent-action-capsule/tree/c661ceb73aad1e9d5bf9336a8268850247e02c42/vectors/pq-mldsa) that covers the three algorithms, the CNSA 2.0 profile and a re-anchor chain from an Ed25519 receipt to an ML-DSA one. The repository's [changelog](https://github.com/action-state-group/agent-action-capsule/blob/c661ceb73aad1e9d5bf9336a8268850247e02c42/CHANGELOG.md) records which verifiers check ML-DSA signatures. This page changes as each part ships.
 
 ## Sources [#sources]
 
