@@ -262,6 +262,21 @@ table.t .dep {
 table.legs th {
   white-space: nowrap;
 }
+/* /docs/post-quantum Status: long part names and code identifiers wrap, so
+   the table fits a phone width without a sideways scroll */
+#pq-status tbody th {
+  white-space: normal;
+  width: 32%;
+}
+#pq-status code {
+  overflow-wrap: anywhere;
+}
+#pq-status td a {
+  color: var(--accent);
+  text-decoration: underline;
+  text-underline-offset: 2px;
+  overflow-wrap: anywhere;
+}
 
 /* Story figures: inline SVG drawn in the site palette */
 .fig {
