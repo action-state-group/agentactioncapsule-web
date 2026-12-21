@@ -5,7 +5,7 @@
   1. in-step     each generated page equals what its source renders to now (run tools/build_docs.py)
   2. shape       sections in the order why, what, how..., faq; the first element in <main> is the why
                  part and it holds a figure (the first screen is a figure); 5 to 8 FAQ items (3 to 8 on the
-                 home page, whose other questions are answered on the pages it links to: [aacorg-home-dedupe])
+                 home page, whose other questions are answered on the pages it links to)
   3. words       visible words in <main> (an FAQ answer is hidden until opened, its question is not)
                  are at most the source's maxWords
   3b. quotes     a <pre> quoted from elsewhere carries data-source, a GitHub file at a full commit SHA; quoted

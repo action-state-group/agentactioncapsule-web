@@ -302,7 +302,7 @@ PAGE_CSS = PALETTE + """
 """
 
 # Home only, added after PAGE_CSS on that page.
-# Components moved off the home page in [aacorg-home-dedupe], with the values they had there: each is styled only on
+# Components moved off the home page (home dedupe, 2026-12-21), with the values they had there: each is styled only on
 # the page that now shows it (the walk-through of what RECORD seals on /how-it-works#compose, the repository cards
 # on /specs#repositories).
 COMPOSE_CSS = """
