@@ -1,6 +1,14 @@
 {
   "files": [
     {
+      "path": "schemas/capsule-cli-result-v1.json",
+      "id": "https://agentactioncapsule.org/schemas/capsule-cli-result-v1.json",
+      "repo": "action-state-group/capsule-evidence",
+      "commit": "e9d7433819a3737bb6e96140cd429f61efdae347",
+      "source": "capsulectl/schemas/capsule-cli-result-v1.json",
+      "sha256": "c03debb950bbde5bee0f271ddbb91e329b0877297dbfec09c49e47387e9694fd"
+    },
+    {
       "path": "schemas/contract-report-v1.json",
       "id": "https://agentactioncapsule.org/schemas/contract-report-v1.json",
       "repo": "action-state-group/agent-action-capsule",
