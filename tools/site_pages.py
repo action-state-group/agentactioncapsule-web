@@ -150,7 +150,7 @@ PAGE_CSS = PALETTE + """
   figure.fig img{display:block;width:100%;height:auto}
   figure.fig figcaption{font-size:13.5px;color:var(--muted);margin-top:10px;max-width:64ch}
   .fig-wide{margin-top:26px}
-  /* use-case cards, Sealed / Asked / Verified (home #cases, /why #use-cases); turn 4, shared in turn 5 */
+  /* use-case cards, Sealed / Asked / Verified (/why #use-cases) */
   .cases{list-style:none;display:grid;grid-template-columns:repeat(auto-fit,minmax(300px,1fr));gap:16px;margin-top:22px}
   section.part .more{margin-top:18px}
   .cases>li{background:#fff;border:1.5px solid var(--line);border-radius:14px;padding:20px 20px 18px}
@@ -302,6 +302,56 @@ PAGE_CSS = PALETTE + """
 """
 
 # Home only, added after PAGE_CSS on that page.
+# Components moved off the home page (home dedupe, 2026-12-21), with the values they had there: each is styled only on
+# the page that now shows it (the walk-through of what RECORD seals on /how-it-works#compose, the repository cards
+# on /specs#repositories).
+COMPOSE_CSS = """
+  .silos{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:12px;list-style:none;margin-top:18px}
+  .silos li{background:#fff;border:1.5px solid var(--line);border-radius:12px;padding:13px 14px;font-weight:600;font-size:15px}
+  .silos b{display:block;font-family:var(--mono);font-size:13px;letter-spacing:.8px;color:var(--accent)}
+  .silos span{display:block;border:1.5px dashed #B42318;border-radius:8px;padding:7px 10px;margin-top:10px;font-size:13.5px;font-weight:500}
+  .silos code{display:block;background:none;border:0;padding:0;color:#B42318;font-size:13px;font-weight:400}
+  section.part .nojoin{max-width:none;text-align:center;color:#B42318;font-size:17px;font-weight:600;margin:10px 0 26px}
+  .digest{display:grid;grid-template-columns:minmax(0,1.25fr) 84px minmax(0,1fr);align-items:center;margin-bottom:18px}
+  .digest .act{background:#fff;border:1.5px solid var(--line);border-radius:14px;padding:16px 18px}
+  .digest .act p{font-size:14.5px;color:var(--muted);margin-bottom:8px} .digest .act b{font-family:var(--mono);color:var(--accent)}
+  .digest pre{font-family:var(--mono);font-size:13.5px;line-height:1.55;overflow-x:auto}
+  .digest .arrow{text-align:center;font-family:var(--mono);font-size:12.5px;color:var(--muted);line-height:1.3}
+  .digest .arrow span{display:block;font-size:26px;color:var(--ink)}
+  .digest .ad{background:var(--ink);border-radius:14px;padding:20px 22px;color:#C9D2DC;font-size:14.5px}
+  .digest .ad p{margin:0} .digest .ad .t{font-family:var(--mono);font-size:12.5px;font-weight:600;letter-spacing:1px;text-transform:uppercase;color:var(--capsule)}
+  .digest .ad .h{font-family:var(--mono);font-size:24px;font-weight:600;color:#fff;margin:2px 0 6px}
+  .steps.from2{counter-reset:st 1}
+  .steps.from2 .fig{height:100%;display:flex;flex-direction:column}
+  .steps.from2 figcaption{order:-1;margin:0 0 10px;font-size:15px;font-weight:500;color:var(--ink);max-width:none}
+  #model-asks .badges+p{margin-top:14px}
+  section.part .slot{margin:18px 0 0;max-width:none;background:var(--accent);color:#fff;border-radius:12px;padding:16px 20px;font-size:17px}
+  @media(max-width:1000px){ .silos{grid-template-columns:repeat(2,minmax(0,1fr))} }
+  @media(max-width:640px){
+    .silos{gap:8px} .silos li{padding:11px 10px;font-size:14px} .silos span{padding:6px 8px}
+    .digest{grid-template-columns:minmax(0,1fr);gap:8px}
+    .digest .act{padding:14px} .digest pre{font-size:13px}
+    .digest .arrow span{display:inline-block;transform:rotate(90deg);margin-right:10px;font-size:20px;vertical-align:-3px}
+  }
+"""
+
+REPOS_CSS = """
+  .repos{list-style:none;display:grid;grid-template-columns:repeat(6,minmax(0,1fr));gap:14px;margin-top:18px}
+  .repos li{grid-column:span 2}
+  .repo{display:grid;grid-template-columns:auto 1fr;gap:4px 9px;align-content:start;align-items:center;height:100%;background:#fff;border:1.5px solid var(--line);border-radius:12px;padding:16px 18px;text-decoration:none;transition:border-color 160ms var(--ease)}
+  .repo:hover{border-color:var(--brand)}
+  .repo svg{fill:var(--muted)}
+  section.part .repo h3{font-family:var(--mono);font-size:15px;margin:0;color:var(--accent);letter-spacing:0;overflow-wrap:anywhere}
+  .repo .d{grid-column:1/-1;font-size:15.5px;color:var(--muted);line-height:1.5;margin:2px 0 8px}
+  .langs-dot{grid-column:1/-1;list-style:none;display:flex;flex-wrap:wrap;gap:4px 14px;font-size:13px;color:var(--muted)}
+  .langs-dot i{display:inline-block;width:10px;height:10px;border-radius:50%;margin-right:5px;vertical-align:-1px}
+  .repo .lic{grid-column:1/-1;font-size:13px;color:var(--muted)}
+  @media(max-width:1000px){ .repos li{grid-column:span 3} }
+  @media(max-width:640px){ .repos li{grid-column:1/-1} }
+"""
+
+PAGE_EXTRA_CSS = {"how-it-works": COMPOSE_CSS, "specs": REPOS_CSS}
+
 HOME_CSS = """
   .home-hero{padding:34px 0 40px}
   .home-hero .hero-grid{grid-template-columns:minmax(0,1fr) minmax(0,1.12fr);gap:40px}
@@ -315,7 +365,7 @@ HOME_CSS = """
   section.part .eyebrow{font-family:var(--mono);font-size:12.5px;font-weight:600;letter-spacing:1.4px;text-transform:uppercase;color:var(--accent);margin-bottom:8px}
   section.part .lede{color:var(--muted);font-size:16.5px;max-width:76ch;margin-bottom:22px}
   .lede b{color:var(--ink)}
-  #start,#protocol,#compose,#code,#where,#how,#existing,#involved,#faq{scroll-margin-top:58px}
+  #start,#protocol,#where,#not,#existing,#involved,#faq{scroll-margin-top:58px}
 
   /* getting started: one tab per harness; with no script every panel is shown, under its own heading */
   .start{background:#F1F4EF}
@@ -363,47 +413,19 @@ HOME_CSS = """
   section.part .pkgnote{font-size:13px;color:var(--muted);margin:10px 0 0;max-width:none}
 
   /* the protocol */
-  .why2{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.1fr);gap:24px;align-items:stretch;margin-top:20px}
-  .why2 .defs{grid-template-columns:1fr;gap:14px;margin-top:10px}
-  #evidence{display:flex;flex-direction:column;justify-content:center;scroll-margin-top:80px}
-  section.part .why2 .def p{margin:0} section.part .why2 .def .src{margin-top:8px}
-  .why2 .panel img{max-width:470px;margin-inline:auto}
-  .ask2{display:grid;grid-template-columns:minmax(0,1.1fr) minmax(0,1fr);gap:24px;align-items:stretch}
+  #evidence{margin-top:20px;scroll-margin-top:80px}
+  #evidence .defs{margin-top:10px;max-width:none}
+  /* onward lines: what moved off this page, and where it went; the old section ids sit on the lines */
+  #protocol figure.verbsfig{margin-top:24px}
+  .onward{list-style:none;margin-top:26px;border-top:1.5px solid var(--line)}
+  .onward li{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:4px 20px;padding:12px 0;border-bottom:1.5px solid var(--line);scroll-margin-top:58px}
+  .onward b{font-size:17px;font-weight:600}
+  .onward a.ln{display:inline-flex;align-items:center;min-height:44px;font-size:16px;white-space:nowrap}
   .plab{font-family:var(--mono);font-size:12.5px;font-weight:600;letter-spacing:1px;text-transform:uppercase}
   figure.fig .plab{color:var(--ink);font-size:12.5px;margin:0 0 12px}
 
-  /* what RECORD seals */
-  .silos{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:12px;list-style:none}
-  .silos li{background:#fff;border:1px solid var(--line);border-radius:12px;padding:13px 14px;font-weight:600;font-size:15px}
-  .silos b{display:block;font-family:var(--mono);font-size:13px;letter-spacing:.8px;color:var(--accent)}
-  .silos span{display:block;border:1.5px dashed #E0B4AB;border-radius:8px;padding:7px 10px;margin-top:10px;font-size:13.5px;font-weight:500}
-  .silos code{display:block;background:none;border:0;padding:0;color:#B42318;font-size:13px;font-weight:400}
-  section.part .nojoin{max-width:none;text-align:center;color:#B42318;font-size:14px;margin:10px 0 26px}
-  .digest{display:grid;grid-template-columns:minmax(0,1.25fr) 84px minmax(0,1fr);align-items:center;margin-bottom:18px}
-  .digest .act{background:#fff;border:1px solid var(--line);border-radius:14px;padding:16px 18px}
-  .digest .act p{font-size:14.5px;color:var(--muted);margin-bottom:8px} .digest .act b{font-family:var(--mono);color:var(--accent)}
-  .digest pre{font-family:var(--mono);font-size:13.5px;line-height:1.55;overflow-x:auto}
-  .digest .arrow{text-align:center;font-family:var(--mono);font-size:12.5px;color:var(--muted);line-height:1.3}
-  .digest .arrow span{display:block;font-size:26px;color:var(--ink)}
-  .digest .ad{background:var(--ink);border-radius:14px;padding:20px 22px;color:#C9D2DC;font-size:14.5px}
-  .digest .ad p{margin:0} .digest .ad .t{font-family:var(--mono);font-size:12.5px;font-weight:600;letter-spacing:1px;text-transform:uppercase;color:var(--capsule)}
-  .digest .ad .h{font-family:var(--mono);font-size:24px;font-weight:600;color:#fff;margin:2px 0 6px}
-  .steps.from2{counter-reset:st 1}
-  .steps.from2 .fig{height:100%;display:flex;flex-direction:column}
-  .steps.from2 figcaption{order:-1;margin:0 0 10px;font-size:15px;font-weight:500;color:var(--ink);max-width:none}
-
-  /* repositories, deployments, get involved */
-  .repos{list-style:none;display:grid;grid-template-columns:repeat(6,minmax(0,1fr));gap:14px}
-  .repos li{grid-column:span 2} .repos li:nth-child(-n+2){grid-column:span 3}
-  .repo{display:grid;grid-template-columns:auto 1fr;gap:4px 9px;align-content:start;align-items:center;height:100%;background:#fff;border:1px solid var(--line);border-radius:12px;padding:16px 18px;text-decoration:none;transition:border-color 160ms var(--ease)}
-  .repo:hover,.contrib a:hover{border-color:var(--brand)}
-  .repo svg{fill:var(--muted)}
-  section.part .repo h3{font-family:var(--mono);font-size:15px;margin:0;color:var(--accent);letter-spacing:0;overflow-wrap:anywhere}
-  .repo .d{grid-column:1/-1;font-size:14.5px;color:var(--muted);line-height:1.5;margin:2px 0 8px}
-  .langs-dot{grid-column:1/-1;list-style:none;display:flex;flex-wrap:wrap;gap:4px 14px;font-size:13px;color:var(--muted)}
-  .langs-dot i{display:inline-block;width:10px;height:10px;border-radius:50%;margin-right:5px;vertical-align:-1px}
-  .repo .lic{grid-column:1/-1;font-size:13px;color:var(--muted)}
   .cards5{list-style:none;display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:12px;margin-top:16px}
+  .contrib a:hover{border-color:var(--brand)}
   .cards5 .card{background:#fff;border:1px solid var(--line);border-radius:12px;padding:15px 16px;font-size:14px;line-height:1.5}
   .cards5 .card>a{display:block;font-weight:600;font-size:15.5px;margin-bottom:4px}
   .cards5 .disc{display:block;margin-top:8px;font-size:13px;color:var(--warn)}
@@ -414,12 +436,11 @@ HOME_CSS = """
   .contrib span{font-size:14.5px;color:#B7C0CD;line-height:1.5;display:block}
 
   @media(max-width:1000px){
-    .home-hero .hero-grid,.why2,.ask2{grid-template-columns:minmax(0,1fr);gap:22px}
+    .home-hero .hero-grid{grid-template-columns:minmax(0,1fr);gap:22px}
     .home-hero .panel{max-width:680px}
     .tpanel{grid-template-columns:minmax(0,1fr)}
-    .pkgs,.silos,.contrib{grid-template-columns:repeat(2,minmax(0,1fr))}
+    .pkgs,.contrib{grid-template-columns:repeat(2,minmax(0,1fr))}
     .cards5{grid-template-columns:repeat(2,minmax(0,1fr))}
-    .repos li,.repos li:nth-child(-n+2){grid-column:span 3}
   }
   @media(max-width:640px){
     .home-hero{padding:22px 0 32px}
@@ -429,11 +450,6 @@ HOME_CSS = """
     html.js .tpanel,.tpanel{border-radius:12px;padding:14px 12px}
     .tpanel pre.term{font-size:12px}
     .pkgs,.cards5,.contrib{grid-template-columns:minmax(0,1fr)}
-    .silos{gap:8px} .silos li{padding:11px 10px;font-size:14px} .silos span{padding:6px 8px}
-    .repos li,.repos li:nth-child(-n+2){grid-column:1/-1}
-    .digest{grid-template-columns:minmax(0,1fr);gap:8px}
-    .digest .act{padding:14px} .digest pre{font-size:13px}
-    .digest .arrow span{display:inline-block;transform:rotate(90deg);margin-right:10px;font-size:20px;vertical-align:-3px}
   }
   /* Contrast and rhythm (2026-12-15): white, black, tint and green bands in turn, so no divider lines.
      The mascot stands on the hero figure and again on the closing band, facing the copy (brand draft 1: never in
@@ -470,17 +486,13 @@ HOME_CSS = """
   section.part .tpanel .st{color:#E8ECF4;font-size:15px}
   section.part .tpanel .from{color:#C3CCD8}
   .tk{background:#202A39;color:#E8ECF4} .hn a{border-color:#66758A}
-  #compose,#where{background:var(--paper-2)}
-  .def,.silos li,.repo,.cards5 .card,figure.fig,.digest .act{border-width:1.5px}
-  .silos span{border-color:#B42318}
-  section.part .nojoin{font-size:17px;font-weight:600}
-  section.part .slot{margin:18px 0 0;max-width:none;background:var(--accent);color:#fff;border-radius:12px;padding:16px 20px;font-size:17px}
-  .repo .d,.cards5 .card{font-size:15.5px}
-  #how .wrap{display:grid;grid-template-columns:minmax(0,1.1fr) minmax(0,1fr);gap:16px 48px;align-items:start}
-  #how .wrap>*{grid-column:1;margin:0} #how .wrap>h2{grid-column:1/-1}
-  #how .wrap>.notcol{grid-column:2;grid-row:2/span 3;background:var(--ink);color:#fff;border-radius:16px;padding:28px 32px 32px}
-  section.part .notcol h3{font-size:24px;margin-bottom:8px}
-  .notcol .not{grid-template-columns:minmax(0,1fr);gap:13px} .notcol .not li{font-size:18px;padding-left:30px}
+  #protocol,#where{background:var(--paper-2)}
+  .def,.cards5 .card,figure.fig{border-width:1.5px}
+  .cards5 .card{font-size:15.5px}
+  /* "What it is not": its own full-width block, two columns of items (one on a phone) */
+  #not .notcol{background:var(--ink);color:#fff;border-radius:16px;padding:30px 36px 34px}
+  section.part .notcol h2{font-size:clamp(26px,2.6vw,34px);margin-bottom:10px;color:#fff}
+  .notcol .not{grid-template-columns:repeat(2,minmax(0,1fr));gap:14px 48px;max-width:none} .notcol .not li{font-size:18px;padding-left:30px}
   .notcol .not li::before{color:#FF8D7A;font-size:17px;font-weight:700}
   section.part#faq{padding-bottom:0}
   .faqgrid{display:grid;grid-template-columns:minmax(0,1.15fr) minmax(0,1fr);gap:56px}
@@ -495,8 +507,7 @@ HOME_CSS = """
   #involved a:focus-visible{outline-color:#fff}
   #involved+footer,main:has(#involved)+footer{border-top:0}
   @media(max-width:1000px){
-    .home-hero .hero-grid,#how .wrap,.faqgrid{grid-template-columns:minmax(0,1fr)}
-    #how .wrap>.notcol{grid-column:1;grid-row:auto}
+    .home-hero .hero-grid,.faqgrid{grid-template-columns:minmax(0,1fr)}
     .stage{max-width:680px;margin-top:150px}
     .faqgrid{gap:0} .faqgrid>div{padding-bottom:32px}
     .perch{margin-top:20px}
@@ -508,7 +519,7 @@ HOME_CSS = """
     .home-hero .panel{padding:14px 12px}
     .mascot{right:6px} .mascot svg{width:150px;margin-bottom:-8px} .mascot figcaption{right:146px;bottom:8px;font-size:12px}
     section.part{padding:48px 0}
-    #how .wrap>.notcol{padding:22px 20px 24px}
+    #not .notcol{padding:22px 20px 24px} .notcol .not{grid-template-columns:minmax(0,1fr)}
     .perch{width:160px}
   }
   /* Hill-climb turn 1 (2026-12-20): the problem stated in the first screen, above the fix (aaif/project-proposals#80,
@@ -549,16 +560,11 @@ HOME_CSS = """
   .three .s3 pre.term{white-space:pre-wrap;overflow-wrap:anywhere}
   section.part .orh{font-size:20px;color:#fff;margin:40px 0 14px}
   #start .harness{margin-top:0}
-  .repos li,.repos li:nth-child(-n+2){grid-column:span 2}
-  @media(max-width:1000px){
-    .repos li,.repos li:nth-child(-n+2){grid-column:span 3}
-  }
   @media(max-width:640px){
     .agents a{min-height:44px}
     .three>li{padding:14px 12px}
     .three>li+li::before{left:25px}
     .three .cp button{top:-50px}
-    .repos li,.repos li:nth-child(-n+2){grid-column:1/-1}
   }
   /* Hill-climb turn 3 (2026-12-20): one Python path (numbers drawn by CSS, so the Markdown twin reads "1. Install"),
      the other languages folded away, Copy on every install line, and no silently clipped code: a visible scrollbar,
@@ -598,7 +604,6 @@ HOME_CSS = """
   .home-hero .badges{margin-top:30px}
   /* Hill-climb turn 4 (2026-12-20): use cases as cards (sealed, asked, verified) and a comparison table, both from
      aaif/project-proposals#80; the ASK figure keeps its closing line, now beside it. */
-  #cases{background:var(--paper-2)}
   #compare .tw{margin-top:22px;border:1.5px solid var(--line);border-radius:14px;background:#fff}
   .cmp{width:100%;border-collapse:collapse;font-size:15.5px}
   .cmp th,.cmp td{text-align:left;vertical-align:top;padding:14px 18px;border-bottom:1px solid var(--line)}
@@ -608,7 +613,6 @@ HOME_CSS = """
   .cmp td:last-child{color:#7A2E22}
   .cmp tr.us th,.cmp tr.us td{background:var(--accent-soft);border-bottom:0}
   .cmp tr.us th{color:var(--accent);border-radius:0 0 0 13px} .cmp tr.us td:last-child{color:var(--ink);border-radius:0 0 13px 0}
-  .ask2{grid-template-columns:minmax(0,1fr);gap:14px;max-width:820px}
   @media(max-width:640px){
     #compare .tw{border:0;background:none}
     .cmp,.cmp tbody,.cmp tr,.cmp th,.cmp td{display:block;width:auto}
@@ -677,7 +681,7 @@ def render(name: str, chrome: dict) -> tuple[str, str]:
     body = re.sub(r"<!--data:([a-z-]+)-->", lambda m: chrome["data"][m.group(1)], body)
     page = HEAD.format(
         title=html.escape(meta["title"], quote=True), desc=html.escape(meta["description"], quote=True),
-        url=ORIGIN + meta["path"], twin=ORIGIN + twin_path(meta), css=PAGE_CSS + (HOME_CSS if name == "home" else ""), ld=json_ld(meta, body),
+        url=ORIGIN + meta["path"], twin=ORIGIN + twin_path(meta), css=PAGE_CSS + (HOME_CSS if name == "home" else "") + PAGE_EXTRA_CSS.get(name, ""), ld=json_ld(meta, body),
         name=name, body=body.strip(), **{k: v(meta) if callable(v) else v for k, v in chrome.items() if k != "data"},
     )
     return meta["out"], page

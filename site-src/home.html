@@ -1,5 +1,5 @@
 <!--meta
-{"title": "Agent Action Capsule: agent logs are claims, capsules are evidence", "description": "An open protocol for agents to request and verify each other's signed action records, offline, over any transport. Four verbs: RECORD, ASK, VERIFY, SHOW.", "path": "/", "out": "index.html", "maxWords": 1390, "nav": "home", "twinTitle": "Agent Action Capsule"}
+{"title": "Agent Action Capsule: agent logs are claims, capsules are evidence", "description": "An open protocol for agents to request and verify each other's signed action records, offline, over any transport. Four verbs: RECORD, ASK, VERIFY, SHOW.", "path": "/", "out": "index.html", "maxWords": 1005, "nav": "home", "twinTitle": "Agent Action Capsule"}
 -->
 <header class="hero home-hero" data-part="why">
   <div class="wrap hero-grid">
@@ -300,42 +300,23 @@ capsule-evidence-agentgateway        # listens on :50051 by default</code></pre>
   <div class="wrap">
     <p class="eyebrow">The protocol</p>
     <h2>Ask the other side for its records. Check them yourself.</h2>
-    <div class="why2">
-      <div id="evidence">
-        <h3>Evidence, defined</h3>
-        <div class="defs">
-      <blockquote class="def"><p>&ldquo;something which shows that something else exists or is true&rdquo;</p><p class="src"><a class="ln" href="https://www.merriam-webster.com/dictionary/evidence">Merriam-Webster</a>, evidence, sense 1a</p></blockquote>
-      <p class="def ours">A capsule is evidence of one agent action: a record sealed by the party that took it, which someone else can check without trusting that party.</p>
-    </div>
+    <div id="evidence">
+      <h3>Evidence, defined</h3>
+      <div class="defs">
+        <blockquote class="def"><p>&ldquo;something which shows that something else exists or is true&rdquo;</p><p class="src"><a class="ln" href="https://www.merriam-webster.com/dictionary/evidence">Merriam-Webster</a>, evidence, sense 1a</p></blockquote>
+        <p class="def ours">A capsule is evidence of one agent action: a record sealed by the party that took it, which someone else can check without trusting that party.</p>
       </div>
-      <figure class="panel bad"><figcaption class="plab">Today &middot; take my word for it</figcaption>
-        <picture><source media="(max-width: 640px)" srcset="/figures/hero-today-narrow.svg"><img src="/figures/hero-today.svg" width="440" height="300" alt="Today, each company's agent keeps only its own log, the two logs disagree about one order, and neither side can check the other's."></picture></figure>
     </div>
     <figure class="fig fig-wide verbsfig"><picture><source media="(max-width: 900px)" srcset="/figures/four-verbs-narrow.svg" width="340" height="1328"><img src="/figures/four-verbs.svg" width="1082" height="362" alt="RECORD seals what an agent did under its own key, ASK asks the other party for exactly the records it needs, VERIFY checks them offline without trusting the sender, and SHOW lets a person read the same records side by side, across six repositories."></picture></figure>
-    <div class="ask2">
-      <figure class="fig"><figcaption class="plab">ASK has three answers</figcaption><picture><source media="(max-width: 640px)" srcset="/figures/request-narrow.svg"><img src="/figures/request.svg" width="600" height="380" alt="An asker sends an Evidence Request for exactly the records it needs, and the holder answers with a bundle the asker can verify, a signed refusal or a recorded absence."></picture></figure>
-    </div>
-  </div>
-</section>
-
-<section class="part" data-part="what" id="cases">
-  <div class="wrap">
-    <p class="eyebrow">Use cases</p>
-    <h2>Who seals, who asks, what gets checked</h2>
-    <ul class="cases">
-      <!-- #80 "An example" (Maya); "Two parts": each party seals its own capsule under its own key -->
-      <li><h3>Two agents disagree about an order</h3><dl>
-        <div><dt>Sealed</dt><dd>Each side&rsquo;s own actions, under its own key.</dd></div>
-        <div><dt>Asked</dt><dd>The other side, for exactly the records it needs.</dd></div>
-        <div><dt>Verified</dt><dd>Offline; or a signed refusal or recorded absence.</dd></div></dl></li>
-      <!-- #80 Use cases: Identity & Trust WG, dispute over authority; "a capsule ... under what authority"; cites mandates by digest;
-           "an auditor they both choose later"; "What a check shows": agree or conflict, not that the action was authorised -->
-      <li><h3>A dispute over an agent&rsquo;s authority</h3><dl>
-        <div><dt>Sealed</dt><dd>What the agent did, citing its mandate by digest.</dd></div>
-        <div><dt>Asked</dt><dd>Both companies, by an auditor chosen later.</dd></div>
-        <div><dt>Verified</dt><dd>Whether the two records agree; not that the action was authorised.</dd></div></dl></li>
+    <!-- each line names what moved off this page and where it went (home dedupe, 2026-12-21); the old section ids stay on
+         the lines, so /#cases, /#compose, /#code and /#how still land here -->
+    <ul class="onward">
+      <li><b>Each verb, and the three answers to ASK</b><a class="ln" href="/how-it-works">How it works &rarr;</a></li>
+      <li id="cases"><b>Use cases: who seals, who asks, what gets checked</b><a class="ln" href="/why#use-cases">All nine use cases &rarr;</a></li>
+      <li id="compose"><b>What RECORD seals: CAN, WHO, WHAT and AUDIT in one capsule</b><a class="ln" href="/how-it-works#compose">The walk-through &rarr;</a></li>
+      <li id="code"><b>Six repositories, verifiers in four languages</b><a class="ln" href="/specs#repositories">Repositories &rarr;</a></li>
+      <li id="how"><b>Model asks, code verifies: what a model chooses, what code checks</b><a class="ln" href="/how-it-works#model-asks">How a record is checked &rarr;</a></li>
     </ul>
-    <p class="more"><a class="ln" href="/why#use-cases">All nine use cases &rarr;</a></p>
   </div>
 </section>
 
@@ -367,49 +348,6 @@ capsule-evidence-agentgateway        # listens on :50051 by default</code></pre>
   </div>
 </section>
 
-<section class="part" data-part="what" id="compose">
-  <div class="wrap">
-    <p class="eyebrow">What RECORD seals</p>
-    <h2>Four answers, four systems, one action</h2>
-    <p class="lede">One action raises four questions. Today each answer lives in its own system under its own ID, with nothing joining them.</p>
-    <ul class="silos" aria-label="Four questions, and where each answer lives today"><li><b>CAN</b> Was it allowed?<span>Policy engine<code>decision #8812</code></span></li><li><b>WHO</b> Who authorised it?<span>Identity<code>session u-71c</code></span></li><li><b>WHAT</b> What happened?<span>Agent runtime<code>trace 7f3a&hellip;</code></span></li><li><b>AUDIT</b> Was it enforced?<span>Audit log<code>seq 551</code></span></li></ul>
-    <p class="nojoin"><span aria-hidden="true">&#10005;</span> four IDs, no shared key</p>
-    <div class="digest">
-      <div class="act"><p><b>1.</b> Before it acts, the agent fingerprints the action</p>
-<pre tabindex="0" role="region" aria-label="The fields the action digest covers, with example values">{ "name": "write_order",
-  "payload_digest": "sha256:&hellip;",
-  "argv": ["send", "--to", "b.example"],
-  "program": "&hellip;",  "cwd": "&hellip;",
-  "context_digest": "&hellip;" }</pre></div>
-      <div class="arrow"><span aria-hidden="true">&rarr;</span>SHA-256</div>
-      <div class="ad"><p class="t">Action digest</p><p class="h">9d0c47ab&hellip;</p><p>Computed by the acting agent before anything runs. Every record about this action carries it.</p></div>
-    </div>
-    <ol class="steps from2" start="2">
-      <li><figure class="fig"><picture><source media="(max-width: 640px)" srcset="/figures/compose-1-answers-narrow.svg"><img src="/figures/compose-1-answers.svg" width="600" height="320" alt="The buyer's agent orders 40 units, and the four questions about that action, CAN, WHO, WHAT and AUDIT, each get an answer carried as a digest while the content stays with the buyer."></picture><figcaption>Four answers, each a digest. The content stays home.</figcaption></figure></li>
-      <li><figure class="fig"><picture><source media="(max-width: 640px)" srcset="/figures/compose-2-half-narrow.svg"><img src="/figures/compose-2-half.svg" width="600" height="320" alt="The four digests fold into one capsule whose first half the buyer's agent signs, while the seller's half is still empty and waiting."></picture><figcaption>They fold into one capsule: A's half, waiting.</figcaption></figure></li>
-      <li><figure class="fig"><picture><source media="(max-width: 640px)" srcset="/figures/compose-3-complete-narrow.svg"><img src="/figures/compose-3-complete.svg" width="600" height="276" alt="The seller answers, each signed half refers to the other by digest on one shared action digest, and neither side can revise the record alone."></picture><figcaption>B answers. Each half refers to the other, and the record is complete.</figcaption></figure></li>
-      <li><figure class="fig"><picture><source media="(max-width: 640px)" srcset="/figures/compose-4-history-narrow.svg"><img src="/figures/compose-4-history.svg" width="600" height="320" alt="Every action is its own capsule in each party's linked log, and each log's checkpoint goes to a witness that sees only hashes and never a record."></picture><figcaption>Every action is its own capsule in a linked history. A witness sees only hashes.</figcaption></figure></li>
-    </ol>
-    <p class="slot"><b>Already have a hash?</b> Drop it straight into its slot. Your policy engine, identity and traces stay where they are.</p>
-  </div>
-</section>
-
-<section class="part" data-part="what" id="code">
-  <div class="wrap">
-    <p class="eyebrow">The code</p>
-    <h2>Six repositories, verifiers in four languages</h2>
-    <p class="lede">Libraries, schemas and test vectors. The capsule verifiers in Python, TypeScript, Go and Rust all pass the same conformance vectors.</p>
-    <ul class="repos">
-      <li><a class="repo" href="https://github.com/action-state-group/agent-action-capsule"><svg viewBox="0 0 16 16" width="15" height="15" aria-hidden="true"><path d="M2 2.5A2.5 2.5 0 0 1 4.5 0h8.75a.75.75 0 0 1 .75.75v12.5a.75.75 0 0 1-.75.75h-2.5v-1.5h1.75v-2h-8a1 1 0 0 0-.71 1.71.75.75 0 0 1-1.06 1.06A2.49 2.49 0 0 1 2 11.5zm10.5-1h-8a1 1 0 0 0-1 1v6.71c.31-.14.65-.21 1-.21h8z"/></svg><h3>agent-action-capsule</h3><span class="d">The capsule format, the Evidence Request, verifiers and conformance vectors.</span><ul class="langs-dot" aria-label="Languages"><li><i style="background:#3572A5"></i>Python</li><li><i style="background:#3178C6"></i>TypeScript</li><li><i style="background:#00ADD8"></i>Go</li><li><i style="background:#DEA584"></i>Rust</li></ul><span class="lic">BSD-3-Clause</span></a></li>
-      <li><a class="repo" href="https://github.com/action-state-group/capsule-evidence"><svg viewBox="0 0 16 16" width="15" height="15" aria-hidden="true"><path d="M2 2.5A2.5 2.5 0 0 1 4.5 0h8.75a.75.75 0 0 1 .75.75v12.5a.75.75 0 0 1-.75.75h-2.5v-1.5h1.75v-2h-8a1 1 0 0 0-.71 1.71.75.75 0 0 1-1.06 1.06A2.49 2.49 0 0 1 2 11.5zm10.5-1h-8a1 1 0 0 0-1 1v6.71c.31-.14.65-.21 1-.21h8z"/></svg><h3>capsule-evidence</h3><span class="d">One-call seal(), framework adapters, a store that answers requests, and a viewer.</span><ul class="langs-dot" aria-label="Languages"><li><i style="background:#00ADD8"></i>Go</li><li><i style="background:#3572A5"></i>Python</li><li><i style="background:#DEA584"></i>Rust</li><li><i style="background:#3178C6"></i>TypeScript</li></ul><span class="lic">Apache-2.0</span></a></li>
-      <li><a class="repo" href="https://github.com/action-state-group/checkpointed-local-log"><svg viewBox="0 0 16 16" width="15" height="15" aria-hidden="true"><path d="M2 2.5A2.5 2.5 0 0 1 4.5 0h8.75a.75.75 0 0 1 .75.75v12.5a.75.75 0 0 1-.75.75h-2.5v-1.5h1.75v-2h-8a1 1 0 0 0-.71 1.71.75.75 0 0 1-1.06 1.06A2.49 2.49 0 0 1 2 11.5zm10.5-1h-8a1 1 0 0 0-1 1v6.71c.31-.14.65-.21 1-.21h8z"/></svg><h3>checkpointed-local-log</h3><span class="d">Each party&rsquo;s own append-only log: a Merkle Mountain Range with signed COSE checkpoints.</span><ul class="langs-dot" aria-label="Languages"><li><i style="background:#3572A5"></i>Python</li><li><i style="background:#DEA584"></i>Rust</li><li><i style="background:#00ADD8"></i>Go</li><li><i style="background:#3178C6"></i>TypeScript</li></ul><span class="lic">BSD-3-Clause</span></a></li>
-      <li><a class="repo" href="https://github.com/action-state-group/scitt-cose"><svg viewBox="0 0 16 16" width="15" height="15" aria-hidden="true"><path d="M2 2.5A2.5 2.5 0 0 1 4.5 0h8.75a.75.75 0 0 1 .75.75v12.5a.75.75 0 0 1-.75.75h-2.5v-1.5h1.75v-2h-8a1 1 0 0 0-.71 1.71.75.75 0 0 1-1.06 1.06A2.49 2.49 0 0 1 2 11.5zm10.5-1h-8a1 1 0 0 0-1 1v6.71c.31-.14.65-.21 1-.21h8z"/></svg><h3>scitt-cose</h3><span class="d">SCITT signed statements and receipts in COSE, RFC 9942 and 9943.</span><ul class="langs-dot" aria-label="Languages"><li><i style="background:#3572A5"></i>Python</li><li><i style="background:#00ADD8"></i>Go</li><li><i style="background:#DEA584"></i>Rust</li><li><i style="background:#F1E05A"></i>JavaScript</li></ul><span class="lic">Apache-2.0</span></a></li>
-      <li><a class="repo" href="https://github.com/action-state-group/scitt-payload-binding"><svg viewBox="0 0 16 16" width="15" height="15" aria-hidden="true"><path d="M2 2.5A2.5 2.5 0 0 1 4.5 0h8.75a.75.75 0 0 1 .75.75v12.5a.75.75 0 0 1-.75.75h-2.5v-1.5h1.75v-2h-8a1 1 0 0 0-.71 1.71.75.75 0 0 1-1.06 1.06A2.49 2.49 0 0 1 2 11.5zm10.5-1h-8a1 1 0 0 0-1 1v6.71c.31-.14.65-.21 1-.21h8z"/></svg><h3>scitt-payload-binding</h3><span class="d">Binds a payload to its statement, so a record means the same bytes to every verifier.</span><ul class="langs-dot" aria-label="Languages"><li><i style="background:#3572A5"></i>Python</li></ul><span class="lic">BSD-3-Clause</span></a></li>
-      <li><a class="repo" href="https://github.com/action-state-group/capsule-anchor"><svg viewBox="0 0 16 16" width="15" height="15" aria-hidden="true"><path d="M2 2.5A2.5 2.5 0 0 1 4.5 0h8.75a.75.75 0 0 1 .75.75v12.5a.75.75 0 0 1-.75.75h-2.5v-1.5h1.75v-2h-8a1 1 0 0 0-.71 1.71.75.75 0 0 1-1.06 1.06A2.49 2.49 0 0 1 2 11.5zm10.5-1h-8a1 1 0 0 0-1 1v6.71c.31-.14.65-.21 1-.21h8z"/></svg><h3>capsule-anchor</h3><span class="d">A deployable SCITT Transparency Service that witnesses checkpoints. Anyone can run it; using it is not required.</span><ul class="langs-dot" aria-label="Languages"><li><i style="background:#3572A5"></i>Python</li></ul><span class="lic">Apache-2.0</span></a></li>
-    </ul>
-  </div>
-</section>
-
 <section class="part" data-part="how" id="where">
   <div class="wrap">
     <p class="eyebrow">In the wild</p>
@@ -425,14 +363,10 @@ capsule-evidence-agentgateway        # listens on :50051 by default</code></pre>
   </div>
 </section>
 
-<section class="part" data-part="how" id="how">
+<section class="part" data-part="how" id="not">
   <div class="wrap">
-    <h2>Model asks, code verifies</h2>
-    <figure class="fig"><img src="/figures/model-asks.svg" width="560" height="300" alt="An agent's model may choose what to ask for and what to disclose, but whether a record checks out is decided by deterministic code that anyone can rerun."></figure>
-    <ul class="badges" aria-label="Primitives"><li>SHA-256</li><li>RFC 8785 JSON</li><li>Ed25519 / ES256 in COSE</li><li>ML-DSA</li><li>RFC 9162 Merkle proofs</li><li>SCITT receipts, RFC 9942 / 9943</li></ul>
-    <p class="muted">Signed and digest-committed. The holder chooses what to disclose.</p>
     <div class="notcol">
-    <h3>What it is not</h3>
+    <h2>What it is not</h2>
     <ul class="not">
       <li>A framework, harness or gateway</li>
       <li>A trust score</li>
@@ -450,8 +384,6 @@ capsule-evidence-agentgateway        # listens on :50051 by default</code></pre>
     <div>
     <h2>FAQ</h2>
     <div class="faq">
-      <details class="qa"><summary>What is a capsule?</summary><p>One small signed record of what an agent did, attempted or refused. It commits to the content by digest, so the content stays private, and its id is the hash of its own bytes. It verifies on its own, with no store and no trust in its producer.</p></details>
-      <details class="qa"><summary>What does the request add?</summary><p>One party asks another, across a company line, for exactly the records it needs. It gets back a bundle it can verify, a signed refusal, or a recorded absence that tells "never had it" from "deleted it under retention" from "will not show you".</p></details>
       <details class="qa"><summary>Who would use it?</summary><p>Agent hosts that want each action to leave a record the other side can check; commerce and payment platforms that need a record both sides of a dispute accept; and auditors who must check what an agent did without relying on the operator's own logs.</p></details>
       <details class="qa"><summary>Does a model decide whether a record checks out?</summary><p>No. Agents can use their models to decide what to ask for and what to disclose, but verification is deterministic code anyone can rerun.</p></details>
       <details class="qa"><summary>Is it a standard?</summary><p>The formats are individual IETF Internet-Drafts, not working-group documents. This project is the code, schemas and test vectors that implement them, proposed to AAIF as a Sandbox project.</p></details>
