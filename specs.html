@@ -223,6 +223,19 @@
   }
   @media(max-width:400px){ .grid4{grid-template-columns:minmax(0,1fr)} }
   @media(prefers-reduced-motion:reduce){ *{transition:none!important;scroll-behavior:auto!important} }
+
+  .repos{list-style:none;display:grid;grid-template-columns:repeat(6,minmax(0,1fr));gap:14px;margin-top:18px}
+  .repos li{grid-column:span 2}
+  .repo{display:grid;grid-template-columns:auto 1fr;gap:4px 9px;align-content:start;align-items:center;height:100%;background:#fff;border:1.5px solid var(--line);border-radius:12px;padding:16px 18px;text-decoration:none;transition:border-color 160ms var(--ease)}
+  .repo:hover{border-color:var(--brand)}
+  .repo svg{fill:var(--muted)}
+  section.part .repo h3{font-family:var(--mono);font-size:15px;margin:0;color:var(--accent);letter-spacing:0;overflow-wrap:anywhere}
+  .repo .d{grid-column:1/-1;font-size:15.5px;color:var(--muted);line-height:1.5;margin:2px 0 8px}
+  .langs-dot{grid-column:1/-1;list-style:none;display:flex;flex-wrap:wrap;gap:4px 14px;font-size:13px;color:var(--muted)}
+  .langs-dot i{display:inline-block;width:10px;height:10px;border-radius:50%;margin-right:5px;vertical-align:-1px}
+  .repo .lic{grid-column:1/-1;font-size:13px;color:var(--muted)}
+  @media(max-width:1000px){ .repos li{grid-column:span 3} }
+  @media(max-width:640px){ .repos li{grid-column:1/-1} }
 </style>
 <script type="application/ld+json">
 {
@@ -479,14 +492,15 @@
 
 <section class="part" data-part="how" id="repositories">
   <div class="wrap">
-    <h2>Six repositories</h2>
-    <ul class="rows">
-      <li><a class="ln" href="https://github.com/action-state-group/capsule-evidence">capsule-evidence</a><span class="muted">RECORD, the store library that answers ASK, and a viewer</span></li>
-      <li><a class="ln" href="https://github.com/action-state-group/agent-action-capsule">agent-action-capsule</a><span class="muted">The format, the Evidence Request, verifiers and vectors</span></li>
-      <li><a class="ln" href="https://github.com/action-state-group/checkpointed-local-log">checkpointed-local-log</a><span class="muted">An append-only log whose signed checkpoints go to witnesses</span></li>
-      <li><a class="ln" href="https://github.com/action-state-group/scitt-cose">scitt-cose</a><span class="muted">COSE receipts and a viewer</span></li>
-      <li><a class="ln" href="https://github.com/action-state-group/scitt-payload-binding">scitt-payload-binding</a><span class="muted">Payload binding, so a record means the same bytes to every verifier</span></li>
-      <li><a class="ln" href="https://github.com/action-state-group/capsule-anchor">capsule-anchor</a><span class="muted">A deployable SCITT Transparency Service that witnesses checkpoints</span></li>
+    <h2>Six repositories, verifiers in four languages</h2>
+    <p>Libraries, schemas and test vectors. The capsule verifiers in Python, TypeScript, Go and Rust all pass the same conformance vectors.</p>
+    <ul class="repos">
+      <li><a class="repo" href="https://github.com/action-state-group/capsule-evidence"><svg viewBox="0 0 16 16" width="15" height="15" aria-hidden="true"><path d="M2 2.5A2.5 2.5 0 0 1 4.5 0h8.75a.75.75 0 0 1 .75.75v12.5a.75.75 0 0 1-.75.75h-2.5v-1.5h1.75v-2h-8a1 1 0 0 0-.71 1.71.75.75 0 0 1-1.06 1.06A2.49 2.49 0 0 1 2 11.5zm10.5-1h-8a1 1 0 0 0-1 1v6.71c.31-.14.65-.21 1-.21h8z"/></svg><h3>capsule-evidence</h3><span class="d">RECORD: one-call seal() and framework adapters; a store library that answers ASK; and a viewer.</span><ul class="langs-dot" aria-label="Languages"><li><i style="background:#00ADD8"></i>Go</li><li><i style="background:#3572A5"></i>Python</li><li><i style="background:#DEA584"></i>Rust</li><li><i style="background:#3178C6"></i>TypeScript</li></ul><span class="lic">Apache-2.0</span></a></li>
+      <li><a class="repo" href="https://github.com/action-state-group/agent-action-capsule"><svg viewBox="0 0 16 16" width="15" height="15" aria-hidden="true"><path d="M2 2.5A2.5 2.5 0 0 1 4.5 0h8.75a.75.75 0 0 1 .75.75v12.5a.75.75 0 0 1-.75.75h-2.5v-1.5h1.75v-2h-8a1 1 0 0 0-.71 1.71.75.75 0 0 1-1.06 1.06A2.49 2.49 0 0 1 2 11.5zm10.5-1h-8a1 1 0 0 0-1 1v6.71c.31-.14.65-.21 1-.21h8z"/></svg><h3>agent-action-capsule</h3><span class="d">The capsule format, the Evidence Request, verifiers and conformance vectors.</span><ul class="langs-dot" aria-label="Languages"><li><i style="background:#3572A5"></i>Python</li><li><i style="background:#3178C6"></i>TypeScript</li><li><i style="background:#00ADD8"></i>Go</li><li><i style="background:#DEA584"></i>Rust</li></ul><span class="lic">BSD-3-Clause</span></a></li>
+      <li><a class="repo" href="https://github.com/action-state-group/checkpointed-local-log"><svg viewBox="0 0 16 16" width="15" height="15" aria-hidden="true"><path d="M2 2.5A2.5 2.5 0 0 1 4.5 0h8.75a.75.75 0 0 1 .75.75v12.5a.75.75 0 0 1-.75.75h-2.5v-1.5h1.75v-2h-8a1 1 0 0 0-.71 1.71.75.75 0 0 1-1.06 1.06A2.49 2.49 0 0 1 2 11.5zm10.5-1h-8a1 1 0 0 0-1 1v6.71c.31-.14.65-.21 1-.21h8z"/></svg><h3>checkpointed-local-log</h3><span class="d">Each party&rsquo;s own append-only log: a Merkle Mountain Range whose signed COSE checkpoints go to witnesses.</span><ul class="langs-dot" aria-label="Languages"><li><i style="background:#3572A5"></i>Python</li><li><i style="background:#DEA584"></i>Rust</li><li><i style="background:#00ADD8"></i>Go</li><li><i style="background:#3178C6"></i>TypeScript</li></ul><span class="lic">BSD-3-Clause</span></a></li>
+      <li><a class="repo" href="https://github.com/action-state-group/scitt-cose"><svg viewBox="0 0 16 16" width="15" height="15" aria-hidden="true"><path d="M2 2.5A2.5 2.5 0 0 1 4.5 0h8.75a.75.75 0 0 1 .75.75v12.5a.75.75 0 0 1-.75.75h-2.5v-1.5h1.75v-2h-8a1 1 0 0 0-.71 1.71.75.75 0 0 1-1.06 1.06A2.49 2.49 0 0 1 2 11.5zm10.5-1h-8a1 1 0 0 0-1 1v6.71c.31-.14.65-.21 1-.21h8z"/></svg><h3>scitt-cose</h3><span class="d">SCITT signed statements and receipts in COSE, RFC 9942 and 9943, and a viewer.</span><ul class="langs-dot" aria-label="Languages"><li><i style="background:#3572A5"></i>Python</li><li><i style="background:#00ADD8"></i>Go</li><li><i style="background:#DEA584"></i>Rust</li><li><i style="background:#F1E05A"></i>JavaScript</li></ul><span class="lic">Apache-2.0</span></a></li>
+      <li><a class="repo" href="https://github.com/action-state-group/scitt-payload-binding"><svg viewBox="0 0 16 16" width="15" height="15" aria-hidden="true"><path d="M2 2.5A2.5 2.5 0 0 1 4.5 0h8.75a.75.75 0 0 1 .75.75v12.5a.75.75 0 0 1-.75.75h-2.5v-1.5h1.75v-2h-8a1 1 0 0 0-.71 1.71.75.75 0 0 1-1.06 1.06A2.49 2.49 0 0 1 2 11.5zm10.5-1h-8a1 1 0 0 0-1 1v6.71c.31-.14.65-.21 1-.21h8z"/></svg><h3>scitt-payload-binding</h3><span class="d">Binds a payload to its statement, so a record means the same bytes to every verifier.</span><ul class="langs-dot" aria-label="Languages"><li><i style="background:#3572A5"></i>Python</li></ul><span class="lic">BSD-3-Clause</span></a></li>
+      <li><a class="repo" href="https://github.com/action-state-group/capsule-anchor"><svg viewBox="0 0 16 16" width="15" height="15" aria-hidden="true"><path d="M2 2.5A2.5 2.5 0 0 1 4.5 0h8.75a.75.75 0 0 1 .75.75v12.5a.75.75 0 0 1-.75.75h-2.5v-1.5h1.75v-2h-8a1 1 0 0 0-.71 1.71.75.75 0 0 1-1.06 1.06A2.49 2.49 0 0 1 2 11.5zm10.5-1h-8a1 1 0 0 0-1 1v6.71c.31-.14.65-.21 1-.21h8z"/></svg><h3>capsule-anchor</h3><span class="d">A deployable SCITT Transparency Service that witnesses checkpoints. Anyone can run it; using it is not required.</span><ul class="langs-dot" aria-label="Languages"><li><i style="background:#3572A5"></i>Python</li></ul><span class="lic">Apache-2.0</span></a></li>
     </ul>
     <p class="linkrow"><a class="ln" href="/docs/conformance">Conformance vectors &rarr;</a> <a class="ln" href="/docs/specifications">Drafts with their vectors &rarr;</a></p>
   </div>

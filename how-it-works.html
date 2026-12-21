@@ -223,6 +223,34 @@
   }
   @media(max-width:400px){ .grid4{grid-template-columns:minmax(0,1fr)} }
   @media(prefers-reduced-motion:reduce){ *{transition:none!important;scroll-behavior:auto!important} }
+
+  .silos{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:12px;list-style:none;margin-top:18px}
+  .silos li{background:#fff;border:1.5px solid var(--line);border-radius:12px;padding:13px 14px;font-weight:600;font-size:15px}
+  .silos b{display:block;font-family:var(--mono);font-size:13px;letter-spacing:.8px;color:var(--accent)}
+  .silos span{display:block;border:1.5px dashed #B42318;border-radius:8px;padding:7px 10px;margin-top:10px;font-size:13.5px;font-weight:500}
+  .silos code{display:block;background:none;border:0;padding:0;color:#B42318;font-size:13px;font-weight:400}
+  section.part .nojoin{max-width:none;text-align:center;color:#B42318;font-size:17px;font-weight:600;margin:10px 0 26px}
+  .digest{display:grid;grid-template-columns:minmax(0,1.25fr) 84px minmax(0,1fr);align-items:center;margin-bottom:18px}
+  .digest .act{background:#fff;border:1.5px solid var(--line);border-radius:14px;padding:16px 18px}
+  .digest .act p{font-size:14.5px;color:var(--muted);margin-bottom:8px} .digest .act b{font-family:var(--mono);color:var(--accent)}
+  .digest pre{font-family:var(--mono);font-size:13.5px;line-height:1.55;overflow-x:auto}
+  .digest .arrow{text-align:center;font-family:var(--mono);font-size:12.5px;color:var(--muted);line-height:1.3}
+  .digest .arrow span{display:block;font-size:26px;color:var(--ink)}
+  .digest .ad{background:var(--ink);border-radius:14px;padding:20px 22px;color:#C9D2DC;font-size:14.5px}
+  .digest .ad p{margin:0} .digest .ad .t{font-family:var(--mono);font-size:12.5px;font-weight:600;letter-spacing:1px;text-transform:uppercase;color:var(--capsule)}
+  .digest .ad .h{font-family:var(--mono);font-size:24px;font-weight:600;color:#fff;margin:2px 0 6px}
+  .steps.from2{counter-reset:st 1}
+  .steps.from2 .fig{height:100%;display:flex;flex-direction:column}
+  .steps.from2 figcaption{order:-1;margin:0 0 10px;font-size:15px;font-weight:500;color:var(--ink);max-width:none}
+  #model-asks .badges+p{margin-top:14px}
+  section.part .slot{margin:18px 0 0;max-width:none;background:var(--accent);color:#fff;border-radius:12px;padding:16px 20px;font-size:17px}
+  @media(max-width:1000px){ .silos{grid-template-columns:repeat(2,minmax(0,1fr))} }
+  @media(max-width:640px){
+    .silos{gap:8px} .silos li{padding:11px 10px;font-size:14px} .silos span{padding:6px 8px}
+    .digest{grid-template-columns:minmax(0,1fr);gap:8px}
+    .digest .act{padding:14px} .digest pre{font-size:13px}
+    .digest .arrow span{display:inline-block;transform:rotate(90deg);margin-right:10px;font-size:20px;vertical-align:-3px}
+  }
 </style>
 <script type="application/ld+json">
 {
@@ -468,10 +496,36 @@
     <figure class="fig"><img src="/figures/capsule-card.svg" width="560" height="400" alt="A capsule is one small signed record that says who acted, under what authority, what was done and what backs it, commits to the content by digest, and verifies on its own."></figure>
     <div>
       <h2>RECORD: the capsule</h2>
-      <p>One small signed record of what an agent did, attempted or refused. It commits to the content by digest, so the content stays private, and its id is the hash of its own bytes.</p>
+      <p>One small signed record of what an agent did, attempted or refused. It commits to the content by digest, so the content stays private, and its id is the hash of its own bytes. It verifies on its own, with no store and no trust in its producer.</p>
       <p>Each party to a cross-company action seals its own capsule under its own key (bilateral attestation). A capsule cites the records other systems already produce, such as mandates, payment receipts, tool calls and traces, by digest.</p>
       <p class="muted">In <a class="ln" href="https://github.com/action-state-group/capsule-evidence">capsule-evidence</a>: one pip install, one capsule per tool call, adapters for 15 frameworks.</p>
     </div>
+  </div>
+</section>
+
+<section class="part" data-part="what" id="compose">
+  <div class="wrap">
+    <h2>What RECORD seals: four answers, one action</h2>
+    <p>One action raises four questions. Today each answer lives in its own system under its own ID, with nothing joining them.</p>
+    <ul class="silos" aria-label="Four questions, and where each answer lives today"><li><b>CAN</b> Was it allowed?<span>Policy engine<code>decision #8812</code></span></li><li><b>WHO</b> Who authorised it?<span>Identity<code>session u-71c</code></span></li><li><b>WHAT</b> What happened?<span>Agent runtime<code>trace 7f3a&hellip;</code></span></li><li><b>AUDIT</b> Was it enforced?<span>Audit log<code>seq 551</code></span></li></ul>
+    <p class="nojoin"><span aria-hidden="true">&#10005;</span> four IDs, no shared key</p>
+    <div class="digest">
+      <div class="act"><p><b>1.</b> Before it acts, the agent fingerprints the action</p>
+<pre tabindex="0" role="region" aria-label="The fields the action digest covers, with example values">{ "name": "write_order",
+  "payload_digest": "sha256:&hellip;",
+  "argv": ["send", "--to", "b.example"],
+  "program": "&hellip;",  "cwd": "&hellip;",
+  "context_digest": "&hellip;" }</pre></div>
+      <div class="arrow"><span aria-hidden="true">&rarr;</span>SHA-256</div>
+      <div class="ad"><p class="t">Action digest</p><p class="h">9d0c47ab&hellip;</p><p>Computed by the acting agent before anything runs. Every record about this action carries it.</p></div>
+    </div>
+    <ol class="steps from2" start="2">
+      <li><figure class="fig"><picture><source media="(max-width: 640px)" srcset="/figures/compose-1-answers-narrow.svg"><img src="/figures/compose-1-answers.svg" width="600" height="320" alt="The buyer's agent orders 40 units, and the four questions about that action, CAN, WHO, WHAT and AUDIT, each get an answer carried as a digest while the content stays with the buyer."></picture><figcaption>Four answers, each a digest. The content stays home.</figcaption></figure></li>
+      <li><figure class="fig"><picture><source media="(max-width: 640px)" srcset="/figures/compose-2-half-narrow.svg"><img src="/figures/compose-2-half.svg" width="600" height="320" alt="The four digests fold into one capsule whose first half the buyer's agent signs, while the seller's half is still empty and waiting."></picture><figcaption>They fold into one capsule: A's half, waiting.</figcaption></figure></li>
+      <li><figure class="fig"><picture><source media="(max-width: 640px)" srcset="/figures/compose-3-complete-narrow.svg"><img src="/figures/compose-3-complete.svg" width="600" height="276" alt="The seller answers, each signed half refers to the other by digest on one shared action digest, and neither side can revise the record alone."></picture><figcaption>B answers. Each half refers to the other, and the record is complete.</figcaption></figure></li>
+      <li><figure class="fig"><picture><source media="(max-width: 640px)" srcset="/figures/compose-4-history-narrow.svg"><img src="/figures/compose-4-history.svg" width="600" height="320" alt="Every action is its own capsule in each party's linked log, and each log's checkpoint goes to a witness that sees only hashes and never a record."></picture><figcaption>Every action is its own capsule in a linked history. A witness sees only hashes.</figcaption></figure></li>
+    </ol>
+    <p class="slot"><b>Already have a hash?</b> Drop it straight into its slot. Your policy engine, identity and traces stay where they are.</p>
   </div>
 </section>
 
@@ -481,7 +535,7 @@
     <div>
       <h2>ASK: one request, three answers</h2>
       <p>One party asks another for exactly the records it needs, over HTTP, MCP, A2A or a Nostr mailbox. Any store can answer.</p>
-      <p>The answer is a bundle it can verify, a signed refusal, or a recorded absence. Answers from several parties join into one object a third party checks.</p>
+      <p>The answer is a bundle it can verify, a signed refusal, or a recorded absence that tells "never had it" from "deleted it under retention" from "will not show you". Answers from several parties join into one object a third party checks.</p>
       <p class="muted">The Evidence Request is in <a class="ln" href="https://github.com/action-state-group/agent-action-capsule">agent-action-capsule</a>; a store library that answers it is in capsule-evidence.</p>
     </div>
   </div>
@@ -494,6 +548,17 @@
       <li class="tile"><span class="k">VERIFY</span><span class="d">Offline, without trusting the sender: verifiers in Python, TypeScript, Go and Rust that agree on shared conformance vectors, an append-only log whose signed checkpoints go to witnesses, COSE receipts, and payload binding.</span><span class="r"><a class="ln" href="https://github.com/action-state-group/agent-action-capsule">agent-action-capsule</a> · <a class="ln" href="https://github.com/action-state-group/checkpointed-local-log">checkpointed-local-log</a> · <a class="ln" href="https://github.com/action-state-group/scitt-cose">scitt-cose</a> · <a class="ln" href="https://github.com/action-state-group/scitt-payload-binding">scitt-payload-binding</a> · <a class="ln" href="https://github.com/action-state-group/capsule-anchor">capsule-anchor</a></span></li>
       <li class="tile"><span class="k">SHOW</span><span class="d">Lets a person read the same records.</span><span class="r">the viewers in capsule-evidence and scitt-cose</span></li>
     </ol>
+  </div>
+</section>
+
+<section class="part" data-part="how" id="model-asks">
+  <div class="wrap split">
+    <figure class="fig"><img src="/figures/model-asks.svg" width="560" height="300" alt="An agent's model may choose what to ask for and what to disclose, but whether a record checks out is decided by deterministic code that anyone can rerun."></figure>
+    <div>
+      <h2>Model asks, code verifies</h2>
+      <ul class="badges" aria-label="Primitives"><li>SHA-256</li><li>RFC 8785 JSON</li><li>Ed25519 / ES256 in COSE</li><li>ML-DSA</li><li>RFC 9162 Merkle proofs</li><li>SCITT receipts, RFC 9942 / 9943</li></ul>
+      <p class="muted">Signed and digest-committed. The holder chooses what to disclose.</p>
+    </div>
   </div>
 </section>
 
