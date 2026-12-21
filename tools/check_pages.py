@@ -174,6 +174,13 @@ def main() -> int:
             fail("json-ld", f"{where}: the FAQPage does not equal the page's FAQ")
         if sorted(g["name"] for g in code) != sorted(r[0] for r in site_pages.REPOS):
             fail("json-ld", f"{where}: SoftwareSourceCode does not name the six repositories")
+        # the JSON-LD comes from REPOS, so REPOS is also held to the repository cards the home page shows:
+        # a repository dropped from REPOS would otherwise leave the JSON-LD and REPOS equal, and the check silent
+        if name == "home":
+            sec = re.search(r'<section\b[^>]*\bid="code".*?</section>', main_html, re.S)
+            shown = re.findall(r'<a class="repo" href="https://github\.com/action-state-group/([\w.-]+)"', sec.group(0) if sec else "")
+            if sorted(shown) != sorted(r[0] for r in site_pages.REPOS):
+                fail("json-ld", f"{where}: the repository cards ({len(shown)}) and REPOS ({len(site_pages.REPOS)}) do not name the same repositories")
         # 7. home
         if name == "home":
             hero = first.group(0) if first else ""
