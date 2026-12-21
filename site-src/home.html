@@ -1,5 +1,5 @@
 <!--meta
-{"title": "Agent Action Capsule: agent logs are claims, capsules are evidence", "description": "An open protocol for agents to request and verify each other's signed action records, offline, over any transport. Four verbs: RECORD, ASK, VERIFY, SHOW.", "path": "/", "out": "index.html", "maxWords": 1450, "nav": "home", "twinTitle": "Agent Action Capsule"}
+{"title": "Agent Action Capsule: agent logs are claims, capsules are evidence", "description": "An open protocol for agents to request and verify each other's signed action records, offline, over any transport. Four verbs: RECORD, ASK, VERIFY, SHOW.", "path": "/", "out": "index.html", "maxWords": 1390, "nav": "home", "twinTitle": "Agent Action Capsule"}
 -->
 <header class="hero home-hero" data-part="why">
   <div class="wrap hero-grid">
@@ -135,7 +135,7 @@ echo 'Before calling capsulectl, read and follow capsulectl-skill/AGENTS.md.' &g
           <p class="from">Adapted from the <a class="ln" href="https://github.com/action-state-group/capsule-evidence/blob/74d928bce50504fcb08ff6b52643ed63caf68b4a/capsulectl/docs/RELEASING.md">capsulectl release guide</a>. Binaries: linux/amd64, linux/arm64, darwin/arm64.</p>
         </div>
         <div class="tside">
-          <div class="tk"><h4>What your agent learns</h4><p>RECORD &middot; ASK &middot; VERIFY &middot; SHOW as capsulectl verbs: one skill, as SKILL.md for Claude Code and AGENTS.md for Codex.</p><p>The skill teaches the verbs. To seal tool calls automatically, add an adapter.</p></div>
+          <div class="tk"><h4>What your agent learns</h4><p>The four verbs as capsulectl commands: SKILL.md for Claude Code, AGENTS.md for Codex. To seal tool calls automatically, add an adapter.</p></div>
           <div class="tk"><h4 id="l-adapters">Adapters</h4><ul class="hn" aria-labelledby="l-adapters">
             <li><a href="https://github.com/action-state-group/capsule-evidence/blob/c7d9af76fb328e99150a4cfdb7ec52f67af552e6/docs/adapters/goose.md">Goose</a></li>
             <li><a href="https://github.com/action-state-group/capsule-evidence/blob/c7d9af76fb328e99150a4cfdb7ec52f67af552e6/docs/adapters/mcp.md">MCP</a></li>
@@ -182,7 +182,7 @@ if __name__ == "__main__":
           <p class="from">From the <a class="ln" href="https://github.com/action-state-group/capsule-evidence/blob/c7d9af76fb328e99150a4cfdb7ec52f67af552e6/docs/adapters/goose.md">Goose adapter page</a>.</p>
         </div>
         <div class="tside">
-          <div class="tk"><h4>What gets sealed</h4><p>One signed capsule for each call that returns, with its arguments and result as digests. Only the tools you decorate are sealed.</p></div>
+          <div class="tk"><h4>What gets sealed</h4><p>One signed capsule per call that returns, arguments and result as digests, for the tools you decorate.</p></div>
           <div class="tk"><h4>Connect it</h4><p>Goose extensions are MCP servers: <a class="ln" href="https://github.com/action-state-group/capsule-evidence/blob/c7d9af76fb328e99150a4cfdb7ec52f67af552e6/docs/adapters/goose.md#add-this-server-to-goose">add yours to Goose</a>. Any other MCP client works the same way: <a class="ln" href="https://github.com/action-state-group/capsule-evidence/blob/c7d9af76fb328e99150a4cfdb7ec52f67af552e6/docs/adapters/mcp.md">MCP adapter page</a>.</p></div>
           <div class="tk"><h4>Check the ledger</h4><pre class="term" data-source="https://github.com/action-state-group/capsule-evidence/blob/c7d9af76fb328e99150a4cfdb7ec52f67af552e6/docs/adapters/goose.md#verify-after-a-goose-session" aria-label="Command that checks the local ledger"><code>capsule-evidence verify --store ./capsule-ledger</code></pre></div>
         </div>
@@ -240,7 +240,7 @@ capsule-evidence-agentgateway        # listens on :50051 by default</code></pre>
           <p class="from">Adapted from the <a class="ln" href="https://github.com/action-state-group/capsule-evidence/blob/c7d9af76fb328e99150a4cfdb7ec52f67af552e6/docs/adapters/agentgateway.md">agentgateway adapter page</a>.</p>
         </div>
         <div class="tside">
-          <div class="tk"><h4>What gets sealed</h4><p>Two linked capsules per <code>tools/call</code> through the gateway: one when the gateway sees the call, one with its outcome. Your agents and tools need no change.</p></div>
+          <div class="tk"><h4>What gets sealed</h4><p>Two linked capsules per <code>tools/call</code> through the gateway: one when the gateway sees it, one with its outcome. Agents and tools are unchanged.</p></div>
           <div class="tk"><h4>If the service is down</h4><p>With <code>failOpen</code>, calls still go through, unsealed. <a class="ln" href="https://github.com/action-state-group/capsule-evidence/blob/c7d9af76fb328e99150a4cfdb7ec52f67af552e6/docs/adapters/agentgateway.md#failuremode-options">Other failure modes</a>.</p></div>
         </div>
       </div>
@@ -311,10 +311,9 @@ capsule-evidence-agentgateway        # listens on :50051 by default</code></pre>
       <figure class="panel bad"><figcaption class="plab">Today &middot; take my word for it</figcaption>
         <picture><source media="(max-width: 640px)" srcset="/figures/hero-today-narrow.svg"><img src="/figures/hero-today.svg" width="440" height="300" alt="Today, each company's agent keeps only its own log, the two logs disagree about one order, and neither side can check the other's."></picture></figure>
     </div>
-    <ol class="verbs" aria-label="The four verbs"><li><b>RECORD</b> seal it under your own key</li><li><b>ASK</b> for exactly what you need</li><li><b>VERIFY</b> offline, in four languages</li><li><b>SHOW</b> it to a person, side by side</li></ol>
+    <figure class="fig fig-wide verbsfig"><picture><source media="(max-width: 900px)" srcset="/figures/four-verbs-narrow.svg" width="340" height="1274"><img src="/figures/four-verbs.svg" width="1082" height="362" alt="RECORD seals what an agent did under its own key, ASK asks the other party for exactly the records it needs, VERIFY checks them offline without trusting the sender, and SHOW lets a person read the same records side by side, across six repositories."></picture></figure>
     <div class="ask2">
       <figure class="fig"><figcaption class="plab">ASK has three answers</figcaption><picture><source media="(max-width: 640px)" srcset="/figures/request-narrow.svg"><img src="/figures/request.svg" width="600" height="380" alt="An asker sends an Evidence Request for exactly the records it needs, and the holder answers with a bundle the asker can verify, a signed refusal or a recorded absence."></picture></figure>
-      <p class="askok">No platform in the middle. Verification is deterministic code anyone can rerun.</p>
     </div>
   </div>
 </section>
@@ -335,13 +334,8 @@ capsule-evidence-agentgateway        # listens on :50051 by default</code></pre>
         <div><dt>Sealed</dt><dd>What the agent did, citing its mandate by digest.</dd></div>
         <div><dt>Asked</dt><dd>Both companies, by an auditor chosen later.</dd></div>
         <div><dt>Verified</dt><dd>Whether the two records agree; not that the action was authorised.</dd></div></dl></li>
-      <!-- #80 Use cases: "Inference served by a stranger": the serving node keeps a signed record of each request it serves,
-           which the other party can check offline; neither side has a shared operator to ask -->
-      <li><h3>Inference served by a stranger</h3><dl>
-        <div><dt>Sealed</dt><dd>Each request the serving node answers.</dd></div>
-        <div><dt>Asked</dt><dd>The serving node, for that request&rsquo;s record.</dd></div>
-        <div><dt>Verified</dt><dd>Offline, with no shared operator to ask.</dd></div></dl></li>
     </ul>
+    <p class="more"><a class="ln" href="/why#use-cases">All nine use cases &rarr;</a></p>
   </div>
 </section>
 
@@ -361,6 +355,9 @@ capsule-evidence-agentgateway        # listens on :50051 by default</code></pre>
         <tr><th scope="row">OpenTelemetry traces</th><td data-label="Gives the other side">That something ran</td><td data-label="Leaves open">A party&rsquo;s signed record of what was done</td></tr>
         <!-- #80 "Works with existing records": none defines how one party asks another for its records of a specific action -->
         <tr><th scope="row">in-toto attestations, W3C Verifiable Credentials</th><td data-label="Gives the other side">A record of something real</td><td data-label="Leaves open">How to ask another party for its records of one action</td></tr>
+        <!-- #80 Specifications: "built on RFC 9943 (SCITT architecture) and RFC 9942 (COSE Receipts)"; What it is not:
+             "any SCITT Transparency Service can witness it". SCITT gives the service and its receipts; the capsule is the statement -->
+        <tr><th scope="row">SCITT (RFC 9943, RFC 9942)</th><td data-label="Gives the other side">Receipts from a transparency service</td><td data-label="Leaves open">A format for one agent action; a capsule is built on SCITT</td></tr>
         <!-- #80 Project Description: either party, or an auditor, can verify offline; "What a check shows": it does not establish
              that the reported event happened or that every action was captured -->
         <tr class="us"><th scope="row">A capsule</th><td data-label="Gives the other side">A signed record it checks offline</td><td data-label="Leaves open">Whether the action happened, or all were captured</td></tr>
@@ -462,7 +459,7 @@ capsule-evidence-agentgateway        # listens on :50051 by default</code></pre>
     </div>
     <aside id="existing">
     <h2>Works with existing records</h2>
-    <p>OpenTelemetry traces, in-toto attestations and W3C Verifiable Credentials record real things, and a capsule cites them by digest.</p>
+    <p>A capsule cites them by digest. <a class="ln" href="#compare">See what each leaves open</a>.</p>
       <svg class="bird perch" viewBox="0 0 220 158" width="230" height="165" aria-hidden="true" focusable="false"><use href="#bird-left"/></svg>
     </aside>
   </div>

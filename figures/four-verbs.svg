@@ -1,46 +1,65 @@
-<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 640 420" width="640" height="420" role="img" aria-labelledby="fv-t fv-d">
-<title id="fv-t">Four verbs, five repositories: RECORD, ASK, VERIFY, SHOW</title>
-<desc id="fv-d">RECORD seals what an agent did (capsule-evidence). ASK requests exactly the records needed and answers the request (agent-action-capsule, capsule-evidence). VERIFY checks records offline without trusting the sender (agent-action-capsule, checkpointed-local-log, scitt-cose, scitt-payload-binding). SHOW lets a person read the same records (the viewers in capsule-evidence and scitt-cose).</desc>
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1082 362" width="1082" height="362" role="img" aria-labelledby="fv-tw fv-dw">
+<title id="fv-tw">Four verbs, six repositories: RECORD, ASK, VERIFY, SHOW</title>
+<desc id="fv-dw">RECORD seals what an agent did under its own key, as a capsule (capsule-evidence). ASK asks the other party for exactly the records it needs; the holder answers with a bundle, a signed refusal or a recorded absence (agent-action-capsule, capsule-evidence). VERIFY checks records offline without trusting the sender (agent-action-capsule, checkpointed-local-log, scitt-cose, scitt-payload-binding, capsule-anchor). SHOW lets a person read the same records, A&#8217;s and B&#8217;s side by side (the viewers in capsule-evidence and scitt-cose).</desc>
 <style>
   text{font-family:Inter,system-ui,-apple-system,'Segoe UI',Roboto,sans-serif;fill:#0B0E14}
-  .k{font-family:'IBM Plex Mono',ui-monospace,Menlo,monospace;font-weight:600;font-size:22px;letter-spacing:1px;fill:#0B0E14}
-  .kon{fill:#FFFFFF}
-  .d{font-size:19px}
-  .r{font-family:'IBM Plex Mono',ui-monospace,Menlo,monospace;font-size:14px;fill:#2F3742}
-  .n{font-family:'IBM Plex Mono',ui-monospace,Menlo,monospace;font-size:13px;fill:#6B7280}
-  .t{fill:#FFFFFF;stroke:#8A919C;stroke-width:1.5}
-  .on{fill:#F2F5F7;stroke:#0B0E14;stroke-width:2}
-  .kb{fill:#F2F5F7} .kbon{fill:#0B0E14}
+  .k{font-family:'IBM Plex Mono',ui-monospace,Menlo,monospace;font-weight:600;font-size:21px;letter-spacing:1px;fill:#fff}
+  .d{font-size:16px}
+  .l{font-size:14px;font-weight:600}
+  .s{font-family:'IBM Plex Mono',ui-monospace,Menlo,monospace;font-size:13px;fill:#2F3742}
+  .r{font-family:'IBM Plex Mono',ui-monospace,Menlo,monospace;font-size:13.5px;fill:#2F3742}
+  .t{fill:#fff;stroke:#0B0E14;stroke-width:2}
+  .kb{fill:#0B0E14}
+  .bx{fill:#fff;stroke:#0B0E14;stroke-width:1.5}
+  .ok{fill:#E3F4EE;stroke:#0E8F6A;stroke-width:1.5}
+  .dash{fill:#F2F5F7;stroke:#6B7280;stroke-width:1.5;stroke-dasharray:4 3}
+  .ar{fill:none;stroke:#6B7280;stroke-width:2;marker-end:url(#arw)}
+  .ga{fill:none;stroke:#0E8F6A;stroke-width:2.5;marker-end:url(#gaw)}
+  @media (prefers-reduced-motion: no-preference){
+  @keyframes on0{0%,3.9%{opacity:.28}7%,88%{opacity:1}94%,100%{opacity:.28}}@keyframes hi0{0%,3.9%{stroke:#8A919C;stroke-width:1.5}7%,15%{stroke:#0E8F6A;stroke-width:3}18%,88%{stroke:#0B0E14;stroke-width:2}94%,100%{stroke:#8A919C;stroke-width:1.5}}@keyframes kb0{0%,3.9%{fill:#F2F5F7}7%,88%{fill:#0B0E14}94%,100%{fill:#F2F5F7}}@keyframes kt0{0%,3.9%{fill:#0B0E14}7%,88%{fill:#fff}94%,100%{fill:#0B0E14}}@keyframes on1{0%,15.9%{opacity:.28}19%,88%{opacity:1}94%,100%{opacity:.28}}@keyframes hi1{0%,15.9%{stroke:#8A919C;stroke-width:1.5}19%,27%{stroke:#0E8F6A;stroke-width:3}30%,88%{stroke:#0B0E14;stroke-width:2}94%,100%{stroke:#8A919C;stroke-width:1.5}}@keyframes kb1{0%,15.9%{fill:#F2F5F7}19%,88%{fill:#0B0E14}94%,100%{fill:#F2F5F7}}@keyframes kt1{0%,15.9%{fill:#0B0E14}19%,88%{fill:#fff}94%,100%{fill:#0B0E14}}@keyframes on2{0%,27.9%{opacity:.28}31%,88%{opacity:1}94%,100%{opacity:.28}}@keyframes hi2{0%,27.9%{stroke:#8A919C;stroke-width:1.5}31%,39%{stroke:#0E8F6A;stroke-width:3}42%,88%{stroke:#0B0E14;stroke-width:2}94%,100%{stroke:#8A919C;stroke-width:1.5}}@keyframes kb2{0%,27.9%{fill:#F2F5F7}31%,88%{fill:#0B0E14}94%,100%{fill:#F2F5F7}}@keyframes kt2{0%,27.9%{fill:#0B0E14}31%,88%{fill:#fff}94%,100%{fill:#0B0E14}}@keyframes on3{0%,39.9%{opacity:.28}43%,88%{opacity:1}94%,100%{opacity:.28}}@keyframes hi3{0%,39.9%{stroke:#8A919C;stroke-width:1.5}43%,51%{stroke:#0E8F6A;stroke-width:3}54%,88%{stroke:#0B0E14;stroke-width:2}94%,100%{stroke:#8A919C;stroke-width:1.5}}@keyframes kb3{0%,39.9%{fill:#F2F5F7}43%,88%{fill:#0B0E14}94%,100%{fill:#F2F5F7}}@keyframes kt3{0%,39.9%{fill:#0B0E14}43%,88%{fill:#fff}94%,100%{fill:#0B0E14}}
+  .p0 .c{animation:on0 12s linear infinite}.p0 .t{animation:hi0 12s linear infinite}.p0 .kb{animation:kb0 12s linear infinite}.p0 .k{animation:kt0 12s linear infinite}.p1 .c{animation:on1 12s linear infinite}.p1 .t{animation:hi1 12s linear infinite}.p1 .kb{animation:kb1 12s linear infinite}.p1 .k{animation:kt1 12s linear infinite}.a1{animation:on1 12s linear infinite}.p2 .c{animation:on2 12s linear infinite}.p2 .t{animation:hi2 12s linear infinite}.p2 .kb{animation:kb2 12s linear infinite}.p2 .k{animation:kt2 12s linear infinite}.a2{animation:on2 12s linear infinite}.p3 .c{animation:on3 12s linear infinite}.p3 .t{animation:hi3 12s linear infinite}.p3 .kb{animation:kb3 12s linear infinite}.p3 .k{animation:kt3 12s linear infinite}.a3{animation:on3 12s linear infinite}
+  }
 </style>
-<defs><marker id="ar" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="6" markerHeight="6" orient="auto"><path d="M0 0L10 5L0 10z" fill="#6B7280"/></marker></defs>
-<rect class="t" x="2" y="2" width="306" height="201" rx="14"/>
-<rect class="kb" x="20" y="20" width="106" height="34" rx="8"/>
-<text class="k" x="31" y="44">RECORD</text>
-<text class="d" x="22" y="88">Seals what an agent did,</text>
-<text class="d" x="22" y="113">through a hook in its harness.</text>
-<text class="r" x="22" y="183">capsule-evidence</text>
-<rect class="t" x="332" y="2" width="306" height="201" rx="14"/>
-<rect class="kb" x="350" y="20" width="64" height="34" rx="8"/>
-<text class="k" x="361" y="44">ASK</text>
-<text class="d" x="352" y="88">Asks the other party for</text>
-<text class="d" x="352" y="113">exactly the records it needs.</text>
-<text class="r" x="352" y="164">agent-action-capsule</text>
-<text class="r" x="352" y="183">capsule-evidence</text>
-<rect class="t" x="2" y="217" width="306" height="201" rx="14"/>
-<rect class="kb" x="20" y="235" width="106" height="34" rx="8"/>
-<text class="k" x="31" y="259">VERIFY</text>
-<text class="d" x="22" y="303">Checks records offline,</text>
-<text class="d" x="22" y="328">without trusting the sender.</text>
-<text class="r" x="22" y="360">agent-action-capsule · scitt-cose</text>
-<text class="r" x="22" y="379">checkpointed-local-log</text>
-<text class="r" x="22" y="398">scitt-payload-binding</text>
-<rect class="t" x="332" y="217" width="306" height="201" rx="14"/>
-<rect class="kb" x="350" y="235" width="78" height="34" rx="8"/>
-<text class="k" x="361" y="259">SHOW</text>
-<text class="d" x="352" y="303">Lets a person read</text>
-<text class="d" x="352" y="328">the same records.</text>
-<text class="r" x="352" y="379">viewers: capsule-evidence,</text>
-<text class="r" x="352" y="398">scitt-cose</text>
-<path d="M311 100h16" stroke="#6B7280" stroke-width="2" marker-end="url(#ar)"/>
-<path d="M311 315h16" stroke="#6B7280" stroke-width="2" marker-end="url(#ar)"/>
+<defs><marker id="arw" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="6" markerHeight="6" orient="auto"><path d="M0 0L10 5L0 10z" fill="#6B7280"/></marker><marker id="gaw" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="5" markerHeight="5" orient="auto"><path d="M0 0L10 5L0 10z" fill="#0E8F6A"/></marker></defs>
+<g class="p p0">
+<rect class="t" x="2" y="2" width="250" height="358" rx="14"/>
+<g transform="translate(20 20)"><rect class="kb" width="118" height="34" rx="8"/><text class="k" x="18" y="24">RECORD</text></g>
+<g class="c"><g transform="translate(2 68)"><rect class="bx" x="8" y="30" width="78" height="38" rx="7"/><text class="l" x="47.0" y="53.5" text-anchor="middle">agent</text><path class="ar" d="M90 49h32"/><path d="M147.0 32h31.0v34h-31.0a17.0 17.0 0 0 1 0 -34z" fill="#0B0E14"/><path d="M178.0 32h31.0a17.0 17.0 0 0 1 0 34h-31.0z" fill="#0E8F6A"/><path d="M194.0 49.0l5 5l10 -11" fill="none" stroke="#fff" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/><text class="s" x="178" y="92" text-anchor="middle">a capsule</text></g>
+<text class="d" x="20" y="204">Seals what an agent did,</text>
+<text class="d" x="20" y="226">under its own key.</text>
+<text class="r" x="20" y="266">capsule-evidence</text>
+</g></g>
+<g class="p p1">
+<rect class="t" x="278" y="2" width="250" height="358" rx="14"/>
+<g transform="translate(296 20)"><rect class="kb" width="77" height="34" rx="8"/><text class="k" x="18" y="24">ASK</text></g>
+<g class="c"><g transform="translate(278 68)"><rect class="bx" x="8" y="4" width="80" height="34" rx="7"/><text class="l" x="48.0" y="25.5" text-anchor="middle">asker</text><rect class="bx" x="160" y="4" width="82" height="34" rx="7"/><text class="l" x="201.0" y="25.5" text-anchor="middle">holder</text><path class="ar" d="M92 21h64"/><path d="M201 42v16M42 58H208" fill="none" stroke="#6B7280" stroke-width="2"/><path class="ar" d="M42 58v12"/><path class="ar" d="M125 58v12"/><path class="ar" d="M208 58v12"/><rect class="ok" x="4" y="74" width="76" height="30" rx="7"/><text class="l" x="42.0" y="93.5" text-anchor="middle">bundle</text><rect class="bx" x="87" y="74" width="76" height="30" rx="7"/><text class="l" x="125.0" y="93.5" text-anchor="middle">refusal</text><rect class="dash" x="170" y="74" width="76" height="30" rx="7"/><text class="l" x="208.0" y="93.5" text-anchor="middle">absence</text></g>
+<text class="d" x="296" y="204">Asks the other party for</text>
+<text class="d" x="296" y="226">exactly the records it needs.</text>
+<text class="r" x="296" y="266">agent-action-capsule</text>
+<text class="r" x="296" y="284">capsule-evidence</text>
+</g></g>
+<g class="p p2">
+<rect class="t" x="554" y="2" width="250" height="358" rx="14"/>
+<g transform="translate(572 20)"><rect class="kb" width="118" height="34" rx="8"/><text class="k" x="18" y="24">VERIFY</text></g>
+<g class="c"><g transform="translate(554 68)"><path d="M43.0 26h31.0v34h-31.0a17.0 17.0 0 0 1 0 -34z" fill="#0B0E14"/><path d="M74.0 26h31.0a17.0 17.0 0 0 1 0 34h-31.0z" fill="#0E8F6A"/><path class="ar" d="M128 43h30"/><circle cx="190" cy="43" r="22" fill="#0E8F6A"/><path d="M180 43l7 7l13 -14" fill="none" stroke="#fff" stroke-width="3.5" stroke-linecap="round" stroke-linejoin="round"/><text class="s" x="125" y="96" text-anchor="middle">offline, same answer</text></g>
+<text class="d" x="572" y="204">Checks records offline,</text>
+<text class="d" x="572" y="226">without trusting the sender.</text>
+<text class="r" x="572" y="266">agent-action-capsule</text>
+<text class="r" x="572" y="284">checkpointed-local-log</text>
+<text class="r" x="572" y="302">scitt-cose</text>
+<text class="r" x="572" y="320">scitt-payload-binding</text>
+<text class="r" x="572" y="338">capsule-anchor</text>
+</g></g>
+<g class="p p3">
+<rect class="t" x="830" y="2" width="250" height="358" rx="14"/>
+<g transform="translate(848 20)"><rect class="kb" width="90" height="34" rx="8"/><text class="k" x="18" y="24">SHOW</text></g>
+<g class="c"><g transform="translate(830 68)"><rect class="bx" x="16" y="4" width="92" height="62" rx="7"/><text class="l" x="26" y="24">A&#8217;s</text><rect x="26" y="34" width="72" height="4" rx="2" fill="#C9CED6"/><rect x="26" y="44" width="54" height="4" rx="2" fill="#C9CED6"/><rect x="26" y="54" width="36" height="4" rx="2" fill="#C9CED6"/><rect class="bx" x="142" y="4" width="92" height="62" rx="7"/><text class="l" x="152" y="24">B&#8217;s</text><rect x="152" y="34" width="72" height="4" rx="2" fill="#C9CED6"/><rect x="152" y="44" width="54" height="4" rx="2" fill="#C9CED6"/><rect x="152" y="54" width="36" height="4" rx="2" fill="#C9CED6"/><circle cx="125" cy="35" r="12" fill="#F2F5F7" stroke="#0B0E14" stroke-width="1.5"/><text class="l" x="125" y="40" text-anchor="middle">=</text><circle cx="125" cy="84" r="7" fill="#0B0E14"/><path d="M111 106a14 12 0 0 1 28 0z" fill="#0B0E14"/></g>
+<text class="d" x="848" y="204">Lets a person read the same</text>
+<text class="d" x="848" y="226">records, side by side.</text>
+<text class="r" x="848" y="266">viewers: capsule-evidence,</text>
+<text class="r" x="848" y="284">scitt-cose</text>
+</g></g>
+<path class="ga a1" d="M255 117h19"/>
+<path class="ga a2" d="M531 117h19"/>
+<path class="ga a3" d="M807 117h19"/>
 </svg>

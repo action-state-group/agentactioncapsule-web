@@ -150,6 +150,23 @@ PAGE_CSS = PALETTE + """
   figure.fig img{display:block;width:100%;height:auto}
   figure.fig figcaption{font-size:13.5px;color:var(--muted);margin-top:10px;max-width:64ch}
   .fig-wide{margin-top:26px}
+  /* use-case cards, Sealed / Asked / Verified (home #cases, /why #use-cases); turn 4, shared in turn 5 */
+  .cases{list-style:none;display:grid;grid-template-columns:repeat(auto-fit,minmax(300px,1fr));gap:16px;margin-top:22px}
+  section.part .more{margin-top:18px}
+  .cases>li{background:#fff;border:1.5px solid var(--line);border-radius:14px;padding:20px 20px 18px}
+  section.part .cases h3{font-size:19px;line-height:1.3;margin:0 0 14px}
+  .cases dl{display:grid;gap:10px;margin:0}
+  .cases dl>div{border-left:3px solid var(--line);padding:2px 0 2px 12px}
+  .cases dt{font-family:var(--mono);font-size:12px;font-weight:600;letter-spacing:1px;text-transform:uppercase;color:var(--muted)}
+  .cases dd{margin:2px 0 0;font-size:15.5px;line-height:1.45}
+  .cases dl>div:nth-child(1){border-color:var(--ink)} .cases dl>div:nth-child(1) dt{color:var(--ink)}
+  .cases dl>div:nth-child(2){border-color:#6B7480}
+  .cases dl>div:nth-child(3){border-color:var(--brand)} .cases dl>div:nth-child(3) dt{color:var(--accent)}
+  @media(max-width:1000px){ .cases{grid-template-columns:minmax(0,1fr)} }
+  @media(max-width:640px){ .cases>li{padding:16px 14px} }
+  /* the four-verbs figure (2026-12-20): four panels across; stacked, and no wider than it reads, at 900px and under */
+  .verbsfig{padding:18px}
+  @media(max-width:900px){ .verbsfig{max-width:440px;margin-left:auto;margin-right:auto} }
   .panels{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.35fr);gap:24px;margin-top:34px;align-items:stretch}
   .panel{border-radius:14px;padding:16px 18px 18px;margin:0}
   .panel img{display:block;width:100%;height:auto;margin-top:8px}
@@ -183,6 +200,11 @@ PAGE_CSS = PALETTE + """
   .rows li{display:grid;grid-template-columns:minmax(150px,.9fr) minmax(0,2fr);gap:4px 20px;padding:11px 0;border-bottom:1px solid var(--line);font-size:15px;align-items:baseline}
   .rows li>:first-child{font-weight:600}
   .rows .muted{font-size:14px}
+  /* a row of links, each a 44px target with its own space, so no padded area covers a neighbour (turn 5) */
+  main p.linkrow{display:flex;flex-wrap:wrap;column-gap:28px;margin-top:6px}
+  main p.linkrow a.ln{display:flex;align-items:center;min-height:44px;padding:0;margin:0}
+  /* phones: each repository link in a tile or a row is its own 44px line (turn 5) */
+  @media(max-width:860px){ .tile .r{display:flex;flex-direction:column;font-size:0} .tile .r a{display:flex;align-items:center;min-height:44px;font-size:13px} .rows li>a:first-child{display:flex;align-items:center;min-height:44px} }
   .not{list-style:none;margin-top:14px;display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:6px 28px;max-width:860px}
   .not li{padding-left:22px;position:relative;font-size:15px}
   .not li::before{content:"\\2715";position:absolute;left:0;color:var(--muted-2);font-size:13px;top:1px}
@@ -318,10 +340,6 @@ HOME_CSS = """
   #evidence{display:flex;flex-direction:column;justify-content:center;scroll-margin-top:80px}
   section.part .why2 .def p{margin:0} section.part .why2 .def .src{margin-top:8px}
   .why2 .panel img{max-width:470px;margin-inline:auto}
-  .verbs{list-style:none;display:grid;grid-template-columns:repeat(4,auto);justify-content:space-between;gap:8px 20px;background:var(--ink);color:#B7C0CD;border-radius:12px;padding:14px 20px;margin:22px 0;font-size:14px}
-  .verbs li{position:relative}
-  .verbs b{font-family:var(--mono);letter-spacing:.8px;color:#fff;margin-right:5px}
-  .verbs li+li::before{content:"\\2192";color:var(--capsule);position:absolute;left:-19px}
   .ask2{display:grid;grid-template-columns:minmax(0,1.1fr) minmax(0,1fr);gap:24px;align-items:stretch}
   .plab{font-family:var(--mono);font-size:12.5px;font-weight:600;letter-spacing:1px;text-transform:uppercase}
   figure.fig .plab{color:var(--ink);font-size:12.5px;margin:0 0 12px}
@@ -371,7 +389,6 @@ HOME_CSS = """
     .home-hero .hero-grid,.why2,.ask2{grid-template-columns:minmax(0,1fr);gap:22px}
     .home-hero .panel{max-width:680px}
     .tpanel{grid-template-columns:minmax(0,1fr)}
-    .verbs{grid-template-columns:repeat(2,minmax(0,1fr))} .verbs li+li::before{content:none}
     .pkgs,.silos,.contrib{grid-template-columns:repeat(2,minmax(0,1fr))}
     .cards5{grid-template-columns:repeat(2,minmax(0,1fr))}
     .repos li,.repos li:nth-child(-n+2){grid-column:span 3}
@@ -383,7 +400,7 @@ HOME_CSS = """
     .tabs{margin-bottom:8px} .tabs button{border-radius:999px;font-size:12.5px;padding:9px 13px}
     html.js .tpanel,.tpanel{border-radius:12px;padding:14px 12px}
     .tpanel pre.term{font-size:12px}
-    .verbs,.pkgs,.cards5,.contrib{grid-template-columns:minmax(0,1fr)}
+    .pkgs,.cards5,.contrib{grid-template-columns:minmax(0,1fr)}
     .silos{gap:8px} .silos li{padding:11px 10px;font-size:14px} .silos span{padding:6px 8px}
     .repos li,.repos li:nth-child(-n+2){grid-column:1/-1}
     .digest{grid-template-columns:minmax(0,1fr);gap:8px}
@@ -425,7 +442,6 @@ HOME_CSS = """
   section.part .tpanel .st{color:#E8ECF4;font-size:15px}
   section.part .tpanel .from{color:#C3CCD8}
   .tk{background:#202A39;color:#E8ECF4} .hn a{border-color:#66758A}
-  .verbs{color:#E1E7EE}
   #compose,#where{background:var(--paper-2)}
   .def,.silos li,.repo,.cards5 .card,figure.fig,.digest .act{border-width:1.5px}
   .silos span{border-color:#B42318}
@@ -555,16 +571,6 @@ HOME_CSS = """
   /* Hill-climb turn 4 (2026-12-20): use cases as cards (sealed, asked, verified) and a comparison table, both from
      aaif/project-proposals#80; the ASK figure keeps its closing line, now beside it. */
   #cases{background:var(--paper-2)}
-  .cases{list-style:none;display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:16px;margin-top:22px}
-  .cases>li{background:#fff;border:1.5px solid var(--line);border-radius:14px;padding:20px 20px 18px}
-  section.part .cases h3{font-size:19px;line-height:1.3;margin:0 0 14px}
-  .cases dl{display:grid;gap:10px;margin:0}
-  .cases dl>div{border-left:3px solid var(--line);padding:2px 0 2px 12px}
-  .cases dt{font-family:var(--mono);font-size:12px;font-weight:600;letter-spacing:1px;text-transform:uppercase;color:var(--muted)}
-  .cases dd{margin:2px 0 0;font-size:15.5px;line-height:1.45}
-  .cases dl>div:nth-child(1){border-color:var(--ink)} .cases dl>div:nth-child(1) dt{color:var(--ink)}
-  .cases dl>div:nth-child(2){border-color:#6B7480}
-  .cases dl>div:nth-child(3){border-color:var(--brand)} .cases dl>div:nth-child(3) dt{color:var(--accent)}
   #compare .tw{margin-top:22px;border:1.5px solid var(--line);border-radius:14px;background:#fff}
   .cmp{width:100%;border-collapse:collapse;font-size:15.5px}
   .cmp th,.cmp td{text-align:left;vertical-align:top;padding:14px 18px;border-bottom:1px solid var(--line)}
@@ -575,10 +581,7 @@ HOME_CSS = """
   .cmp tr.us th,.cmp tr.us td{background:var(--accent-soft);border-bottom:0}
   .cmp tr.us th{color:var(--accent);border-radius:0 0 0 13px} .cmp tr.us td:last-child{color:var(--ink);border-radius:0 0 13px 0}
   .ask2{grid-template-columns:minmax(0,1fr);gap:14px;max-width:820px}
-  section.part .askok{margin:0;max-width:none;background:var(--accent-soft);border:1.5px solid #B5E0D2;border-radius:12px;padding:16px 18px;font-size:16px;font-weight:500;color:var(--accent)}
-  @media(max-width:1000px){ .cases{grid-template-columns:minmax(0,1fr)} }
   @media(max-width:640px){
-    .cases>li{padding:16px 14px}
     #compare .tw{border:0;background:none}
     .cmp,.cmp tbody,.cmp tr,.cmp th,.cmp td{display:block;width:auto}
     .cmp thead{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0)}

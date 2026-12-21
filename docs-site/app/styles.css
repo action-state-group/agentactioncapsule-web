@@ -530,3 +530,58 @@ pre.vsample {
   color: var(--muted);
   white-space: normal;
 }
+
+/* Phones and tablets: 44 px tap areas (hill-climb turn 5, 2026-12-20). Links in running text get a padded area
+   that sits above the neighbouring lines, so the tap lands on the link; the text layout does not move. */
+@media (max-width: 860px) {
+  .nextra-navbar nav > a,
+  .nextra-navbar .site-brand,
+  .nextra-hamburger {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    min-height: 44px;
+    min-width: 44px;
+  }
+  .nextra-mobile-nav ul a,
+  .nextra-sidebar-footer button,
+  article > div[class*="inline-flex"] > button {
+    min-height: 44px;
+    min-width: 44px;
+  }
+  pre > div > button {
+    min-height: 44px;
+    min-width: 44px;
+  }
+  a.subheading-anchor {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    min-width: 44px;
+    min-height: 44px;
+    vertical-align: middle;
+  }
+  article main p a,
+  article main li a,
+  .callout a,
+  .site-footer a {
+    display: inline-block;
+    position: relative;
+    z-index: 1;
+    padding: 13px 8px;
+    margin: -13px -8px;
+    min-width: 44px;
+    text-align: center;
+  }
+}
+
+/* A code line that runs past the edge shows a shadow at the right edge until it is scrolled to the end: the white
+   cover moves with the text (local), the shadow stays put (scroll). Light theme, whose code background is white. */
+html:not(.dark) .nextra-code > pre {
+  background-image: linear-gradient(to left, #fff 40%, rgba(255, 255, 255, 0)),
+    radial-gradient(farthest-side at 100% 50%, rgba(11, 14, 20, 0.28), rgba(11, 14, 20, 0));
+  background-position: right center, right center;
+  background-size: 36px 100%, 16px 100%;
+  background-repeat: no-repeat;
+  background-attachment: local, scroll;
+}

@@ -16,7 +16,7 @@
 
 <section class="part" data-part="what" id="questions">
   <div class="wrap split">
-    <figure class="fig"><img src="/figures/four-questions.svg" width="640" height="420" alt="Accountability for one action splits into four questions, CAN, WHO, WHAT and AUDIT, each answered by its own profile, and a capsule is the first WHAT profile."></figure>
+    <figure class="fig"><img src="/figures/four-questions.svg" width="640" height="420" alt="Accountability for one action splits into four questions, CAN, WHO, WHAT and AUDIT, each answered by its own profile, and a capsule answers WHAT."></figure>
     <div>
       <h2>One action, four questions</h2>
       <p>The composition draft splits accountability for an action into four questions, each answered by its own verifiable profile. The profiles join on a shared action digest and are tested against shared conformance vectors.</p>
@@ -39,16 +39,25 @@
   <div class="wrap">
     <h2>Use cases</h2>
     <p class="muted">From AAIF's own working groups. Each needs a record of what an agent did that the other party can check.</p>
-    <ul class="grid3">
-      <li class="tile"><span class="d">A buyer's agent negotiates with a seller's agent</span></li>
-      <li class="tile"><span class="d">Procurement across two organizations</span></li>
-      <li class="tile"><span class="d">A consumer's agent buys from a seller's agent</span></li>
-      <li class="tile"><span class="d">A dispute over whether an agent had authority</span></li>
-      <li class="tile"><span class="d">Revoking a retired agent</span></li>
-      <li class="tile"><span class="d">Tracing across agent boundaries</span></li>
-      <li class="tile"><span class="d">Evidence for audit and dispute resolution</span></li>
-      <li class="tile"><span class="d">Delegated multi-agent workflows</span></li>
-      <li class="tile"><span class="d">Inference served by a stranger</span></li>
+    <ul class="cases">
+      <!-- #80 Use case "A buyer's agent negotiates"; "seals its own capsule under its own key"; What a check shows: "agree or conflict" -->
+      <li><h3>A buyer&rsquo;s agent negotiates with a seller&rsquo;s agent</h3><dl><div><dt>Sealed</dt><dd>Each offer, by the agent that made it.</dd></div><div><dt>Asked</dt><dd>The other company, for the deal.</dd></div><div><dt>Verified</dt><dd>Whether both sides&rsquo; records agree.</dd></div></dl></li>
+      <!-- #80 Use case "Procurement": "the signed exchange is logged for audit"; "cites ... mandates ... by digest" -->
+      <li><h3>Procurement across two organizations</h3><dl><div><dt>Sealed</dt><dd>Each step, citing its mandate by digest.</dd></div><div><dt>Asked</dt><dd>Either side, by an auditor.</dd></div><div><dt>Verified</dt><dd>The signed exchange, offline.</dd></div></dl></li>
+      <!-- #80 Use case "A consumer's agent buys"; the record: "check it without trusting its logs" -->
+      <li><h3>A consumer&rsquo;s agent buys from a seller&rsquo;s agent</h3><dl><div><dt>Sealed</dt><dd>The purchase, by each agent.</dd></div><div><dt>Asked</dt><dd>The seller, by the consumer&rsquo;s agent.</dd></div><div><dt>Verified</dt><dd>The seller&rsquo;s record, without trusting its logs.</dd></div></dl></li>
+      <!-- #80 Use case "A dispute over whether an agent had authority"; "an auditor they both choose later"; What a check shows -->
+      <li><h3>A dispute over whether an agent had authority</h3><dl><div><dt>Sealed</dt><dd>What the agent did, citing its mandate.</dd></div><div><dt>Asked</dt><dd>Both companies, by an auditor chosen later.</dd></div><div><dt>Verified</dt><dd>Whether the records agree; not that it was authorised.</dd></div></dl></li>
+      <!-- #80 Use case "Revoking a retired agent": "the record of the approvals ... has to survive"; "It verifies on its own, with no store" -->
+      <li><h3>Revoking a retired agent</h3><dl><div><dt>Sealed</dt><dd>The approvals in force before revocation.</dd></div><div><dt>Asked</dt><dd>The holder, after the agent is gone.</dd></div><div><dt>Verified</dt><dd>Those records, still intact.</dd></div></dl></li>
+      <!-- #80 Use case "Tracing across agent boundaries"; OpenTelemetry Correlation: "Links a capsule to the OpenTelemetry trace of the same action" -->
+      <li><h3>Tracing across agent boundaries</h3><dl><div><dt>Sealed</dt><dd>Each hop&rsquo;s action, linked to its trace.</dd></div><div><dt>Asked</dt><dd>The next agent, for the same action.</dd></div><div><dt>Verified</dt><dd>Each hop&rsquo;s signed record, beside the trace.</dd></div></dl></li>
+      <!-- #80 Use case "Evidence for audit" (E4): "independently verifiable"; VERIFY: "signed checkpoints go to witnesses"; Who would use it: auditors -->
+      <li><h3>Evidence for audit and dispute resolution</h3><dl><div><dt>Sealed</dt><dd>Every action, in a witnessed log.</dd></div><div><dt>Asked</dt><dd>The operator, by an auditor.</dd></div><div><dt>Verified</dt><dd>Independently of the operator&rsquo;s logs.</dd></div></dl></li>
+      <!-- #80 Use case "Delegated multi-agent workflows"; the example: "linked to the one before it"; four questions: "join on a shared action digest" -->
+      <li><h3>Delegated multi-agent workflows</h3><dl><div><dt>Sealed</dt><dd>Each agent&rsquo;s step, linked to the one before.</dd></div><div><dt>Asked</dt><dd>Each agent in the chain.</dd></div><div><dt>Verified</dt><dd>The answers, joined on one action digest.</dd></div></dl></li>
+      <!-- #80 Use case "Inference served by a stranger" -->
+      <li><h3>Inference served by a stranger</h3><dl><div><dt>Sealed</dt><dd>Each request the serving node answers.</dd></div><div><dt>Asked</dt><dd>The serving node, for that request.</dd></div><div><dt>Verified</dt><dd>Offline, with no shared operator.</dd></div></dl></li>
     </ul>
   </div>
 </section>
