@@ -228,8 +228,12 @@ PAGE_CSS = PALETTE + """
   /* attacks */
   .attack{padding:20px 0;border-top:1px solid var(--line);max-width:860px}
   .attack h3{margin-bottom:4px}
-  .attack .vec{font-size:14px;color:var(--muted);margin-top:6px}
-  .attack .vec code{font-size:12px}
+  /* vector lines (turn 6): one full-width item each, its link a 44px block; a path wraps only at a slash */
+  .attack .vec{list-style:none;font-size:14px;color:var(--muted);margin-top:8px;border-top:1px solid var(--line)}
+  .attack .vec li{padding:0 0 8px;border-bottom:1px solid var(--line)}
+  .attack .vec a{display:flex;align-items:center;min-height:44px}
+  .attack .vec code{font-size:12px;overflow-wrap:normal;word-break:normal}
+  .attack .vec .seg{white-space:nowrap}
   .tag{display:inline-block;font-family:var(--mono);font-size:11.5px;letter-spacing:.5px;text-transform:uppercase;border-radius:5px;padding:1px 7px;margin-left:6px;vertical-align:2px}
   .tag.full{background:var(--verify-soft);color:var(--verify)}
   .tag.part{background:var(--warn-soft);color:var(--warn)}
@@ -242,6 +246,17 @@ PAGE_CSS = PALETTE + """
   .dt td:first-child a{font-family:var(--mono);font-size:13px;overflow-wrap:anywhere}
   .dt td.m{color:var(--muted);white-space:nowrap}
   .tw{overflow-x:auto}
+  /* phones (turn 6): each draft is a block, its name a 44px link that wraps only after a hyphen, then rev, date, short name */
+  @media(max-width:640px){
+    .tw:has(.dt){overflow:visible}
+    .dt thead{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0)}
+    .dt,.dt tbody,.dt tr{display:block;width:auto}
+    .dt tr{border-bottom:1px solid var(--line);padding:0 0 10px}
+    .dt td{display:inline;padding:0;border:0}
+    .dt td:first-child{display:block}
+    .dt td:first-child a{display:flex;align-items:center;min-height:44px;overflow-wrap:normal;word-break:normal}
+    .dt td:nth-child(n+3)::before{content:" \\00B7  ";color:var(--muted)}
+  }
 
   /* FAQ */
   .faq{max-width:780px;margin-top:14px;border-top:1px solid var(--line)}
@@ -554,7 +569,7 @@ HOME_CSS = """
   #start pre.term::-webkit-scrollbar{height:10px}
   #start pre.term::-webkit-scrollbar-track{background:#1C2430;border-radius:0 0 10px 10px}
   #start pre.term::-webkit-scrollbar-thumb{background:#66758A;border-radius:6px;border:2px solid #1C2430}
-  .cp.ovf:not(.end)::before{content:"";position:absolute;top:1px;right:1px;height:calc(100% - 28px);width:56px;border-radius:0 10px 0 0;background:linear-gradient(90deg,rgba(11,14,20,0),var(--ink) 75%);pointer-events:none;z-index:1}
+  .cp.ovf:not(.end)::before{content:"";position:absolute;top:1px;right:1px;height:calc(100% - 28px);width:56px;border-radius:0 10px 10px 0;background:linear-gradient(90deg,rgba(11,14,20,0),var(--ink) 75%);pointer-events:none;z-index:1}
   .cp .sh{display:none}
   section.part .cp.ovf .sh{display:block;margin:6px 0 0;max-width:none;text-align:right;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;font-family:var(--mono);font-size:12px;line-height:20px;color:#9FE8CF}
   section.part .cp.ovf .sh::after{content:" \\2192"}

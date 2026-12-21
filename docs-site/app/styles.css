@@ -534,7 +534,8 @@ pre.vsample {
 /* Phones and tablets: 44 px tap areas (hill-climb turn 5, 2026-12-20). Links in running text get a padded area
    that sits above the neighbouring lines, so the tap lands on the link; the text layout does not move. */
 @media (max-width: 860px) {
-  .nextra-navbar nav > a,
+  /* not .site-navlink: those are hidden at 1024px and under, and display here would show them again */
+  .nextra-navbar nav > a:not(.site-navlink),
   .nextra-navbar .site-brand,
   .nextra-hamburger {
     display: inline-flex;
