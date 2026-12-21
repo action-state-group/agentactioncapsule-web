@@ -47,6 +47,17 @@
         "stream": null,
         "title": "Portable Evidence, Local Trust: Trust Evaluation Across Federated Agent Networks"
       },
+      "draft-ding-agentproto-verif-exec-contr-reqs": {
+        "authors": [
+          "168777"
+        ],
+        "cites": {
+          "draft-mih-scitt-agent-action-capsule": "refinfo"
+        },
+        "rev": "00",
+        "stream": null,
+        "title": "Requirements and Gap Analysis for Verifiable Contracts in Cross-Principal Agent Execution"
+      },
       "draft-dogru-cedulon": {
         "authors": [
           "165644"
@@ -100,7 +111,7 @@
           "draft-mih-scitt-agent-action-capsule": "refinfo",
           "draft-mih-sokolov-scitt-payload-binding": "refnorm"
         },
-        "rev": "06",
+        "rev": "07",
         "stream": null,
         "title": "Citing Signed Evaluation Receipts from Existing Envelopes"
       },
@@ -171,18 +182,27 @@
         "stream": null,
         "title": "SCITT Profile for Independently Derived Subjects"
       },
+      "draft-lee-orprg-permit-receipts": {
+        "authors": [
+          "163408"
+        ],
+        "cites": {
+          "draft-mih-sato-agent-accountability-composition": "refinfo",
+          "draft-mih-sokolov-scitt-payload-binding": "refinfo"
+        },
+        "rev": "01",
+        "stream": null,
+        "title": "Permit Receipts for Permit-Before-Commit Authorization of AI-Agent and Workload External Effects"
+      },
       "draft-lemonnier-scitt-decision-provenance": {
         "authors": [
           "167623"
         ],
         "cites": {
-          "draft-mih-sato-agent-accountability-composition": "refinfo",
           "draft-mih-scitt-agent-action-capsule": "refinfo",
-          "draft-mih-scitt-checkpointed-local-log": "refinfo",
-          "draft-mih-sokolov-cose-deterministic-encodings": "refinfo",
           "draft-mih-sokolov-scitt-payload-binding": "refnorm"
         },
-        "rev": "03",
+        "rev": "04",
         "stream": null,
         "title": "Decision Provenance for SCITT: binding software releases and agent actions to the decisions behind them"
       },
@@ -311,7 +331,7 @@
         "cites": {
           "draft-mih-scitt-agent-action-capsule": "refinfo"
         },
-        "rev": "05",
+        "rev": "06",
         "stream": null,
         "title": "Agent Passport System (APS): Verifiable Authority, Lifecycle, Enforcement, and Evidence for AI Agents"
       },
@@ -337,6 +357,17 @@
         "stream": null,
         "title": "Binding Per-Action Authorization and Memory Provenance into Agent Action Capsules"
       },
+      "draft-romo-scitt-agentic-commerce-receipts": {
+        "authors": [
+          "169113"
+        ],
+        "cites": {
+          "draft-mih-scitt-agent-action-capsule": "refinfo"
+        },
+        "rev": "01",
+        "stream": null,
+        "title": "Post-Quantum Verifiable Receipts for Agentic Commerce: A SCITT Profile"
+      },
       "draft-sabey-succession-receipts": {
         "authors": [
           "164566"
@@ -345,7 +376,7 @@
           "draft-mih-scitt-agent-action-capsule": "refinfo",
           "draft-mih-scitt-agent-action-capsule-sel-disc": "refinfo"
         },
-        "rev": "05",
+        "rev": "06",
         "stream": null,
         "title": "Succession Receipts: Portable Signed Evidence of Authority Succession Between Autonomous Agents"
       },
@@ -392,7 +423,7 @@
           "draft-mih-scitt-agent-action-capsule": "refinfo",
           "draft-mih-scitt-checkpointed-local-log": "refinfo"
         },
-        "rev": "02",
+        "rev": "03",
         "stream": null,
         "title": "AI Audit Reference Architecture for Post-Hoc Agent Accountability"
       },
@@ -463,7 +494,7 @@
         "cites": {
           "draft-mih-scitt-agent-action-capsule": "refinfo"
         },
-        "rev": "03",
+        "rev": "04",
         "stream": null,
         "title": "Agent Execution Evidence: A SCITT Profile for Verifiable Records of AI Agent Runs"
       },
@@ -553,11 +584,14 @@
       "draft-sato-agent-accountability-refarch": {
         "draft-mih-sato-agent-accountability-composition": "shares an author with the cited draft"
       },
+      "draft-sato-s2a-trust-chain": {
+        "draft-mih-sato-agent-accountability-composition": "shares an author with the cited draft"
+      },
       "draft-sato-soos-gar": {
         "draft-mih-sato-agent-accountability-composition": "shares an author with the cited draft"
       }
     },
-    "fetched": "2026-12-09"
+    "fetched": "2026-12-21"
   },
   "drafts": {
     "draft-bryce-cose-receipts-mmr-profile": {
@@ -601,12 +635,12 @@
       "updated": "2026-11-26"
     },
     "draft-mih-agent-evidence-request": {
-      "expires": "2027-05-26",
-      "rev": "03",
+      "expires": "2027-06-16",
+      "rev": "04",
       "state": "Active",
       "stream": null,
-      "title": "An Interaction Model for Requesting Verifiable Evidence",
-      "updated": "2026-11-22"
+      "title": "Requesting Verifiable Evidence: Messages and an HTTP API",
+      "updated": "2026-12-13"
     },
     "draft-mih-agent-settlement-records": {
       "expires": "2027-05-30",
@@ -625,28 +659,28 @@
       "updated": "2026-11-02"
     },
     "draft-mih-scitt-agent-action-capsule": {
-      "expires": "2027-05-30",
-      "rev": "06",
+      "expires": "2027-06-23",
+      "rev": "07",
       "state": "Active",
       "stream": null,
       "title": "An Agent Action Capsule Profile for SCITT",
-      "updated": "2026-11-26"
+      "updated": "2026-12-20"
     },
     "draft-mih-scitt-agent-action-capsule-sel-disc": {
-      "expires": "2026-12-21",
-      "rev": "00",
+      "expires": "2027-06-16",
+      "rev": "01",
       "state": "Active",
       "stream": null,
       "title": "Selective Disclosure Profile for Agent Action Capsules",
-      "updated": "2026-06-19"
+      "updated": "2026-12-13"
     },
     "draft-mih-scitt-checkpointed-local-log": {
-      "expires": "2027-06-11",
-      "rev": "03",
+      "expires": "2027-06-18",
+      "rev": "04",
       "state": "Active",
       "stream": null,
       "title": "The Checkpointed Local Log (CLL)",
-      "updated": "2026-12-08"
+      "updated": "2026-12-15"
     },
     "draft-mih-sokolov-cose-deterministic-encodings": {
       "expires": "2027-05-27",
@@ -665,13 +699,13 @@
       "updated": "2026-10-26"
     },
     "draft-mih-zhang-agent-disclosure-bundle": {
-      "expires": "2027-05-30",
-      "rev": "03",
+      "expires": "2027-06-17",
+      "rev": "04",
       "state": "Active",
       "stream": null,
       "title": "AAC Evidence Bundle",
-      "updated": "2026-11-26"
+      "updated": "2026-12-14"
     }
   },
-  "fetched": "2026-12-09"
+  "fetched": "2026-12-21"
 }
