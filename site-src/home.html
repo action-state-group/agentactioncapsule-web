@@ -1,5 +1,5 @@
 <!--meta
-{"title": "Agent Action Capsule: agent logs are claims, capsules are evidence", "description": "An open protocol for agents to request and verify each other's signed action records, offline, over any transport. Four verbs: RECORD, ASK, VERIFY, SHOW.", "path": "/", "out": "index.html", "maxWords": 1010, "nav": "home", "twinTitle": "Agent Action Capsule"}
+{"title": "Agent Action Capsule: agent logs are claims, capsules are evidence", "description": "An open protocol for agents to request and verify each other's signed action records, offline, over any transport. Four verbs: RECORD, ASK, VERIFY, SHOW.", "path": "/", "out": "index.html", "maxWords": 1005, "nav": "home", "twinTitle": "Agent Action Capsule"}
 -->
 <header class="hero home-hero" data-part="why">
   <div class="wrap hero-grid">
@@ -309,12 +309,13 @@ capsule-evidence-agentgateway        # listens on :50051 by default</code></pre>
     </div>
     <figure class="fig fig-wide verbsfig"><picture><source media="(max-width: 900px)" srcset="/figures/four-verbs-narrow.svg" width="340" height="1328"><img src="/figures/four-verbs.svg" width="1082" height="362" alt="RECORD seals what an agent did under its own key, ASK asks the other party for exactly the records it needs, VERIFY checks them offline without trusting the sender, and SHOW lets a person read the same records side by side, across six repositories."></picture></figure>
     <!-- each line names what moved off this page and where it went ([aacorg-home-dedupe]); the old section ids stay on
-         the lines, so /#cases, /#compose and /#code still land here -->
+         the lines, so /#cases, /#compose, /#code and /#how still land here -->
     <ul class="onward">
       <li><b>Each verb, and the three answers to ASK</b><a class="ln" href="/how-it-works">How it works &rarr;</a></li>
       <li id="cases"><b>Use cases: who seals, who asks, what gets checked</b><a class="ln" href="/why#use-cases">All nine use cases &rarr;</a></li>
       <li id="compose"><b>What RECORD seals: CAN, WHO, WHAT and AUDIT in one capsule</b><a class="ln" href="/how-it-works#compose">The walk-through &rarr;</a></li>
       <li id="code"><b>Six repositories, verifiers in four languages</b><a class="ln" href="/specs#repositories">Repositories &rarr;</a></li>
+      <li id="how"><b>Model asks, code verifies: what a model chooses, what code checks</b><a class="ln" href="/how-it-works#model-asks">How a record is checked &rarr;</a></li>
     </ul>
   </div>
 </section>
@@ -362,14 +363,10 @@ capsule-evidence-agentgateway        # listens on :50051 by default</code></pre>
   </div>
 </section>
 
-<section class="part" data-part="how" id="how">
+<section class="part" data-part="how" id="not">
   <div class="wrap">
-    <div class="howcol">
-    <h2>Model asks, code verifies</h2>
-    <p>Which primitives the code checks with, and what a model may choose. <a class="ln" href="/how-it-works#model-asks">How a record is checked &rarr;</a></p>
-    </div>
     <div class="notcol">
-    <h3>What it is not</h3>
+    <h2>What it is not</h2>
     <ul class="not">
       <li>A framework, harness or gateway</li>
       <li>A trust score</li>

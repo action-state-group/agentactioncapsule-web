@@ -365,7 +365,7 @@ HOME_CSS = """
   section.part .eyebrow{font-family:var(--mono);font-size:12.5px;font-weight:600;letter-spacing:1.4px;text-transform:uppercase;color:var(--accent);margin-bottom:8px}
   section.part .lede{color:var(--muted);font-size:16.5px;max-width:76ch;margin-bottom:22px}
   .lede b{color:var(--ink)}
-  #start,#protocol,#where,#how,#existing,#involved,#faq{scroll-margin-top:58px}
+  #start,#protocol,#where,#not,#existing,#involved,#faq{scroll-margin-top:58px}
 
   /* getting started: one tab per harness; with no script every panel is shown, under its own heading */
   .start{background:#F1F4EF}
@@ -417,9 +417,6 @@ HOME_CSS = """
   #evidence .defs{margin-top:10px;max-width:none}
   /* onward lines: what moved off this page, and where it went; the old section ids sit on the lines */
   #protocol figure.verbsfig{margin-top:24px}
-  /* #how without its figure: the line beside "What it is not", both on one row */
-  #how .wrap>.howcol{align-self:center}
-  section.part .howcol p{margin-top:6px}
   .onward{list-style:none;margin-top:26px;border-top:1.5px solid var(--line)}
   .onward li{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:4px 20px;padding:12px 0;border-bottom:1.5px solid var(--line);scroll-margin-top:58px}
   .onward b{font-size:17px;font-weight:600}
@@ -492,11 +489,10 @@ HOME_CSS = """
   #protocol,#where{background:var(--paper-2)}
   .def,.cards5 .card,figure.fig{border-width:1.5px}
   .cards5 .card{font-size:15.5px}
-  #how .wrap{display:grid;grid-template-columns:minmax(0,1.1fr) minmax(0,1fr);gap:16px 48px;align-items:start}
-  #how .wrap>*{grid-column:1;margin:0}
-  #how .wrap>.notcol{grid-column:2;grid-row:1;background:var(--ink);color:#fff;border-radius:16px;padding:28px 32px 32px}
-  section.part .notcol h3{font-size:24px;margin-bottom:8px}
-  .notcol .not{grid-template-columns:minmax(0,1fr);gap:13px} .notcol .not li{font-size:18px;padding-left:30px}
+  /* "What it is not": its own full-width block, two columns of items (one on a phone) */
+  #not .notcol{background:var(--ink);color:#fff;border-radius:16px;padding:30px 36px 34px}
+  section.part .notcol h2{font-size:clamp(26px,2.6vw,34px);margin-bottom:10px;color:#fff}
+  .notcol .not{grid-template-columns:repeat(2,minmax(0,1fr));gap:14px 48px;max-width:none} .notcol .not li{font-size:18px;padding-left:30px}
   .notcol .not li::before{color:#FF8D7A;font-size:17px;font-weight:700}
   section.part#faq{padding-bottom:0}
   .faqgrid{display:grid;grid-template-columns:minmax(0,1.15fr) minmax(0,1fr);gap:56px}
@@ -511,8 +507,7 @@ HOME_CSS = """
   #involved a:focus-visible{outline-color:#fff}
   #involved+footer,main:has(#involved)+footer{border-top:0}
   @media(max-width:1000px){
-    .home-hero .hero-grid,#how .wrap,.faqgrid{grid-template-columns:minmax(0,1fr)}
-    #how .wrap>.notcol{grid-column:1;grid-row:auto}
+    .home-hero .hero-grid,.faqgrid{grid-template-columns:minmax(0,1fr)}
     .stage{max-width:680px;margin-top:150px}
     .faqgrid{gap:0} .faqgrid>div{padding-bottom:32px}
     .perch{margin-top:20px}
@@ -524,7 +519,7 @@ HOME_CSS = """
     .home-hero .panel{padding:14px 12px}
     .mascot{right:6px} .mascot svg{width:150px;margin-bottom:-8px} .mascot figcaption{right:146px;bottom:8px;font-size:12px}
     section.part{padding:48px 0}
-    #how .wrap>.notcol{padding:22px 20px 24px}
+    #not .notcol{padding:22px 20px 24px} .notcol .not{grid-template-columns:minmax(0,1fr)}
     .perch{width:160px}
   }
   /* Hill-climb turn 1 (2026-12-20): the problem stated in the first screen, above the fix (aaif/project-proposals#80,
