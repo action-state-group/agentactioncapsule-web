@@ -67,7 +67,7 @@ ledger: INCOMPLETE: no signed checkpoint; deletion and reordering were not check
 
 The ledger line reads `INCOMPLETE` here because this ledger has no signed checkpoint yet (see section 3); the record itself is `VALID`. Example output from a pinned run of `capsule-evidence` 0.23.0 with `CAPSULE_WITNESS=off`; the thumbprint is the one for this run's key and differs on yours.
 
-<div className="callout warn"><strong>Two verify surfaces, not one:</strong> <code>agent-action-capsule verify</code> (the spec package's own CLI, bundled as a <code>capsule-evidence</code> dependency) checks structural/digest conformance only. <code>capsule-evidence verify</code> runs that same check <em>plus</em> the producer-envelope check: a capsule with an altered <code>signature</code> but an otherwise-untouched digest still reads <code>ok</code> under <code>agent-action-capsule verify</code> and fails <code>INVALID</code> under <code>capsule-evidence verify</code>. Use <code>capsule-evidence verify --store</code> for the full check.</div>
+<div className="callout warn"><strong>Two verify surfaces, not one:</strong> <code>agent-action-capsule verify</code> (the spec package's own CLI, bundled as a <code>capsule-evidence</code> dependency) checks structural/digest conformance only. <code>capsule-evidence verify</code> runs that same check <em>plus</em> the producer-envelope check: a capsule with an altered <code>signature</code> but an otherwise-untouched digest still reads <code>ok</code> under <code>agent-action-capsule verify</code> and fails <code>INVALID</code> under <code>capsule-evidence verify</code>. Use <code>{"capsule-evidence verify --store"}</code> for the full check.</div>
 
 ## Adapters: seal from your framework
 
