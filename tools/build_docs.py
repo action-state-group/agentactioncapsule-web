@@ -382,6 +382,18 @@ CHROME_CSS = """
     html.js .nav-links a.nav-ghost{display:inline-flex;border:none;padding:10px 0;font-size:15px}
   }
   @media(max-width:560px){ .wrap{padding-left:16px;padding-right:16px} footer{padding:36px 0 44px} .foot-cols{gap:28px} }
+  /* Tap targets (hill-climb turn 1, 2026-12-20): every nav and footer control at least 44 px on a touch screen. */
+  @media(max-width:860px){
+    .brand{min-height:44px}
+    .nav-toggle{min-height:44px;padding:0 14px}
+    html.js .nav-links a,html.js .nav-links a.nav-ghost{display:flex;align-items:center;min-height:44px;padding:0}
+    .foot-cols{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:24px 20px;width:100%}
+    .foot-col a{display:flex;align-items:center;min-height:44px;margin:0;overflow-wrap:anywhere;line-height:1.3}
+    .foot-col h2{margin-bottom:4px}
+    /* turn 3: a link inside running text gets a 44 px tall tap area without moving the text around it */
+    /* position + z-index: the padded area must sit above the neighbouring lines, or their text takes the tap (hit-tested, turn 4) */
+    main p:not(.agents) a,footer p a{display:inline-block;position:relative;z-index:1;padding:13px 8px;margin:-13px -8px}
+  }
 """
 
 CHROME_HEAD = (
@@ -467,6 +479,12 @@ FOOTER = f"""<footer>
           <a href="{IP_URL}">Patent posture</a>
           <a href="{PROPOSAL_URL}">AAIF proposal #80 &#x2197;</a>
           <a href="/talks/lf-aaif-scitt-aac-cll-cpb-2026-09-02.pdf">Talk slides (Sep 2026) &#x2197;</a>
+        </div>
+        <div class="foot-col">
+          <h2>For AI agents</h2>
+          <a href="/llms.txt">llms.txt</a>
+          <a href="/llms-full.txt">llms-full.txt</a>
+          <a href="/sitemap.xml">sitemap.xml</a>
         </div>
       </div>
     </div>

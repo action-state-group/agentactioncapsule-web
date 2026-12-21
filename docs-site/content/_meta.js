@@ -8,7 +8,8 @@ export default {
   "a2a-ap2-example": "A2A + AP2 example",
   "case-study-mesh-llm": "Mesh-LLM",
   "-- check": { type: "separator", title: "Check and build" },
-  "verify-a-capsule": { title: "Verify a capsule", href: "/docs/verify-a-capsule" },
+  // hrefs here get the /docs basePath prepended: "/verify-a-capsule" is served at /docs/verify-a-capsule
+  "verify-a-capsule": { title: "Verify a capsule", href: "/verify-a-capsule" },
   explore: "Explore a capsule",
   log: "The public log, live",
   witnesses: "Witness directory",
@@ -21,5 +22,6 @@ export default {
   "-- project": { type: "separator", title: "Project" },
   governance: "Governance",
   "post-quantum": "Post-quantum position",
+  // "/ip" becomes /docs/ip, which nginx.conf redirects to the root /ip page
   ip: { title: "Patent posture", href: "/ip" },
 };

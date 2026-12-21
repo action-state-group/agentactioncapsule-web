@@ -1,11 +1,11 @@
 <!--meta
-{"title": "Specifications · Agent Action Capsule", "description": "The Internet-Drafts, read from the IETF Datatracker at build, the five repositories that implement them, and the conformance vectors.", "path": "/specs", "out": "specs.html", "maxWords": 300, "nav": "specifications"}
+{"title": "Specifications · Agent Action Capsule", "description": "The Internet-Drafts, read from the IETF Datatracker at build, the six repositories that implement them, and the conformance vectors.", "path": "/specs", "out": "specs.html", "maxWords": 300, "nav": "specifications"}
 -->
 <header class="hero" data-part="why">
   <div class="wrap">
     <h1>The drafts, the code, the vectors.</h1>
     <p class="sub">The formats are individual IETF Internet-Drafts. This project is the code, schemas and test vectors that implement them.</p>
-    <figure class="fig fig-wide" style="max-width:720px"><img src="/figures/four-verbs.svg" width="640" height="420" alt="Four verbs map to the five repositories: RECORD in capsule-evidence, ASK in agent-action-capsule and capsule-evidence, VERIFY in agent-action-capsule, checkpointed-local-log, scitt-cose and scitt-payload-binding, SHOW in the capsule-evidence and scitt-cose viewers."></figure>
+    <figure class="fig fig-wide verbsfig"><picture><source media="(max-width: 900px)" srcset="/figures/four-verbs-narrow.svg" width="340" height="1328"><img src="/figures/four-verbs.svg" width="1082" height="362" alt="RECORD seals what an agent did under its own key, ASK asks the other party for exactly the records it needs, VERIFY checks them offline without trusting the sender, and SHOW lets a person read the same records side by side, across six repositories."></picture></figure>
   </div>
 </header>
 
@@ -18,15 +18,16 @@
 
 <section class="part" data-part="how" id="repositories">
   <div class="wrap">
-    <h2>Five repositories</h2>
+    <h2>Six repositories</h2>
     <ul class="rows">
       <li><a class="ln" href="https://github.com/action-state-group/capsule-evidence">capsule-evidence</a><span class="muted">RECORD, the store library that answers ASK, and a viewer</span></li>
       <li><a class="ln" href="https://github.com/action-state-group/agent-action-capsule">agent-action-capsule</a><span class="muted">The format, the Evidence Request, verifiers and vectors</span></li>
       <li><a class="ln" href="https://github.com/action-state-group/checkpointed-local-log">checkpointed-local-log</a><span class="muted">An append-only log whose signed checkpoints go to witnesses</span></li>
       <li><a class="ln" href="https://github.com/action-state-group/scitt-cose">scitt-cose</a><span class="muted">COSE receipts and a viewer</span></li>
       <li><a class="ln" href="https://github.com/action-state-group/scitt-payload-binding">scitt-payload-binding</a><span class="muted">Payload binding, so a record means the same bytes to every verifier</span></li>
+      <li><a class="ln" href="https://github.com/action-state-group/capsule-anchor">capsule-anchor</a><span class="muted">A deployable SCITT Transparency Service that witnesses checkpoints</span></li>
     </ul>
-    <p style="margin-top:16px"><a class="ln" href="/docs/conformance">Conformance vectors &rarr;</a> &nbsp; <a class="ln" href="/docs/specifications">Drafts with their vectors &rarr;</a></p>
+    <p class="linkrow"><a class="ln" href="/docs/conformance">Conformance vectors &rarr;</a> <a class="ln" href="/docs/specifications">Drafts with their vectors &rarr;</a></p>
   </div>
 </section>
 

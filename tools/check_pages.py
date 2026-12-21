@@ -18,7 +18,7 @@
                  <source> if it has one) is drawn 323px wide, as measured in Chrome, so its smallest font-size
                  times 323 over its viewBox width
   6. json-ld     each page has a FAQPage whose questions and answers equal the page's FAQ, and a
-                 SoftwareSourceCode graph naming the five repositories
+                 SoftwareSourceCode graph naming the six repositories
   7. home        the hero (above the fold) names the four verbs, and the page's own text names the four
                  questions; every <pre> command block in a harness tab names its source (data-source), and a
                  block marked data-adapted sits in a panel that says "Adapted from"; every tab controls a panel
@@ -173,7 +173,14 @@ def main() -> int:
         elif [(e["name"], e["acceptedAnswer"]["text"]) for e in faqs[0]["mainEntity"]] != qa:
             fail("json-ld", f"{where}: the FAQPage does not equal the page's FAQ")
         if sorted(g["name"] for g in code) != sorted(r[0] for r in site_pages.REPOS):
-            fail("json-ld", f"{where}: SoftwareSourceCode does not name the five repositories")
+            fail("json-ld", f"{where}: SoftwareSourceCode does not name the six repositories")
+        # the JSON-LD comes from REPOS, so REPOS is also held to the repository cards the home page shows:
+        # a repository dropped from REPOS would otherwise leave the JSON-LD and REPOS equal, and the check silent
+        if name == "home":
+            sec = re.search(r'<section\b[^>]*\bid="code".*?</section>', main_html, re.S)
+            shown = re.findall(r'<a class="repo" href="https://github\.com/action-state-group/([\w.-]+)"', sec.group(0) if sec else "")
+            if sorted(shown) != sorted(r[0] for r in site_pages.REPOS):
+                fail("json-ld", f"{where}: the repository cards ({len(shown)}) and REPOS ({len(site_pages.REPOS)}) do not name the same repositories")
         # 7. home
         if name == "home":
             hero = first.group(0) if first else ""

@@ -6,7 +6,7 @@ Each page is written in site-src/<name>.html: a meta comment, then the body as s
 which carries data-part="why|what|how|faq" (the same shape on every page). This module renders
 each source into a full page at the repository root (index.html for the home page) with the shared
 head, header, footer and two JSON-LD blocks: a FAQPage read from the page's own FAQ, and a
-SoftwareSourceCode graph naming the five repositories. tools/build_docs.py calls render_all();
+SoftwareSourceCode graph naming the six repositories. tools/build_docs.py calls render_all();
 tools/check_pages.py checks the result.
 
 Source format:
@@ -34,14 +34,15 @@ ORIGIN = "https://agentactioncapsule.org"
 PAGES = ["home", "how-it-works", "why", "attacks", "specs"]
 PROPOSAL_URL = "https://github.com/aaif/project-proposals/issues/80"
 
-# The five repositories of the proposal (aaif/project-proposals#80, "GitHub Repository URL") and the
-# verb each serves there ("Four verbs, five repositories").
+# The six repositories of the proposal (aaif/project-proposals#80, "GitHub Repository URL") and the
+# verb each serves there ("Four verbs, six repositories").
 REPOS = [
     ("capsule-evidence", "Apache-2.0", "RECORD, ASK (the store library) and SHOW (a viewer)"),
     ("agent-action-capsule", "BSD-3-Clause", "ASK (the Evidence Request) and VERIFY (verifiers, conformance vectors)"),
     ("checkpointed-local-log", "BSD-3-Clause", "VERIFY (an append-only log whose signed checkpoints go to witnesses)"),
     ("scitt-cose", "Apache-2.0", "VERIFY (COSE receipts) and SHOW (a viewer)"),
     ("scitt-payload-binding", "BSD-3-Clause", "VERIFY (payload binding)"),
+    ("capsule-anchor", "Apache-2.0", "VERIFY (a deployable SCITT Transparency Service that witnesses checkpoints)"),
 ]
 
 META_RE = re.compile(r"\A<!--meta\s*(\{.*?\})\s*-->\s*", re.S)
@@ -149,6 +150,23 @@ PAGE_CSS = PALETTE + """
   figure.fig img{display:block;width:100%;height:auto}
   figure.fig figcaption{font-size:13.5px;color:var(--muted);margin-top:10px;max-width:64ch}
   .fig-wide{margin-top:26px}
+  /* use-case cards, Sealed / Asked / Verified (home #cases, /why #use-cases); turn 4, shared in turn 5 */
+  .cases{list-style:none;display:grid;grid-template-columns:repeat(auto-fit,minmax(300px,1fr));gap:16px;margin-top:22px}
+  section.part .more{margin-top:18px}
+  .cases>li{background:#fff;border:1.5px solid var(--line);border-radius:14px;padding:20px 20px 18px}
+  section.part .cases h3{font-size:19px;line-height:1.3;margin:0 0 14px}
+  .cases dl{display:grid;gap:10px;margin:0}
+  .cases dl>div{border-left:3px solid var(--line);padding:2px 0 2px 12px}
+  .cases dt{font-family:var(--mono);font-size:12px;font-weight:600;letter-spacing:1px;text-transform:uppercase;color:var(--muted)}
+  .cases dd{margin:2px 0 0;font-size:15.5px;line-height:1.45}
+  .cases dl>div:nth-child(1){border-color:var(--ink)} .cases dl>div:nth-child(1) dt{color:var(--ink)}
+  .cases dl>div:nth-child(2){border-color:#6B7480}
+  .cases dl>div:nth-child(3){border-color:var(--brand)} .cases dl>div:nth-child(3) dt{color:var(--accent)}
+  @media(max-width:1000px){ .cases{grid-template-columns:minmax(0,1fr)} }
+  @media(max-width:640px){ .cases>li{padding:16px 14px} }
+  /* the four-verbs figure (2026-12-20): four panels across; stacked, and no wider than it reads, at 900px and under */
+  .verbsfig{padding:18px}
+  @media(max-width:900px){ .verbsfig{max-width:440px;margin-left:auto;margin-right:auto} }
   .panels{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.35fr);gap:24px;margin-top:34px;align-items:stretch}
   .panel{border-radius:14px;padding:16px 18px 18px;margin:0}
   .panel img{display:block;width:100%;height:auto;margin-top:8px}
@@ -182,6 +200,11 @@ PAGE_CSS = PALETTE + """
   .rows li{display:grid;grid-template-columns:minmax(150px,.9fr) minmax(0,2fr);gap:4px 20px;padding:11px 0;border-bottom:1px solid var(--line);font-size:15px;align-items:baseline}
   .rows li>:first-child{font-weight:600}
   .rows .muted{font-size:14px}
+  /* a row of links, each a 44px target with its own space, so no padded area covers a neighbour (turn 5) */
+  main p.linkrow{display:flex;flex-wrap:wrap;column-gap:28px;margin-top:6px}
+  main p.linkrow a.ln{display:flex;align-items:center;min-height:44px;padding:0;margin:0}
+  /* phones: each repository link in a tile or a row is its own 44px line (turn 5) */
+  @media(max-width:860px){ .tile .r{display:flex;flex-direction:column;font-size:0} .tile .r a{display:flex;align-items:center;min-height:44px;font-size:13px} .rows li>a:first-child{display:flex;align-items:center;min-height:44px} }
   .not{list-style:none;margin-top:14px;display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:6px 28px;max-width:860px}
   .not li{padding-left:22px;position:relative;font-size:15px}
   .not li::before{content:"\\2715";position:absolute;left:0;color:var(--muted-2);font-size:13px;top:1px}
@@ -205,8 +228,12 @@ PAGE_CSS = PALETTE + """
   /* attacks */
   .attack{padding:20px 0;border-top:1px solid var(--line);max-width:860px}
   .attack h3{margin-bottom:4px}
-  .attack .vec{font-size:14px;color:var(--muted);margin-top:6px}
-  .attack .vec code{font-size:12px}
+  /* vector lines (turn 6): one full-width item each, its link a 44px block; a path wraps only at a slash */
+  .attack .vec{list-style:none;font-size:14px;color:var(--muted);margin-top:8px;border-top:1px solid var(--line)}
+  .attack .vec li{padding:0 0 8px;border-bottom:1px solid var(--line)}
+  .attack .vec a{display:flex;align-items:center;min-height:44px}
+  .attack .vec code{font-size:12px;overflow-wrap:normal;word-break:normal}
+  .attack .vec .seg{white-space:nowrap}
   .tag{display:inline-block;font-family:var(--mono);font-size:11.5px;letter-spacing:.5px;text-transform:uppercase;border-radius:5px;padding:1px 7px;margin-left:6px;vertical-align:2px}
   .tag.full{background:var(--verify-soft);color:var(--verify)}
   .tag.part{background:var(--warn-soft);color:var(--warn)}
@@ -219,6 +246,17 @@ PAGE_CSS = PALETTE + """
   .dt td:first-child a{font-family:var(--mono);font-size:13px;overflow-wrap:anywhere}
   .dt td.m{color:var(--muted);white-space:nowrap}
   .tw{overflow-x:auto}
+  /* phones (turn 6): each draft is a block, its name a 44px link that wraps only after a hyphen, then rev, date, short name */
+  @media(max-width:640px){
+    .tw:has(.dt){overflow:visible}
+    .dt thead{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0)}
+    .dt,.dt tbody,.dt tr{display:block;width:auto}
+    .dt tr{border-bottom:1px solid var(--line);padding:0 0 10px}
+    .dt td{display:inline;padding:0;border:0}
+    .dt td:first-child{display:block}
+    .dt td:first-child a{display:flex;align-items:center;min-height:44px;overflow-wrap:normal;word-break:normal}
+    .dt td:nth-child(n+3)::before{content:" \\00B7  ";color:var(--muted)}
+  }
 
   /* FAQ */
   .faq{max-width:780px;margin-top:14px;border-top:1px solid var(--line)}
@@ -317,16 +355,9 @@ HOME_CSS = """
   #evidence{display:flex;flex-direction:column;justify-content:center;scroll-margin-top:80px}
   section.part .why2 .def p{margin:0} section.part .why2 .def .src{margin-top:8px}
   .why2 .panel img{max-width:470px;margin-inline:auto}
-  .verbs{list-style:none;display:grid;grid-template-columns:repeat(4,auto);justify-content:space-between;gap:8px 20px;background:var(--ink);color:#B7C0CD;border-radius:12px;padding:14px 20px;margin:22px 0;font-size:14px}
-  .verbs li{position:relative}
-  .verbs b{font-family:var(--mono);letter-spacing:.8px;color:#fff;margin-right:5px}
-  .verbs li+li::before{content:"\\2192";color:var(--capsule);position:absolute;left:-19px}
   .ask2{display:grid;grid-template-columns:minmax(0,1.1fr) minmax(0,1fr);gap:24px;align-items:stretch}
   .plab{font-family:var(--mono);font-size:12.5px;font-weight:600;letter-spacing:1px;text-transform:uppercase}
   figure.fig .plab{color:var(--ink);font-size:12.5px;margin:0 0 12px}
-  .askers{list-style:none;display:flex;flex-direction:column;justify-content:center;gap:12px}
-  .askers li{background:#fff;border:1px solid var(--line);border-radius:12px;padding:15px 18px;font-size:15.5px}
-  .askers .ok{background:var(--accent-soft);border-color:#B5E0D2;color:var(--accent);font-weight:500}
 
   /* what RECORD seals */
   .silos{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:12px;list-style:none}
@@ -373,7 +404,6 @@ HOME_CSS = """
     .home-hero .hero-grid,.why2,.ask2{grid-template-columns:minmax(0,1fr);gap:22px}
     .home-hero .panel{max-width:680px}
     .tpanel{grid-template-columns:minmax(0,1fr)}
-    .verbs{grid-template-columns:repeat(2,minmax(0,1fr))} .verbs li+li::before{content:none}
     .pkgs,.silos,.contrib{grid-template-columns:repeat(2,minmax(0,1fr))}
     .cards5{grid-template-columns:repeat(2,minmax(0,1fr))}
     .repos li,.repos li:nth-child(-n+2){grid-column:span 3}
@@ -385,7 +415,7 @@ HOME_CSS = """
     .tabs{margin-bottom:8px} .tabs button{border-radius:999px;font-size:12.5px;padding:9px 13px}
     html.js .tpanel,.tpanel{border-radius:12px;padding:14px 12px}
     .tpanel pre.term{font-size:12px}
-    .verbs,.pkgs,.cards5,.contrib{grid-template-columns:minmax(0,1fr)}
+    .pkgs,.cards5,.contrib{grid-template-columns:minmax(0,1fr)}
     .silos{gap:8px} .silos li{padding:11px 10px;font-size:14px} .silos span{padding:6px 8px}
     .repos li,.repos li:nth-child(-n+2){grid-column:1/-1}
     .digest{grid-template-columns:minmax(0,1fr);gap:8px}
@@ -427,9 +457,8 @@ HOME_CSS = """
   section.part .tpanel .st{color:#E8ECF4;font-size:15px}
   section.part .tpanel .from{color:#C3CCD8}
   .tk{background:#202A39;color:#E8ECF4} .hn a{border-color:#66758A}
-  .verbs{color:#E1E7EE}
   #compose,#where{background:var(--paper-2)}
-  .def,.askers li,.silos li,.repo,.cards5 .card,figure.fig,.digest .act{border-width:1.5px}
+  .def,.silos li,.repo,.cards5 .card,figure.fig,.digest .act{border-width:1.5px}
   .silos span{border-color:#B42318}
   section.part .nojoin{font-size:17px;font-weight:600}
   section.part .slot{margin:18px 0 0;max-width:none;background:var(--accent);color:#fff;border-radius:12px;padding:16px 20px;font-size:17px}
@@ -469,6 +498,116 @@ HOME_CSS = """
     #how .wrap>.notcol{padding:22px 20px 24px}
     .perch{width:160px}
   }
+  /* Hill-climb turn 1 (2026-12-20): the problem stated in the first screen, above the fix (aaif/project-proposals#80,
+     Project Description), and every control at least 44 px on a phone. */
+  .home-hero .prob{font-size:18.5px;line-height:1.5;color:var(--ink);max-width:52ch;margin:0 0 14px;padding:0 0 14px;border-bottom:1.5px solid var(--line)}
+  .home-hero .lbl{display:block;font-family:var(--mono);font-size:12.5px;font-weight:600;letter-spacing:1.2px;text-transform:uppercase;margin-bottom:4px}
+  .home-hero .prob .lbl{color:#B42318}
+  .home-hero .sub .lbl{color:var(--accent)}
+  .tabs button{min-height:44px}
+  @media(max-width:640px){
+    .kick{font-size:12px;padding:3px 10px}
+    .home-hero .prob,.home-hero .sub{font-size:17px}
+    .pkgs a{display:flex;align-items:center;min-height:44px;margin:-6px 0 0}
+    section.part .tpanel .st{padding-right:76px;margin-bottom:12px}
+    .cp button{top:-50px;min-height:44px;min-width:60px}
+    .hn{gap:8px}
+    .hn a{display:flex;align-items:center;min-height:44px;padding:0 14px;font-size:13.5px}
+    .cards5 .card>a{display:flex;align-items:center;min-height:44px;margin:-10px 0 0}
+  }
+  /* Hill-climb turn 2 (2026-12-20): a three-step start (install, seal, verify) ahead of the harness tabs; a visible
+     path for AI agents (llms.txt, this page as Markdown, the skill); six repositories (aaif/project-proposals#80). */
+  .vh{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap}
+  .home-hero .agents{display:flex;flex-wrap:wrap;align-items:center;gap:8px;margin:16px 0 0;max-width:none}
+  .home-hero .agents .lbl{width:100%;color:var(--muted);margin:0}
+  .agents a{display:inline-flex;align-items:center;min-height:36px;padding:0 12px;font-family:var(--mono);font-size:13px;font-weight:600;color:var(--accent);background:var(--accent-soft);border:1.5px solid var(--accent);border-radius:8px;text-decoration:none}
+  .agents a:hover{background:#C5E8DA}
+  .three{list-style:none;display:grid;grid-template-columns:minmax(0,1fr);gap:18px;margin-top:6px}
+  .three>li{position:relative;background:#151B26;border:1px solid #3B475A;border-radius:14px;padding:18px 20px;display:flex;flex-direction:column;gap:12px;min-width:0}
+  .three>li+li::before{content:"";position:absolute;left:33px;top:-19px;width:2px;height:18px;background:var(--capsule)}
+  section.part .three h3{font-size:19px;color:#fff;margin:0;display:flex;align-items:center;gap:10px}
+  #start .three .pkgs{margin:0}
+  #start .three .pkgs code{overflow-wrap:anywhere}
+  section.part .three .pkgnote,section.part .three .from{font-size:13.5px;color:#C3CCD8;margin:0;max-width:none}
+  .three .from code{background:#0B0E14;border-color:#3B475A;color:#E8ECF4;white-space:nowrap}
+  .three .from a.ln{color:var(--capsule)}
+  .three pre.term{margin:0;background:var(--ink);border:1px solid #3B475A;border-radius:10px;padding:12px 14px;font-size:12px;line-height:1.6}
+  .three .cp button{top:-38px}
+  .three .s3 pre.term{white-space:pre-wrap;overflow-wrap:anywhere}
+  section.part .orh{font-size:20px;color:#fff;margin:40px 0 14px}
+  #start .harness{margin-top:0}
+  .repos li,.repos li:nth-child(-n+2){grid-column:span 2}
+  @media(max-width:1000px){
+    .repos li,.repos li:nth-child(-n+2){grid-column:span 3}
+  }
+  @media(max-width:640px){
+    .agents a{min-height:44px}
+    .three>li{padding:14px 12px}
+    .three>li+li::before{left:25px}
+    .three .cp button{top:-50px}
+    .repos li,.repos li:nth-child(-n+2){grid-column:1/-1}
+  }
+  /* Hill-climb turn 3 (2026-12-20): one Python path (numbers drawn by CSS, so the Markdown twin reads "1. Install"),
+     the other languages folded away, Copy on every install line, and no silently clipped code: a visible scrollbar,
+     plus a fade and a "scroll" cue while a line runs past the edge. */
+  .three{counter-reset:step}
+  .three>li{counter-increment:step}
+  section.part .three h3::before{content:counter(step);display:inline-grid;place-items:center;width:28px;height:28px;flex-shrink:0;font-family:var(--mono);font-size:14px;color:var(--ink);background:var(--capsule);border-radius:7px}
+  section.part .orh.py{margin:6px 0 14px}
+  .three details.other summary{cursor:pointer;display:flex;align-items:center;min-height:44px;font-size:14px;font-weight:600;color:#E8ECF4}
+  .three details.other summary{list-style:none;gap:8px}
+  .three details.other summary::-webkit-details-marker{display:none}
+  .three details.other summary::before{content:"+";display:inline-grid;place-items:center;width:20px;height:20px;border:1.5px solid #66758A;border-radius:5px;font-family:var(--mono);font-size:14px;line-height:1;color:var(--capsule)}
+  .three details.other[open] summary::before{content:"\\2212"}
+  .three details.other summary:focus-visible{outline:2px solid var(--capsule);outline-offset:2px;border-radius:6px}
+  #start .three .pkgs{grid-template-columns:repeat(3,minmax(0,1fr));margin:4px 0 0}
+  .three details.other .pkgnote{margin-top:10px}
+  #start .pkgs li{position:relative;padding-right:68px}
+  .pkgs .cpk{position:absolute;top:8px;right:8px;min-height:32px;font-size:12px;font-weight:600;color:var(--ink);background:var(--paper-2);border:1px solid var(--line);border-radius:6px;padding:0 10px;cursor:pointer}
+  .pkgs .cpk:hover{background:#DDE3DA}
+  #start pre.term{scrollbar-width:thin;scrollbar-color:#66758A #1C2430}
+  #start pre.term::-webkit-scrollbar{height:10px}
+  #start pre.term::-webkit-scrollbar-track{background:#1C2430;border-radius:0 0 10px 10px}
+  #start pre.term::-webkit-scrollbar-thumb{background:#66758A;border-radius:6px;border:2px solid #1C2430}
+  .cp.ovf:not(.end)::before{content:"";position:absolute;top:1px;right:1px;height:calc(100% - 28px);width:56px;border-radius:0 10px 10px 0;background:linear-gradient(90deg,rgba(11,14,20,0),var(--ink) 75%);pointer-events:none;z-index:1}
+  .cp .sh{display:none}
+  section.part .cp.ovf .sh{display:block;margin:6px 0 0;max-width:none;text-align:right;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;font-family:var(--mono);font-size:12px;line-height:20px;color:#9FE8CF}
+  section.part .cp.ovf .sh::after{content:" \\2192"}
+  @media(max-width:1000px){ #start .three .pkgs{grid-template-columns:minmax(0,1fr)} }
+  /* the hero ends cleanly at the fold: the agent row fully inside the first screen at 1280x800 and 393x852 */
+  .home-hero{padding-top:36px}
+  .home-hero .hero-grid{row-gap:18px}
+  .kick{margin-bottom:8px}
+  .home-hero .prob{margin-bottom:10px;padding-bottom:10px}
+  .home-hero .lbl{margin-bottom:2px}
+  .home-hero .ctas{margin-top:16px}
+  .home-hero .agents{margin-top:14px}
+  .home-hero .badges{margin-top:30px}
+  /* Hill-climb turn 4 (2026-12-20): use cases as cards (sealed, asked, verified) and a comparison table, both from
+     aaif/project-proposals#80; the ASK figure keeps its closing line, now beside it. */
+  #cases{background:var(--paper-2)}
+  #compare .tw{margin-top:22px;border:1.5px solid var(--line);border-radius:14px;background:#fff}
+  .cmp{width:100%;border-collapse:collapse;font-size:15.5px}
+  .cmp th,.cmp td{text-align:left;vertical-align:top;padding:14px 18px;border-bottom:1px solid var(--line)}
+  .cmp thead th{font-family:var(--mono);font-size:12px;font-weight:600;letter-spacing:1px;text-transform:uppercase;color:var(--muted);background:var(--paper-2)}
+  .cmp thead th:first-child{border-radius:13px 0 0 0} .cmp thead th:last-child{border-radius:0 13px 0 0}
+  .cmp tbody th{font-weight:600;width:28%}
+  .cmp td:last-child{color:#7A2E22}
+  .cmp tr.us th,.cmp tr.us td{background:var(--accent-soft);border-bottom:0}
+  .cmp tr.us th{color:var(--accent);border-radius:0 0 0 13px} .cmp tr.us td:last-child{color:var(--ink);border-radius:0 0 13px 0}
+  .ask2{grid-template-columns:minmax(0,1fr);gap:14px;max-width:820px}
+  @media(max-width:640px){
+    #compare .tw{border:0;background:none}
+    .cmp,.cmp tbody,.cmp tr,.cmp th,.cmp td{display:block;width:auto}
+    .cmp thead{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0)}
+    .cmp tr{background:#fff;border:1.5px solid var(--line);border-radius:12px;margin-bottom:10px;overflow:hidden}
+    .cmp tbody th{width:auto;padding:12px 14px 4px;border:0}
+    .cmp td{padding:4px 14px 10px;border:0}
+    .cmp td::before{content:attr(data-label);display:block;font-family:var(--mono);font-size:11.5px;font-weight:600;letter-spacing:.8px;text-transform:uppercase;color:var(--muted)}
+    .cmp tr.us{border-color:var(--brand)}
+    .cmp tr.us th,.cmp tr.us td:last-child{border-radius:0}
+  }
+  @media(max-width:640px){ .pkgs .cpk{min-height:44px;min-width:56px;top:50%;transform:translateY(-50%)} .home-hero .badges{margin-top:42px} }
 """
 
 HEAD = """<!DOCTYPE html>

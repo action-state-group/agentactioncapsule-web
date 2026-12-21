@@ -15,7 +15,7 @@ pip install capsule-evidence
 
 <div className="callout"><strong>Where you start matters.</strong> <code>seal()</code> signs by default, async and non-blocking — no signup, no key. Out of the box nothing leaves your process: you get a signed, structured record in a local ledger store you can verify offline, and your checkpoints stay self-attested until you name a witness. One config change, <code>CAPSULE_WITNESS_URL</code>, sends them to a witness when you’re ready. See <a className="ln" href="/docs/witnesses">the witness directory</a>.</div>
 
-## 2\. Seal an action
+## 2\. Seal one action
 
 Call `seal()` once at each consequential action — the payload is the first positional argument, never a keyword. `action`, `operator`, `developer`, and `agent_output` are what you'll always pass; `model`, `verdict`, and `effect` are optional (adapters fill in what they can — the MCP adapter, for example, sees the tool boundary, not the LLM, so pass `model` explicitly there if you want it sealed).
 
@@ -29,29 +29,31 @@ result = place("Frobozz Supply", "4210.00", "PO-0047")
 
 cap = seal(
     {"vendor": "Frobozz Supply", "total": "4210.00"},  # payload — first arg; monetary values are strings, not floats
-    action="submit_order",
+    action="write_order",
     operator="acme-co",                # accountable tenant
     developer="po-agent@v1",           # agent identity + version
     agent_output=result,
     model={"provider": "example-provider", "model_id": "example-model"},
     verdict="executed",               # a verdict_class: executed | blocked | denied | …
-    effect={"type": "submit_order", "status": "dispatched"},
+    effect={"type": "write_order", "status": "dispatched"},
 )
 print(cap.capsule_id, cap.signature)   # sealed and signed; recorded in ./capsule-ledger/
 ```
 
 <div className="callout"><strong>Adapter shortcut:</strong> if you use MCP, LangChain, CrewAI, or Goose, a thin adapter seals on every tool call — the fields above are what every adapter fills in automatically. See the <a className="ln" href="https://github.com/action-state-group/capsule-evidence/tree/main/docs/adapters">capsule-evidence adapter docs</a>.</div>
 
-## 3\. Where it's witnessed
+## 3\. Verify it offline
 
-Every `seal()` folds the capsule into your ledger's checkpoint stream: roughly every 100 entries (or 15 minutes), a signed checkpoint of the whole ledger — never capsule content — is cut. Where it goes is your choice: with no witness named, it stays in your process, self-attested, and `seal()` prints a one-time notice saying so. Set `CAPSULE_WITNESS_URL` (or pass `witness_url=…`) to a witness you choose — the public one, a SCITT Transparency Service at [witness.agentactioncapsule.org](https://witness.agentactioncapsule.org) (`CAPSULE_WITNESS_URL=https://witness.agentactioncapsule.org`, no signup, no key), or your own. Set `CAPSULE_WITNESS=off` (or pass `witness=False`) to seal fully offline and silence the notice. The older per-capsule *anchor* channel (`cap.anchored`, `anchor=True` / `CAPSULE_ANCHOR=legacy-on`) is a legacy, explicit opt-in kept only as a rollback path — it has not been the default egress path since 0.5.0. The [witness directory](/docs/witnesses) lists the witnesses you can name.
-
-## 4\. Verify
-
-Each `seal()` also writes the sealed capsule to a ledger store directory, `./capsule-ledger/` by default (its signing key sits beside it as `capsule-ledger.signing_key.pem`) — that’s what you verify, offline:
+Each `seal()` also writes the sealed capsule to a ledger store directory, `./capsule-ledger/` by default (its signing key sits beside it as `capsule-ledger.signing_key.pem`) — that’s what you verify, offline, with the independent verifier that `pip install capsule-evidence` installed:
 
 ```
-# verify the ledger store, offline — no keys or network needed
+agent-action-capsule verify --store ./capsule-ledger
+```
+
+It checks that each record’s `capsule_id` matches its contents; it does not show that the action itself happened. `capsule-evidence verify --store ./capsule-ledger` also checks producer signatures ([capsule-evidence README](https://github.com/action-state-group/capsule-evidence/blob/35be6da6aea1ae0e30bebe759abc3e2c6b418881/README.md#L190)). Its output, from a pinned run:
+
+```
+# verify the ledger store and producer signatures, offline — no keys or network needed
 capsule-evidence verify --store ./capsule-ledger
 
   VALID  [contemporaneous; provenance not declared]
@@ -65,9 +67,13 @@ key thumbprint 76b04a82632aad330f1785f98d74e3d8b3919caa44eca30148d3cd29b49ccc56:
 ledger: INCOMPLETE: no signed checkpoint; deletion and reordering were not checked; 1 record(s) are not covered
 ```
 
-The ledger line reads `INCOMPLETE` here because this ledger has no signed checkpoint yet (see section 3); the record itself is `VALID`. Example output from a pinned run of `capsule-evidence` 0.23.0 with `CAPSULE_WITNESS=off`; the thumbprint is the one for this run's key and differs on yours.
+The ledger line reads `INCOMPLETE` here because this ledger has no signed checkpoint yet (see “Where it’s witnessed”, below); the record itself is `VALID`. Example output from a pinned run of `capsule-evidence` 0.23.0 with `CAPSULE_WITNESS=off`; the thumbprint is the one for this run's key and differs on yours.
 
-<div className="callout warn"><strong>Two verify surfaces, not one:</strong> <code>agent-action-capsule verify</code> (the spec package's own CLI, bundled as a <code>capsule-evidence</code> dependency) checks structural/digest conformance only. <code>capsule-evidence verify</code> runs that same check <em>plus</em> the producer-envelope check: a capsule with an altered <code>signature</code> but an otherwise-untouched digest still reads <code>ok</code> under <code>agent-action-capsule verify</code> and fails <code>INVALID</code> under <code>capsule-evidence verify</code>. Use <code>{"capsule-evidence verify --store"}</code> for the full check.</div>
+<div className="callout warn"><strong>Two verify surfaces, not one:</strong> <code>agent-action-capsule verify</code> (the spec package's own CLI, bundled as a <code>capsule-evidence</code> dependency) checks structural/digest conformance only. <code>capsule-evidence verify</code> runs that same check <em>plus</em> the producer-envelope check: a capsule with an altered <code>signature</code> but an otherwise-untouched digest still reads <code>ok</code> under <code>agent-action-capsule verify</code> and fails <code>INVALID</code> under <code>capsule-evidence verify</code>.</div>
+
+## Where it's witnessed
+
+Every `seal()` folds the capsule into your ledger's checkpoint stream: roughly every 100 entries (or 15 minutes), a signed checkpoint of the whole ledger — never capsule content — is cut. Where it goes is your choice: with no witness named, it stays in your process, self-attested, and `seal()` prints a one-time notice saying so. Set `CAPSULE_WITNESS_URL` (or pass `witness_url=…`) to a witness you choose — the public one, a SCITT Transparency Service at [witness.agentactioncapsule.org](https://witness.agentactioncapsule.org) (`CAPSULE_WITNESS_URL=https://witness.agentactioncapsule.org`, no signup, no key), or your own. Set `CAPSULE_WITNESS=off` (or pass `witness=False`) to seal fully offline and silence the notice. The older per-capsule *anchor* channel (`cap.anchored`, `anchor=True` / `CAPSULE_ANCHOR=legacy-on`) is a legacy, explicit opt-in kept only as a rollback path — it has not been the default egress path since 0.5.0. The [witness directory](/docs/witnesses) lists the witnesses you can name.
 
 ## Adapters: seal from your framework
 
