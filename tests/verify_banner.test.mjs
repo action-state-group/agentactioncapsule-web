@@ -87,6 +87,13 @@ test("without a witness directory the page does not look inside a receipt: only 
   assert.equal(bad.cls, "verified");
 });
 
+test("the results table says not checked for a withheld row, and no page text still says withheld", async () => {
+  const b = await banner(fx("strict-valid-bundle.json"));
+  assert.match(b.out, /<td class="withheld">not checked<\/td>/);
+  assert.doesNotMatch(b.out, />withheld</);
+  assert.doesNotMatch(html.replace(/\.vb-claims \.withheld\{[^}]*\}/g, ""), /[^"]withheld(?![":_a-z])/i);
+});
+
 test("a bundle with no withheld row keeps the plain banner", async () => {
   // Same page script with a stub verifier that reports every row as passed.
   const stubbed = script.replace(
