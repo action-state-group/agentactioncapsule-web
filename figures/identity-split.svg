@@ -1,0 +1,60 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 640 430" width="640" height="430" role="img" aria-labelledby="ids-t ids-d">
+<title id="ids-t">Two records for one agent: ANS records who the agent is, a capsule records what it did, and logs outside the agent keep both</title>
+<desc id="ids-d">Left, WHO: the Agent Name Service records the agent's identity lifecycle, registered, renewed and revoked, as events in its transparency log. Right, WHAT: an Agent Action Capsule records one action, signed by its producer, with the checks that ran and the outcome. Below, both records are kept in append-only logs run outside the agent: ANS's transparency log for identity events, and a SCITT Transparency Service for capsules. A dashed arrow from the capsule to the identity record is marked proposed: the reference format is open in ans-spec issue 116.</desc>
+<style>
+  text{font-family:Inter,system-ui,-apple-system,'Segoe UI',Roboto,sans-serif;font-size:17px;fill:#0B0E14}
+  .k{font-family:'IBM Plex Mono',ui-monospace,Menlo,monospace;font-weight:600;font-size:15px;letter-spacing:1px}
+  .kon{fill:#FFFFFF}
+  .h{font-family:'Space Grotesk',Inter,system-ui,sans-serif;font-weight:700;font-size:21px}
+  .m{fill:#2F3742;font-size:15.5px}
+  .ev{font-family:'IBM Plex Mono',ui-monospace,Menlo,monospace;font-size:13.5px;fill:#0B0E14}
+  .g{fill:#07614A;font-weight:600}
+  .box{fill:#FFFFFF;stroke:#4A5361;stroke-width:1.5}
+  .cap{fill:#E6F4EF;stroke:#0B8F6C;stroke-width:2}
+  .kb{fill:#F2F5F7} .kbon{fill:#0B0E14}
+  .pill{fill:#F4F4F0;stroke:#8A919C}
+  .log{fill:#0B0E14}
+  .lt{fill:#FCFCFA;font-size:16px} .lk{fill:#2BD4A4}
+  .ln{stroke:#4A5361;stroke-width:1.5;fill:none}
+  .pr{stroke:#7A4600;stroke-width:1.5;fill:none;stroke-dasharray:5 4}
+  .pt{fill:#7A4600;font-size:14px;font-weight:600}
+</style>
+<defs>
+  <marker id="ids-a" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0 0L10 5L0 10z" fill="#4A5361"/></marker>
+  <marker id="ids-p" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0 0L10 5L0 10z" fill="#7A4600"/></marker>
+</defs>
+<!-- WHO: ANS -->
+<rect class="box" x="2" y="2" width="282" height="276" rx="14"/>
+<rect class="kb" x="18" y="18" width="60" height="30" rx="7"/>
+<text class="k" x="29" y="39">WHO</text>
+<text class="h" x="18" y="82">Agent Name Service</text>
+<text class="m" x="18" y="106">The agent's identity, over</text>
+<text class="m" x="18" y="126">its lifetime</text>
+<rect class="pill" x="18" y="144" width="108" height="32" rx="16"/><text class="ev" x="30" y="165">REGISTERED</text>
+<rect class="pill" x="134" y="144" width="90" height="32" rx="16"/><text class="ev" x="146" y="165">RENEWED</text>
+<rect class="pill" x="18" y="184" width="90" height="32" rx="16"/><text class="ev" x="30" y="205">REVOKED</text>
+<text x="18" y="244">Each event is sealed in</text>
+<text x="18" y="266">ANS's transparency log.</text>
+<!-- WHAT: capsule -->
+<rect class="cap" x="356" y="2" width="282" height="276" rx="14"/>
+<rect class="kbon" x="372" y="18" width="70" height="30" rx="7"/>
+<text class="k kon" x="383" y="39">WHAT</text>
+<text class="h" x="372" y="82">Agent Action Capsule</text>
+<text class="m" x="372" y="106">One record for each action</text>
+<text x="372" y="160"><tspan class="g">&#x2713;</tspan> signed by its producer</text>
+<text x="372" y="192"><tspan class="g">&#x2713;</tspan> the checks that ran</text>
+<text x="372" y="224"><tspan class="g">&#x2713;</tspan> the outcome</text>
+<!-- proposed citation, capsule to identity record -->
+<path class="pr" d="M356 140 L288 140" marker-end="url(#ids-p)"/>
+<text class="pt" x="320" y="128" text-anchor="middle">cites</text>
+<text class="pt" x="320" y="164" text-anchor="middle">proposed</text>
+<!-- logs outside the agent -->
+<path class="ln" d="M143 278 V318" marker-end="url(#ids-a)"/>
+<path class="ln" d="M497 278 V318" marker-end="url(#ids-a)"/>
+<rect class="log" x="2" y="322" width="636" height="106" rx="14"/>
+<text class="k lk" x="18" y="352">KEPT OUTSIDE THE AGENT</text>
+<text class="lt" x="18" y="382">ANS transparency log:</text>
+<text class="lt" x="18" y="404">identity events</text>
+<text class="lt" x="372" y="382">SCITT Transparency Service:</text>
+<text class="lt" x="372" y="404">capsules, append-only</text>
+</svg>

@@ -10,7 +10,7 @@ COPY data/ /src/data/
 # sitemap entry (their rel=canonical); fragments/ holds the site-wide banner, which the docs build
 # renders and checks on every one of these pages and on 404.html
 COPY docs/verify-a-capsule.html /src/docs/verify-a-capsule.html
-COPY index.html how-it-works.html why.html attacks.html specs.html ip.html 404.html /src/
+COPY index.html how-it-works.html why.html attacks.html specs.html nist-agent-identity.html ip.html 404.html /src/
 COPY extensions/ /src/extensions/
 COPY profiles/ /src/profiles/
 COPY fragments/ /src/fragments/
@@ -19,7 +19,7 @@ RUN npm run build && node scripts/check-site.mjs --no-git
 
 FROM nginx:alpine
 COPY nginx.conf /etc/nginx/conf.d/default.conf
-COPY index.html how-it-works.html why.html attacks.html specs.html ip.html 404.html robots.txt /usr/share/nginx/html/
+COPY index.html how-it-works.html why.html attacks.html specs.html nist-agent-identity.html ip.html 404.html robots.txt /usr/share/nginx/html/
 COPY favicon.ico favicon-32.png apple-touch-icon.png icon-192.png og-image.png mark.svg mark-dark.svg /usr/share/nginx/html/
 # Self-hosted fonts (SIL OFL 1.1, licenses beside them and in NOTICE): no font request leaves the site.
 COPY fonts/ /usr/share/nginx/html/fonts/

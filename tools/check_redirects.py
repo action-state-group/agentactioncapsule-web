@@ -38,7 +38,7 @@ DATA = json.loads((ROOT / "data" / "redirects.json").read_text(encoding="utf-8")
 EXTERNAL = ROOT / "data" / "redirects-external.json"
 OLD = ROOT / "data" / "sitemap-2026-12-08.txt"
 # Pages served outside the docs build (the root pages, /ip, the extension and profile pages, the verifier).
-SERVED_OUTSIDE = ["index.html", "how-it-works.html", "why.html", "attacks.html", "specs.html", "ip.html", "404.html",
+SERVED_OUTSIDE = ["index.html", "how-it-works.html", "why.html", "attacks.html", "specs.html", "nist-agent-identity.html", "ip.html", "404.html",
                   "docs/verify-a-capsule.html", "extensions", "profiles", "figures"]
 failures: list[str] = []
 

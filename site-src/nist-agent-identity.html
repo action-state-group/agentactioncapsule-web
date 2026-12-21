@@ -1,0 +1,93 @@
+<!--meta
+{"title": "NIST agent identity tenets: immutable evidence for AI agents · Agent Action Capsule", "description": "NIST's proposed agent identity tenet 10 asks for a tamper-evident, append-only record of identity, intent and actions, kept independently of the agent. An identity service such as ANS records who the agent is; an Agent Action Capsule records what it did.", "path": "/nist-agent-identity", "out": "nist-agent-identity.html", "maxWords": 560, "nav": ""}
+-->
+<!-- Sources (N3). Blog: the AAIF post "Evaluating ANS and the Trust Index against NIST's ten agent identity tenets"
+     (Keith Perry, Bin Chen), quoted for two phrases only: tenet 10 as the post states it, and the post's one phrase about capsules. Spec:
+     draft-mih-scitt-agent-action-capsule-07 (the revision on the Datatracker), sections 3.2, 3.3, 5.1, 5.5, 5.5.5, 8.1.
+     ANS events and the proposed reference: agentnameservice/ans-spec#116 (open). -->
+<header class="hero nist-hero" data-part="why">
+  <div class="wrap hero-grid">
+    <div>
+      <p class="eyebrow">From the AAIF post on NIST&rsquo;s agent identity tenets</p>
+      <h1>NIST agent identity tenet&nbsp;10: who the agent is, and what it did</h1>
+      <p class="sub">Tenet 10 asks for evidence kept apart from the agent. An identity service such as ANS records who the agent is. An Agent Action Capsule records what it did, one signed record per action.</p>
+      <div class="ctas">
+        <a class="btn p" href="/docs/quickstart.html">Get started</a>
+        <a class="btn s" href="/docs/verify-a-capsule.html">Verify a capsule</a>
+      </div>
+    </div>
+    <figure class="fig nist-fig">
+      <picture><source media="(max-width: 640px)" srcset="/figures/identity-split-narrow.svg"><img src="/figures/identity-split.svg" width="640" height="430" alt="An identity service such as ANS records who the agent is, a capsule records each action the agent took, and logs run outside the agent keep both."></picture>
+    </figure>
+  </div>
+</header>
+
+<section class="part" data-part="what" id="tenet">
+  <div class="wrap">
+    <h2>What tenet 10 asks</h2>
+    <blockquote class="quote">
+      <p>&ldquo;a tamper-evident, append-only record of identity, delegated intent and actions, kept independently of the agent&rdquo;</p>
+    </blockquote>
+    <p class="muted cite">Tenet 10 as stated in the AAIF post <!-- TODO(aaif-post-url): the one placeholder; set this href to the post's URL once it is live (2026-12-22) --><a class="ln" href="#TODO-aaif-post-url">&ldquo;Evaluating ANS and the Trust Index against NIST&rsquo;s ten agent identity tenets&rdquo;</a> (Keith Perry, Bin Chen). The tenets themselves are a NIST proposal.</p>
+    <p>The post names Agent Action Capsule as &ldquo;one proposed format for recording action evidence&rdquo;. This page shows which part of the tenet a capsule covers, and which part it leaves to an identity service.</p>
+  </div>
+</section>
+
+<section class="part" data-part="what" id="split">
+  <div class="wrap">
+    <h2>Two records, two questions</h2>
+    <ul class="rows">
+      <li><span>WHO: identity</span><span>An identity service records the agent&rsquo;s identity over its lifetime. ANS seals each event, such as registered, renewed or revoked, in its own transparency log (<a class="ln" href="https://github.com/agentnameservice/ans-spec/issues/116">ans-spec#116</a>).</span></li>
+      <li><span>WHAT: each action</span><span>A capsule records one action: who it was for, the checks that ran and the outcome, signed by its producer (<a class="ln" href="https://datatracker.ietf.org/doc/html/draft-mih-scitt-agent-action-capsule-07#section-3.1">&sect;3.1</a>, <a class="ln" href="https://datatracker.ietf.org/doc/html/draft-mih-scitt-agent-action-capsule-07#section-5.1">&sect;5.1</a>, <a class="ln" href="https://datatracker.ietf.org/doc/html/draft-mih-scitt-agent-action-capsule-07#section-8.1">&sect;8.1</a>, <a class="ln" href="https://datatracker.ietf.org/doc/html/draft-mih-scitt-agent-action-capsule-07#section-5.5">&sect;5.5</a>).</span></li>
+      <li><span>Kept apart</span><span>A capsule&rsquo;s ID can be registered with a SCITT Transparency Service, whose receipt binds it to that service&rsquo;s append-only log (<a class="ln" href="https://datatracker.ietf.org/doc/html/draft-mih-scitt-agent-action-capsule-07#section-3.3">&sect;3.3</a>). Pick a service the agent&rsquo;s operator does not run.</span></li>
+    </ul>
+  </div>
+</section>
+
+<section class="part" data-part="how" id="pointing">
+  <div class="wrap">
+    <h2>How a capsule points to the identity today</h2>
+    <p class="muted">Section numbers are from draft-mih-scitt-agent-action-capsule-07, an individual Internet-Draft.</p>
+    <ul class="rows">
+      <li><span>The agent field</span><span><code>developer</code> names the agent identity and version that performed the action; <code>operator</code> names who it was for. Both are plain strings (<a class="ln" href="https://datatracker.ietf.org/doc/html/draft-mih-scitt-agent-action-capsule-07#section-5.1">&sect;5.1</a>).</span></li>
+      <li><span>The signing key</span><span>A verifier returns the key that signed the capsule. Whether that key belongs to the agent is the caller&rsquo;s policy: an allow-list, certificate, DID, SPIFFE or other (<a class="ln" href="https://datatracker.ietf.org/doc/html/draft-mih-scitt-agent-action-capsule-07#section-3.2">&sect;3.2</a>).</span></li>
+      <li><span>Citing an ANS event: proposed</span><span>A capsule cites another record by typed digest in <code>references</code> (<a class="ln" href="https://datatracker.ietf.org/doc/html/draft-mih-scitt-agent-action-capsule-07#section-5.5.5">&sect;5.5.5</a>). No artifact type for an ANS event is declared yet, so a verifier reports such an entry as unresolved. A reference format for ANS events is proposed in <a class="ln" href="https://github.com/agentnameservice/ans-spec/issues/116">ans-spec#116</a>, still open.</span></li>
+    </ul>
+  </div>
+</section>
+
+<section class="part" data-part="how" id="not">
+  <div class="wrap">
+    <h2>What this does not do</h2>
+    <ul class="not">
+      <li>It does not authorize the agent. A valid signature does not show the key was allowed to act (&sect;3.2).</li>
+      <li>It does not score or rank agents. It gives a trust decision something to check.</li>
+      <li>It does not say whether the outcome was right, only what was recorded.</li>
+      <li>A cited identity event does not show the action happened.</li>
+    </ul>
+  </div>
+</section>
+
+<section class="part" data-part="how" id="start">
+  <div class="wrap">
+    <h2>Record your agent&rsquo;s first action</h2>
+    <p>The quickstart seals one action with a single <code>seal()</code> call in Python and verifies the result. The verify page checks a bundle in your browser, or a capsule on the command line.</p>
+    <div class="ctas">
+      <a class="btn p" href="/docs/quickstart.html">Get started</a>
+      <a class="btn s" href="/docs/verify-a-capsule.html">Verify a capsule</a>
+    </div>
+  </div>
+</section>
+
+<section class="part" data-part="faq" id="faq">
+  <div class="wrap">
+    <h2>FAQ</h2>
+    <div class="faq">
+      <details class="qa"><summary>Does NIST recommend Agent Action Capsule?</summary><p>No. NIST published proposed agent identity tenets. The AAIF post, not NIST, names a capsule as one proposed format for recording action evidence.</p></details>
+      <details class="qa"><summary>Do I need ANS to use capsules?</summary><p>No. The developer field is a string and the signing key is checked against whatever policy the caller uses: an allow-list, certificate, DID, SPIFFE or other (sections 5.1 and 3.2). ANS is one identity option.</p></details>
+      <details class="qa"><summary>Can a capsule cite an ANS event today?</summary><p>Not as a resolved reference. The references array accepts any typed digest, but no artifact type for an ANS event is declared, so a verifier reports it as unresolved (section 5.5.5). A reference format is proposed in ans-spec#116.</p></details>
+      <details class="qa"><summary>Does a capsule show the agent was authorized?</summary><p>No. Verifying a capsule shows which key signed it. Whether that key was allowed to act is a separate policy decision (section 3.2).</p></details>
+      <details class="qa"><summary>Where is a capsule kept?</summary><p>In its producer&rsquo;s ledger. Its ID can also be registered with a SCITT Transparency Service, whose receipt binds it to that service&rsquo;s append-only log (section 3.3).</p></details>
+    </div>
+  </div>
+</section>
