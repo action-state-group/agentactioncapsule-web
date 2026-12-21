@@ -150,7 +150,7 @@ PAGE_CSS = PALETTE + """
   figure.fig img{display:block;width:100%;height:auto}
   figure.fig figcaption{font-size:13.5px;color:var(--muted);margin-top:10px;max-width:64ch}
   .fig-wide{margin-top:26px}
-  /* use-case cards, Sealed / Asked / Verified (home #cases, /why #use-cases); turn 4, shared in turn 5 */
+  /* use-case cards, Sealed / Asked / Verified (/why #use-cases) */
   .cases{list-style:none;display:grid;grid-template-columns:repeat(auto-fit,minmax(300px,1fr));gap:16px;margin-top:22px}
   section.part .more{margin-top:18px}
   .cases>li{background:#fff;border:1.5px solid var(--line);border-radius:14px;padding:20px 20px 18px}
@@ -350,7 +350,7 @@ REPOS_CSS = """
   @media(max-width:640px){ .repos li{grid-column:1/-1} }
 """
 
-PAGE_EXTRA_CSS = {"how-it-works": COMPOSE_CSS, "specs": REPOS_CSS, "home": COMPOSE_CSS + REPOS_CSS}  # home: until turn 2 cuts them
+PAGE_EXTRA_CSS = {"how-it-works": COMPOSE_CSS, "specs": REPOS_CSS}
 
 HOME_CSS = """
   .home-hero{padding:34px 0 40px}
@@ -365,7 +365,7 @@ HOME_CSS = """
   section.part .eyebrow{font-family:var(--mono);font-size:12.5px;font-weight:600;letter-spacing:1.4px;text-transform:uppercase;color:var(--accent);margin-bottom:8px}
   section.part .lede{color:var(--muted);font-size:16.5px;max-width:76ch;margin-bottom:22px}
   .lede b{color:var(--ink)}
-  #start,#protocol,#compose,#code,#where,#how,#existing,#involved,#faq{scroll-margin-top:58px}
+  #start,#protocol,#where,#how,#existing,#involved,#faq{scroll-margin-top:58px}
 
   /* getting started: one tab per harness; with no script every panel is shown, under its own heading */
   .start{background:#F1F4EF}
@@ -413,12 +413,17 @@ HOME_CSS = """
   section.part .pkgnote{font-size:13px;color:var(--muted);margin:10px 0 0;max-width:none}
 
   /* the protocol */
-  .why2{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.1fr);gap:24px;align-items:stretch;margin-top:20px}
-  .why2 .defs{grid-template-columns:1fr;gap:14px;margin-top:10px}
-  #evidence{display:flex;flex-direction:column;justify-content:center;scroll-margin-top:80px}
-  section.part .why2 .def p{margin:0} section.part .why2 .def .src{margin-top:8px}
-  .why2 .panel img{max-width:470px;margin-inline:auto}
-  .ask2{display:grid;grid-template-columns:minmax(0,1.1fr) minmax(0,1fr);gap:24px;align-items:stretch}
+  #evidence{margin-top:20px;scroll-margin-top:80px}
+  #evidence .defs{margin-top:10px;max-width:none}
+  /* onward lines: what moved off this page, and where it went; the old section ids sit on the lines */
+  #protocol figure.verbsfig{margin-top:24px}
+  /* #how without its figure: the line beside "What it is not", both on one row */
+  #how .wrap>.howcol{align-self:center}
+  section.part .howcol p{margin-top:6px}
+  .onward{list-style:none;margin-top:26px;border-top:1.5px solid var(--line)}
+  .onward li{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:4px 20px;padding:12px 0;border-bottom:1.5px solid var(--line);scroll-margin-top:58px}
+  .onward b{font-size:17px;font-weight:600}
+  .onward a.ln{display:inline-flex;align-items:center;min-height:44px;font-size:16px;white-space:nowrap}
   .plab{font-family:var(--mono);font-size:12.5px;font-weight:600;letter-spacing:1px;text-transform:uppercase}
   figure.fig .plab{color:var(--ink);font-size:12.5px;margin:0 0 12px}
 
@@ -434,7 +439,7 @@ HOME_CSS = """
   .contrib span{font-size:14.5px;color:#B7C0CD;line-height:1.5;display:block}
 
   @media(max-width:1000px){
-    .home-hero .hero-grid,.why2,.ask2{grid-template-columns:minmax(0,1fr);gap:22px}
+    .home-hero .hero-grid{grid-template-columns:minmax(0,1fr);gap:22px}
     .home-hero .panel{max-width:680px}
     .tpanel{grid-template-columns:minmax(0,1fr)}
     .pkgs,.contrib{grid-template-columns:repeat(2,minmax(0,1fr))}
@@ -484,12 +489,12 @@ HOME_CSS = """
   section.part .tpanel .st{color:#E8ECF4;font-size:15px}
   section.part .tpanel .from{color:#C3CCD8}
   .tk{background:#202A39;color:#E8ECF4} .hn a{border-color:#66758A}
-  #compose,#where{background:var(--paper-2)}
+  #protocol,#where{background:var(--paper-2)}
   .def,.cards5 .card,figure.fig{border-width:1.5px}
   .cards5 .card{font-size:15.5px}
   #how .wrap{display:grid;grid-template-columns:minmax(0,1.1fr) minmax(0,1fr);gap:16px 48px;align-items:start}
-  #how .wrap>*{grid-column:1;margin:0} #how .wrap>h2{grid-column:1/-1}
-  #how .wrap>.notcol{grid-column:2;grid-row:2/span 3;background:var(--ink);color:#fff;border-radius:16px;padding:28px 32px 32px}
+  #how .wrap>*{grid-column:1;margin:0}
+  #how .wrap>.notcol{grid-column:2;grid-row:1;background:var(--ink);color:#fff;border-radius:16px;padding:28px 32px 32px}
   section.part .notcol h3{font-size:24px;margin-bottom:8px}
   .notcol .not{grid-template-columns:minmax(0,1fr);gap:13px} .notcol .not li{font-size:18px;padding-left:30px}
   .notcol .not li::before{color:#FF8D7A;font-size:17px;font-weight:700}
@@ -604,7 +609,6 @@ HOME_CSS = """
   .home-hero .badges{margin-top:30px}
   /* Hill-climb turn 4 (2026-12-20): use cases as cards (sealed, asked, verified) and a comparison table, both from
      aaif/project-proposals#80; the ASK figure keeps its closing line, now beside it. */
-  #cases{background:var(--paper-2)}
   #compare .tw{margin-top:22px;border:1.5px solid var(--line);border-radius:14px;background:#fff}
   .cmp{width:100%;border-collapse:collapse;font-size:15.5px}
   .cmp th,.cmp td{text-align:left;vertical-align:top;padding:14px 18px;border-bottom:1px solid var(--line)}
@@ -614,7 +618,6 @@ HOME_CSS = """
   .cmp td:last-child{color:#7A2E22}
   .cmp tr.us th,.cmp tr.us td{background:var(--accent-soft);border-bottom:0}
   .cmp tr.us th{color:var(--accent);border-radius:0 0 0 13px} .cmp tr.us td:last-child{color:var(--ink);border-radius:0 0 13px 0}
-  .ask2{grid-template-columns:minmax(0,1fr);gap:14px;max-width:820px}
   @media(max-width:640px){
     #compare .tw{border:0;background:none}
     .cmp,.cmp tbody,.cmp tr,.cmp th,.cmp td{display:block;width:auto}

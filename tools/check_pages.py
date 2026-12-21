@@ -4,7 +4,8 @@
 
   1. in-step     each generated page equals what its source renders to now (run tools/build_docs.py)
   2. shape       sections in the order why, what, how..., faq; the first element in <main> is the why
-                 part and it holds a figure (the first screen is a figure); 5 to 8 FAQ items
+                 part and it holds a figure (the first screen is a figure); 5 to 8 FAQ items (3 to 8 on the
+                 home page, whose other questions are answered on the pages it links to: [aacorg-home-dedupe])
   3. words       visible words in <main> (an FAQ answer is hidden until opened, its question is not)
                  are at most the source's maxWords
   3b. quotes     a <pre> quoted from elsewhere carries data-source, a GitHub file at a full commit SHA; quoted
@@ -112,8 +113,9 @@ def main() -> int:
         if not first or "<img" not in first.group(0):
             fail("shape", f"{where}: the why part (the first screen) holds no figure")
         qa = site_pages.faq_items(main_html)
-        if not 5 <= len(qa) <= 8:
-            fail("shape", f"{where}: {len(qa)} FAQ items, not 5 to 8")
+        lo = 3 if name == "home" else 5
+        if not lo <= len(qa) <= 8:
+            fail("shape", f"{where}: {len(qa)} FAQ items, not {lo} to 8")
         # 3. words
         words = len(visible_text(main_html).split())
         counts.append((out, words, meta["maxWords"]))
@@ -174,10 +176,10 @@ def main() -> int:
             fail("json-ld", f"{where}: the FAQPage does not equal the page's FAQ")
         if sorted(g["name"] for g in code) != sorted(r[0] for r in site_pages.REPOS):
             fail("json-ld", f"{where}: SoftwareSourceCode does not name the six repositories")
-        # the JSON-LD comes from REPOS, so REPOS is also held to the repository cards the home page shows:
+        # the JSON-LD comes from REPOS, so REPOS is also held to the repository cards /specs shows:
         # a repository dropped from REPOS would otherwise leave the JSON-LD and REPOS equal, and the check silent
-        if name == "home":
-            sec = re.search(r'<section\b[^>]*\bid="code".*?</section>', main_html, re.S)
+        if name == "specs":
+            sec = re.search(r'<section\b[^>]*\bid="repositories".*?</section>', main_html, re.S)
             shown = re.findall(r'<a class="repo" href="https://github\.com/action-state-group/([\w.-]+)"', sec.group(0) if sec else "")
             if sorted(shown) != sorted(r[0] for r in site_pages.REPOS):
                 fail("json-ld", f"{where}: the repository cards ({len(shown)}) and REPOS ({len(site_pages.REPOS)}) do not name the same repositories")
