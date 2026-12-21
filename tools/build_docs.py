@@ -390,6 +390,8 @@ CHROME_CSS = """
     .foot-cols{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:24px 20px;width:100%}
     .foot-col a{display:flex;align-items:center;min-height:44px;margin:0;overflow-wrap:anywhere;line-height:1.3}
     .foot-col h2{margin-bottom:4px}
+    /* turn 3: a link inside running text gets a 44 px tall tap area without moving the text around it */
+    main p:not(.agents) a,footer p a{display:inline-block;padding:13px 8px;margin:-13px -8px}
   }
 """
 

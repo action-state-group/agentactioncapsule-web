@@ -498,11 +498,10 @@ HOME_CSS = """
   .three>li{position:relative;background:#151B26;border:1px solid #3B475A;border-radius:14px;padding:18px 20px;display:flex;flex-direction:column;gap:12px;min-width:0}
   .three>li+li::before{content:"";position:absolute;left:33px;top:-19px;width:2px;height:18px;background:var(--capsule)}
   section.part .three h3{font-size:19px;color:#fff;margin:0;display:flex;align-items:center;gap:10px}
-  .three h3 b{display:inline-grid;place-items:center;width:28px;height:28px;font-family:var(--mono);font-size:14px;color:var(--ink);background:var(--capsule);border-radius:7px}
   #start .three .pkgs{margin:0}
   #start .three .pkgs code{overflow-wrap:anywhere}
   section.part .three .pkgnote,section.part .three .from{font-size:13.5px;color:#C3CCD8;margin:0;max-width:none}
-  .three .from code{background:#0B0E14;border-color:#3B475A;color:#E8ECF4}
+  .three .from code{background:#0B0E14;border-color:#3B475A;color:#E8ECF4;white-space:nowrap}
   .three .from a.ln{color:var(--capsule)}
   .three pre.term{margin:0;background:var(--ink);border:1px solid #3B475A;border-radius:10px;padding:12px 14px;font-size:12px;line-height:1.6}
   .three .cp button{top:-38px}
@@ -520,6 +519,41 @@ HOME_CSS = """
     .three .cp button{top:-50px}
     .repos li,.repos li:nth-child(-n+2){grid-column:1/-1}
   }
+  /* Hill-climb turn 3 (2026-12-20): one Python path (numbers drawn by CSS, so the Markdown twin reads "1. Install"),
+     the other languages folded away, Copy on every install line, and no silently clipped code: a visible scrollbar,
+     plus a fade and a "scroll" cue while a line runs past the edge. */
+  .three{counter-reset:step}
+  .three>li{counter-increment:step}
+  section.part .three h3::before{content:counter(step);display:inline-grid;place-items:center;width:28px;height:28px;flex-shrink:0;font-family:var(--mono);font-size:14px;color:var(--ink);background:var(--capsule);border-radius:7px}
+  section.part .orh.py{margin:6px 0 14px}
+  .three details.other summary{cursor:pointer;display:flex;align-items:center;min-height:44px;font-size:14px;font-weight:600;color:#E8ECF4}
+  .three details.other summary{list-style:none;gap:8px}
+  .three details.other summary::-webkit-details-marker{display:none}
+  .three details.other summary::before{content:"+";display:inline-grid;place-items:center;width:20px;height:20px;border:1.5px solid #66758A;border-radius:5px;font-family:var(--mono);font-size:14px;line-height:1;color:var(--capsule)}
+  .three details.other[open] summary::before{content:"\\2212"}
+  .three details.other summary:focus-visible{outline:2px solid var(--capsule);outline-offset:2px;border-radius:6px}
+  #start .three .pkgs{grid-template-columns:repeat(3,minmax(0,1fr));margin:4px 0 0}
+  .three details.other .pkgnote{margin-top:10px}
+  #start .pkgs li{position:relative;padding-right:68px}
+  .pkgs .cpk{position:absolute;top:8px;right:8px;min-height:32px;font-size:12px;font-weight:600;color:var(--ink);background:var(--paper-2);border:1px solid var(--line);border-radius:6px;padding:0 10px;cursor:pointer}
+  .pkgs .cpk:hover{background:#DDE3DA}
+  #start pre.term{scrollbar-width:thin;scrollbar-color:#66758A #1C2430}
+  #start pre.term::-webkit-scrollbar{height:10px}
+  #start pre.term::-webkit-scrollbar-track{background:#1C2430;border-radius:0 0 10px 10px}
+  #start pre.term::-webkit-scrollbar-thumb{background:#66758A;border-radius:6px;border:2px solid #1C2430}
+  .cp.ovf::before{content:"";position:absolute;top:1px;right:1px;bottom:11px;width:56px;border-radius:0 10px 0 0;background:linear-gradient(90deg,rgba(11,14,20,0),var(--ink) 70%);pointer-events:none;z-index:1}
+  .cp.ovf::after{content:"scroll \\2192";position:absolute;right:8px;bottom:18px;font-family:var(--mono);font-size:11.5px;font-weight:600;color:var(--ink);background:var(--capsule);border-radius:5px;padding:1px 7px;pointer-events:none;z-index:2}
+  @media(max-width:1000px){ #start .three .pkgs{grid-template-columns:minmax(0,1fr)} }
+  /* the hero ends cleanly at the fold: the agent row fully inside the first screen at 1280x800 and 393x852 */
+  .home-hero{padding-top:36px}
+  .home-hero .hero-grid{row-gap:18px}
+  .kick{margin-bottom:8px}
+  .home-hero .prob{margin-bottom:10px;padding-bottom:10px}
+  .home-hero .lbl{margin-bottom:2px}
+  .home-hero .ctas{margin-top:16px}
+  .home-hero .agents{margin-top:14px}
+  .home-hero .badges{margin-top:30px}
+  @media(max-width:640px){ .pkgs .cpk{min-height:44px;min-width:56px;top:50%;transform:translateY(-50%)} .home-hero .badges{margin-top:42px} }
 """
 
 HEAD = """<!DOCTYPE html>

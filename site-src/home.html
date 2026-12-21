@@ -10,9 +10,9 @@
     <div class="hero-copy">
     <p class="prob"><span class="lbl">The problem<span class="vh">:</span></span> Agents now act, and increasingly pay, across company lines. Each party logs what happened in its own format, so when two agents disagree about an action, neither side can check the other&rsquo;s record.</p>
     <p class="sub"><span class="lbl">The fix<span class="vh">:</span></span> An open protocol and libraries for agents at different companies to ask each other for records of an action, and check them offline, without trusting the sender or a platform in the middle.</p>
-    <div class="ctas"><a class="btn p" href="#start">Get started &darr;</a><a class="btn s" href="/specs">Read the specs</a></div>
+    <div class="ctas"><a class="btn p" href="#start">Get started &darr;</a> <a class="btn s" href="/specs">Read the specs</a></div>
+    <p class="agents" id="agents"><span class="lbl">For AI agents<span class="vh">:</span></span> <a href="/llms.txt">llms.txt</a> <a href="/index.md">This page as Markdown</a> <a href="https://raw.githubusercontent.com/action-state-group/capsule-evidence/74d928bce50504fcb08ff6b52643ed63caf68b4a/capsulectl/skills/capsulectl/SKILL.md">capsulectl SKILL.md</a></p>
     <ul class="badges" aria-label="Project facts"><li>Python &middot; TypeScript &middot; Go &middot; Rust</li><li>Individual IETF drafts</li><li>Test vectors</li><li>Apache-2.0 / BSD-3-Clause</li></ul>
-    <p class="agents" id="agents"><span class="lbl">For AI agents<span class="vh">:</span></span> <a href="/llms.txt">llms.txt</a> <a href="/index.md">This page as Markdown</a> <a href="https://github.com/action-state-group/capsule-evidence/blob/74d928bce50504fcb08ff6b52643ed63caf68b4a/capsulectl/skills/capsulectl/SKILL.md">The capsulectl skill</a></p>
     </div>
     <div class="stage">
       <figure class="mascot"><svg class="bird" viewBox="0 0 220 170" width="176" height="136" role="img" aria-label="A secretary bird whose body is the capsule, with the check on its green half, walking left">
@@ -57,20 +57,24 @@
   <div class="wrap">
     <p class="eyebrow">Getting started</p>
     <h2>Teach your agent new <span class="ev">(evidence)</span> tricks</h2>
-    <p class="lede">Pick your harness. The skill gives your agent the four verbs, an adapter seals its tool calls as they happen, and anyone can check the records offline.</p>
+    <p class="lede">Three steps in Python, or seal from the harness you already use.</p>
+    <h3 class="orh py">Three steps, in Python</h3>
     <ol class="three" aria-label="Three steps: install, seal, verify">
       <li class="s1">
-        <h3><b>1</b> Install</h3>
-        <ul class="pkgs" aria-label="The library, by language">
-          <li><a href="https://pypi.org/project/capsule-evidence/">Python</a><code>pip install capsule-evidence</code></li>
-          <li><a href="https://www.npmjs.com/package/@action-state-group/capsule-evidence">TypeScript</a><code>npm i @action-state-group/capsule-evidence</code></li>
-          <li><a href="https://crates.io/crates/capsule-evidence">Rust</a><code>cargo add capsule-evidence</code></li>
-          <li><a href="https://pkg.go.dev/github.com/action-state-group/capsule-evidence/go">Go</a><code>go get github.com/action-state-group/capsule-evidence/go</code></li>
+        <h3>Install</h3>
+        <pre class="term" data-source="https://github.com/action-state-group/capsule-evidence/blob/c7d9af76fb328e99150a4cfdb7ec52f67af552e6/README.md" aria-label="Command that installs capsule-evidence"><code>pip install capsule-evidence</code></pre>
+        <p class="from">From <a class="ln" href="https://pypi.org/project/capsule-evidence/">PyPI</a>; it also installs <code>agent-action-capsule</code>, the verifier step 3 runs.</p>
+        <details class="other"><summary>Other languages</summary>
+        <ul class="pkgs" aria-label="The library in other languages">
+          <li><a href="https://www.npmjs.com/package/@action-state-group/capsule-evidence">TypeScript</a> <code>npm i @action-state-group/capsule-evidence</code></li>
+          <li><a href="https://crates.io/crates/capsule-evidence">Rust</a> <code>cargo add capsule-evidence</code></li>
+          <li><a href="https://pkg.go.dev/github.com/action-state-group/capsule-evidence/go">Go</a> <code>go get github.com/action-state-group/capsule-evidence/go</code></li>
         </ul>
-        <p class="pkgnote">Renamed from capsule-emit; the old packages get no new releases.</p>
+        <p class="pkgnote">Formerly capsule-emit, which gets no new releases.</p>
+        </details>
       </li>
       <li class="s2">
-        <h3><b>2</b> Seal one action</h3>
+        <h3>Seal one action</h3>
         <pre class="term" data-source="https://github.com/action-state-group/capsule-evidence/blob/c7d9af76fb328e99150a4cfdb7ec52f67af552e6/README.md" aria-label="Python example that seals one action"><code>from capsule_evidence import seal
 
 result = {"po_id": "PO-7781"}            # whatever your action returned
@@ -86,15 +90,16 @@ capsule = seal(
     effect={"type": "write_order", "status": "dispatched"},
 )
 print(capsule.capsule_id, capsule.signature)   # sealed and signed; witnessed once you name a witness (CAPSULE_WITNESS_URL); anchor is a legacy opt-in</code></pre>
-        <p class="from">One signed capsule in <code>./capsule-ledger/</code>. Nothing leaves your machine until you name a witness. Or seal at the tool boundary with <code>after_tool()</code>: <a class="ln" href="https://github.com/action-state-group/capsule-evidence/blob/c7d9af76fb328e99150a4cfdb7ec52f67af552e6/docs/adapters/hermes.md">custom loop adapter page</a>.</p>
+        <p class="from">Save it as <code>seal_one.py</code> and run <code>python seal_one.py</code> in a new directory. It signs with the ledger&rsquo;s own key (a new key is ML-DSA) and appends the capsule to <code>./capsule-ledger/</code>; nothing leaves your machine until you name a witness.</p>
+        <p class="from">Or seal at the tool boundary with <code>after_tool()</code>: <a class="ln" href="https://github.com/action-state-group/capsule-evidence/blob/c7d9af76fb328e99150a4cfdb7ec52f67af552e6/docs/adapters/hermes.md">custom loop adapter page</a>.</p>
       </li>
       <li class="s3">
-        <h3><b>3</b> Verify it offline</h3>
+        <h3>Verify it offline</h3>
         <pre class="term" data-source="https://github.com/action-state-group/capsule-evidence/blob/c7d9af76fb328e99150a4cfdb7ec52f67af552e6/README.md" aria-label="Command that verifies the ledger"><code>agent-action-capsule verify --store ./capsule-ledger</code></pre>
-        <p class="from">Steps 2 and 3 are from the <a class="ln" href="https://github.com/action-state-group/capsule-evidence/blob/c7d9af76fb328e99150a4cfdb7ec52f67af552e6/README.md">capsule-evidence README</a>.</p>
+        <p class="from">It checks that each record&rsquo;s <code>capsule_id</code> matches its contents; it does not show that the action itself happened. Source: the <a class="ln" href="https://github.com/action-state-group/capsule-evidence/blob/c7d9af76fb328e99150a4cfdb7ec52f67af552e6/README.md">capsule-evidence README</a>.</p>
       </li>
     </ol>
-    <h3 class="orh">Or seal from your harness</h3>
+    <h3 class="orh">Or, instead: seal from your harness</h3>
     <div class="harness">
       <div class="tabs" role="tablist" aria-label="Your harness">
         <button type="button" role="tab" id="tab-skill" aria-controls="panel-skill" aria-selected="true">Claude Code &middot; Codex</button>
@@ -105,7 +110,7 @@ print(capsule.capsule_id, capsule.signature)   # sealed and signed; witnessed on
       <div class="tpanel on" role="tabpanel" id="panel-skill" aria-labelledby="tab-skill">
         <h3 class="ph">Claude Code &middot; Codex</h3>
         <div class="tmain">
-          <p class="st"><b>1</b> Install capsulectl: the latest release, checked against its SHA256SUMS</p>
+          <p class="st">Install capsulectl: the latest release, checked against its SHA256SUMS</p>
           <pre class="term" data-source="https://github.com/action-state-group/capsule-evidence/blob/74d928bce50504fcb08ff6b52643ed63caf68b4a/capsulectl/docs/RELEASING.md" data-adapted aria-label="Commands that install capsulectl"><code>R=https://github.com/action-state-group/capsule-evidence V= &amp;&amp;
 for t in $(git ls-remote --tags --refs $R 'capsulectl/v*' | sed 's#.*capsulectl/##' | grep -v -e - | sort -rV); do
   c=$(curl -sIL -o /dev/null -w '%{http_code}' "$R/releases/download/capsulectl%2F$t/SHA256SUMS") || break
@@ -120,11 +125,11 @@ $(command -v shasum &gt;/dev/null &amp;&amp; echo shasum -a 256 || echo sha256su
   mkdir -p ~/.local/bin &amp;&amp;
   install -m 0755 "capsulectl-$V-$OS-$ARCH" ~/.local/bin/capsulectl &amp;&amp;
   export PATH="$HOME/.local/bin:$PATH"</code></pre>
-          <p class="st"><b>2</b> Claude Code: add the skill</p>
+          <p class="st">Claude Code: add the skill</p>
           <pre class="term" data-source="https://github.com/action-state-group/capsule-evidence/blob/74d928bce50504fcb08ff6b52643ed63caf68b4a/capsulectl/skills/capsulectl/SKILL.md" data-adapted aria-label="Commands that add the Claude Code skill"><code>V=$(capsulectl --version | cut -d' ' -f2)
 git clone --depth 1 --branch "capsulectl/$V" https://github.com/action-state-group/capsule-evidence.git
 mkdir -p ~/.claude/skills &amp;&amp; cp -r capsule-evidence/capsulectl/skills/capsulectl ~/.claude/skills/</code></pre>
-          <p class="st"><b>3</b> Codex: add it to a project</p>
+          <p class="st">Codex: add it to a project</p>
           <pre class="term" data-source="https://github.com/action-state-group/capsule-evidence/blob/74d928bce50504fcb08ff6b52643ed63caf68b4a/capsulectl/skills/capsulectl/SKILL.md" aria-label="Commands that add the skill to a Codex project"><code>cp -r capsule-evidence/capsulectl/skills/capsulectl /path/to/project/capsulectl-skill
 echo 'Before calling capsulectl, read and follow capsulectl-skill/AGENTS.md.' &gt;&gt; /path/to/project/AGENTS.md</code></pre>
           <p class="from">Adapted from the <a class="ln" href="https://github.com/action-state-group/capsule-evidence/blob/74d928bce50504fcb08ff6b52643ed63caf68b4a/capsulectl/docs/RELEASING.md">capsulectl release guide</a>. Binaries: linux/amd64, linux/arm64, darwin/arm64.</p>
@@ -153,9 +158,9 @@ echo 'Before calling capsulectl, read and follow capsulectl-skill/AGENTS.md.' &g
       <div class="tpanel" role="tabpanel" id="panel-mcp" aria-labelledby="tab-mcp">
         <h3 class="ph">Goose &middot; any MCP</h3>
         <div class="tmain">
-          <p class="st"><b>1</b> Install</p>
+          <p class="st">Install</p>
           <pre class="term" data-source="https://github.com/action-state-group/capsule-evidence/blob/c7d9af76fb328e99150a4cfdb7ec52f67af552e6/docs/adapters/goose.md#connect-real-goose-step-by-step" aria-label="Install command"><code>pip install "capsule-evidence[mcp]"</code></pre>
-          <p class="st"><b>2</b> Seal each call inside your MCP server</p>
+          <p class="st">Seal each call inside your MCP server</p>
           <pre class="term" data-source="https://github.com/action-state-group/capsule-evidence/blob/c7d9af76fb328e99150a4cfdb7ec52f67af552e6/docs/adapters/goose.md#pattern-a--seal-at-the-tool-recommended" aria-label="Python MCP server with the capsule decorator"><code>from mcp.server.mcpserver import MCPServer   # mcp &lt; 2: from mcp.server.fastmcp import FastMCP
 from capsule_evidence.adapters.mcp import MCPCapsuleEmitter
 
@@ -185,9 +190,9 @@ if __name__ == "__main__":
       <div class="tpanel" role="tabpanel" id="panel-python" aria-labelledby="tab-python">
         <h3 class="ph">Python frameworks</h3>
         <div class="tmain">
-          <p class="st"><b>1</b> Install with your framework&rsquo;s extra</p>
+          <p class="st">Install with your framework&rsquo;s extra</p>
           <pre class="term" data-source="https://github.com/action-state-group/capsule-evidence/blob/c7d9af76fb328e99150a4cfdb7ec52f67af552e6/docs/adapters/langchain.md#the-10-minute-proof" aria-label="Install command"><code>pip install "capsule-evidence[langchain]"</code></pre>
-          <p class="st"><b>2</b> Attach the listener</p>
+          <p class="st">Attach the listener</p>
           <pre class="term" data-source="https://github.com/action-state-group/capsule-evidence/blob/c7d9af76fb328e99150a4cfdb7ec52f67af552e6/docs/adapters/langchain.md#example" data-adapted aria-label="LangChain example with the capsule listener"><code>from langchain_core.tools import tool
 from capsule_evidence.adapters.langchain_listener import LangChainCapsuleListener
 
@@ -215,13 +220,13 @@ result = issue_refund.invoke(
       <div class="tpanel" role="tabpanel" id="panel-gateway" aria-labelledby="tab-gateway">
         <h3 class="ph">Gateway</h3>
         <div class="tmain">
-          <p class="st"><b>1</b> Install</p>
+          <p class="st">Install</p>
           <pre class="term" data-source="https://github.com/action-state-group/capsule-evidence/blob/c7d9af76fb328e99150a4cfdb7ec52f67af552e6/docs/adapters/agentgateway.md#install" aria-label="Install command"><code>pip install "capsule-evidence[agentgateway]"</code></pre>
-          <p class="st"><b>2</b> Start the capsule service</p>
+          <p class="st">Start the capsule service</p>
           <pre class="term" data-source="https://github.com/action-state-group/capsule-evidence/blob/c7d9af76fb328e99150a4cfdb7ec52f67af552e6/docs/adapters/agentgateway.md#quick-start" data-adapted aria-label="Commands that start the service"><code>export CAPSULE_OPERATOR=acme-co
 export CAPSULE_DEVELOPER=agentgateway-agent@v1
 capsule-evidence-agentgateway        # listens on :50051 by default</code></pre>
-          <p class="st"><b>3</b> Add it to the route in agentgateway&rsquo;s config.yaml</p>
+          <p class="st">Add it to the route in agentgateway&rsquo;s config.yaml</p>
           <pre class="term" data-source="https://github.com/action-state-group/capsule-evidence/blob/c7d9af76fb328e99150a4cfdb7ec52f67af552e6/docs/adapters/agentgateway.md#quick-start" data-adapted aria-label="agentgateway policy that calls the capsule service"><code>policies:
   mcpGuardrails:
     processors:
@@ -260,18 +265,28 @@ capsule-evidence-agentgateway        # listens on :50051 by default</code></pre>
         e.preventDefault(); pick(tabs[(n+tabs.length)%tabs.length],true);
       });
     });
-    [].forEach.call(document.querySelectorAll('#start pre.term'),function(p){
-      p.tabIndex=0; p.setAttribute('role','region');
-      if(!navigator.clipboard) return;
-      var w=document.createElement('div'), b=document.createElement('button'), label='Copy: '+p.getAttribute('aria-label');
-      w.className='cp'; b.type='button'; b.textContent='Copy'; b.setAttribute('aria-label',label);
-      p.parentNode.insertBefore(w,p); w.appendChild(p); w.appendChild(b);
+    function copyBtn(text,label,cls){
+      var b=document.createElement('button'); b.type='button'; b.className=cls||''; b.textContent='Copy'; b.setAttribute('aria-label',label);
       b.addEventListener('click',function(){
-        navigator.clipboard.writeText(p.textContent+'\n').then(function(){
+        navigator.clipboard.writeText(text()).then(function(){
           b.textContent='Copied'; b.setAttribute('aria-label','Copied');
           setTimeout(function(){ b.textContent='Copy'; b.setAttribute('aria-label',label); },1600);
         });
       });
+      return b;
+    }
+    // every code block: a Copy button, and a visible cue when its lines run past the edge (no silent clipping)
+    [].forEach.call(document.querySelectorAll('#start pre.term'),function(p){
+      p.tabIndex=0; p.setAttribute('role','region');
+      var w=document.createElement('div'); w.className='cp';
+      p.parentNode.insertBefore(w,p); w.appendChild(p);
+      if(navigator.clipboard) w.appendChild(copyBtn(function(){ return p.textContent+'\n'; },'Copy: '+p.getAttribute('aria-label')));
+      function cue(){ w.classList.toggle('ovf',p.scrollWidth>p.clientWidth+1&&p.scrollLeft+p.clientWidth<p.scrollWidth-2); }
+      cue(); p.addEventListener('scroll',cue,{passive:true}); window.addEventListener('resize',cue);
+    });
+    if(navigator.clipboard) [].forEach.call(document.querySelectorAll('#start .pkgs li'),function(li){
+      var c=li.querySelector('code'); if(!c) return;
+      li.appendChild(copyBtn(function(){ return c.textContent+'\n'; },'Copy: '+c.textContent,'cpk'));
     });
   })();
   </script>
