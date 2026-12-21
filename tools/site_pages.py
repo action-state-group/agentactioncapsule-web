@@ -31,7 +31,7 @@ ROOT = pathlib.Path(__file__).resolve().parent.parent
 SRC = ROOT / "site-src"
 ORIGIN = "https://agentactioncapsule.org"
 # Order is the order of the sources' build and of /llms.txt's "Site" section.
-PAGES = ["home", "how-it-works", "why", "attacks", "specs"]
+PAGES = ["home", "how-it-works", "why", "attacks", "specs", "nist-agent-identity"]
 PROPOSAL_URL = "https://github.com/aaif/project-proposals/issues/80"
 
 # The six repositories of the proposal (aaif/project-proposals#80, "GitHub Repository URL") and the
@@ -177,6 +177,19 @@ PAGE_CSS = PALETTE + """
   .panel.good{background:#F1F8F4;border:1.5px solid #C4E3D3} .panel.good .plab{color:var(--verify)}
   .panel.good b{color:var(--verify)}
   .panel .pcap{font-size:14.5px;margin-top:10px;max-width:60ch}
+
+  /* /nist-agent-identity (2026-12-21): the line naming where a reader came from, the quoted tenet, the split figure */
+  .eyebrow{font-family:var(--mono);font-size:13px;font-weight:600;letter-spacing:.6px;text-transform:uppercase;color:var(--accent);margin:0 0 14px}
+  .nist-hero h1{max-width:22ch}
+  .nist-hero .hero-grid{grid-template-columns:minmax(0,.85fr) minmax(0,1.15fr);gap:40px}
+  .nist-fig{padding:16px}
+  blockquote.quote{margin:14px 0 10px;padding:4px 0 4px 18px;border-left:4px solid var(--brand);max-width:60ch}
+  section.part blockquote.quote p{font-family:var(--display);font-size:clamp(19px,2vw,24px);line-height:1.35;font-weight:500;margin:0}
+  section.part p.cite{font-size:14.5px;max-width:72ch}
+  @media(max-width:960px){ .nist-hero .hero-grid{grid-template-columns:minmax(0,1fr);gap:22px} }
+  @media(max-width:640px){ .nist-fig{padding:10px} }
+  /* the tenet-10 notice links to this page, so it is hidden here; the post-quantum notice stays */
+  body:has(.nist-hero) .site-banner[aria-label="Site notice: NIST agent identity"]{display:none}
 
   /* sections */
   section.part{padding:56px 0;border-bottom:1px solid var(--line)}
