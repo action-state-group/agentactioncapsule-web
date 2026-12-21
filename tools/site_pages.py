@@ -325,9 +325,6 @@ HOME_CSS = """
   .ask2{display:grid;grid-template-columns:minmax(0,1.1fr) minmax(0,1fr);gap:24px;align-items:stretch}
   .plab{font-family:var(--mono);font-size:12.5px;font-weight:600;letter-spacing:1px;text-transform:uppercase}
   figure.fig .plab{color:var(--ink);font-size:12.5px;margin:0 0 12px}
-  .askers{list-style:none;display:flex;flex-direction:column;justify-content:center;gap:12px}
-  .askers li{background:#fff;border:1px solid var(--line);border-radius:12px;padding:15px 18px;font-size:15.5px}
-  .askers .ok{background:var(--accent-soft);border-color:#B5E0D2;color:var(--accent);font-weight:500}
 
   /* what RECORD seals */
   .silos{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:12px;list-style:none}
@@ -430,7 +427,7 @@ HOME_CSS = """
   .tk{background:#202A39;color:#E8ECF4} .hn a{border-color:#66758A}
   .verbs{color:#E1E7EE}
   #compose,#where{background:var(--paper-2)}
-  .def,.askers li,.silos li,.repo,.cards5 .card,figure.fig,.digest .act{border-width:1.5px}
+  .def,.silos li,.repo,.cards5 .card,figure.fig,.digest .act{border-width:1.5px}
   .silos span{border-color:#B42318}
   section.part .nojoin{font-size:17px;font-weight:600}
   section.part .slot{margin:18px 0 0;max-width:none;background:var(--accent);color:#fff;border-radius:12px;padding:16px 20px;font-size:17px}
@@ -541,8 +538,10 @@ HOME_CSS = """
   #start pre.term::-webkit-scrollbar{height:10px}
   #start pre.term::-webkit-scrollbar-track{background:#1C2430;border-radius:0 0 10px 10px}
   #start pre.term::-webkit-scrollbar-thumb{background:#66758A;border-radius:6px;border:2px solid #1C2430}
-  .cp.ovf::before{content:"";position:absolute;top:1px;right:1px;bottom:11px;width:56px;border-radius:0 10px 0 0;background:linear-gradient(90deg,rgba(11,14,20,0),var(--ink) 70%);pointer-events:none;z-index:1}
-  .cp.ovf::after{content:"scroll \\2192";position:absolute;right:8px;bottom:18px;font-family:var(--mono);font-size:11.5px;font-weight:600;color:var(--ink);background:var(--capsule);border-radius:5px;padding:1px 7px;pointer-events:none;z-index:2}
+  .cp.ovf:not(.end)::before{content:"";position:absolute;top:1px;right:1px;height:calc(100% - 28px);width:56px;border-radius:0 10px 0 0;background:linear-gradient(90deg,rgba(11,14,20,0),var(--ink) 75%);pointer-events:none;z-index:1}
+  .cp .sh{display:none}
+  section.part .cp.ovf .sh{display:block;margin:6px 0 0;max-width:none;text-align:right;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;font-family:var(--mono);font-size:12px;line-height:20px;color:#9FE8CF}
+  section.part .cp.ovf .sh::after{content:" \\2192"}
   @media(max-width:1000px){ #start .three .pkgs{grid-template-columns:minmax(0,1fr)} }
   /* the hero ends cleanly at the fold: the agent row fully inside the first screen at 1280x800 and 393x852 */
   .home-hero{padding-top:36px}
@@ -553,6 +552,43 @@ HOME_CSS = """
   .home-hero .ctas{margin-top:16px}
   .home-hero .agents{margin-top:14px}
   .home-hero .badges{margin-top:30px}
+  /* Hill-climb turn 4 (2026-12-20): use cases as cards (sealed, asked, verified) and a comparison table, both from
+     aaif/project-proposals#80; the ASK figure keeps its closing line, now beside it. */
+  #cases{background:var(--paper-2)}
+  .cases{list-style:none;display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:16px;margin-top:22px}
+  .cases>li{background:#fff;border:1.5px solid var(--line);border-radius:14px;padding:20px 20px 18px}
+  section.part .cases h3{font-size:19px;line-height:1.3;margin:0 0 14px}
+  .cases dl{display:grid;gap:10px;margin:0}
+  .cases dl>div{border-left:3px solid var(--line);padding:2px 0 2px 12px}
+  .cases dt{font-family:var(--mono);font-size:12px;font-weight:600;letter-spacing:1px;text-transform:uppercase;color:var(--muted)}
+  .cases dd{margin:2px 0 0;font-size:15.5px;line-height:1.45}
+  .cases dl>div:nth-child(1){border-color:var(--ink)} .cases dl>div:nth-child(1) dt{color:var(--ink)}
+  .cases dl>div:nth-child(2){border-color:#6B7480}
+  .cases dl>div:nth-child(3){border-color:var(--brand)} .cases dl>div:nth-child(3) dt{color:var(--accent)}
+  #compare .tw{margin-top:22px;border:1.5px solid var(--line);border-radius:14px;background:#fff}
+  .cmp{width:100%;border-collapse:collapse;font-size:15.5px}
+  .cmp th,.cmp td{text-align:left;vertical-align:top;padding:14px 18px;border-bottom:1px solid var(--line)}
+  .cmp thead th{font-family:var(--mono);font-size:12px;font-weight:600;letter-spacing:1px;text-transform:uppercase;color:var(--muted);background:var(--paper-2)}
+  .cmp thead th:first-child{border-radius:13px 0 0 0} .cmp thead th:last-child{border-radius:0 13px 0 0}
+  .cmp tbody th{font-weight:600;width:28%}
+  .cmp td:last-child{color:#7A2E22}
+  .cmp tr.us th,.cmp tr.us td{background:var(--accent-soft);border-bottom:0}
+  .cmp tr.us th{color:var(--accent);border-radius:0 0 0 13px} .cmp tr.us td:last-child{color:var(--ink);border-radius:0 0 13px 0}
+  .ask2{grid-template-columns:minmax(0,1fr);gap:14px;max-width:820px}
+  section.part .askok{margin:0;max-width:none;background:var(--accent-soft);border:1.5px solid #B5E0D2;border-radius:12px;padding:16px 18px;font-size:16px;font-weight:500;color:var(--accent)}
+  @media(max-width:1000px){ .cases{grid-template-columns:minmax(0,1fr)} }
+  @media(max-width:640px){
+    .cases>li{padding:16px 14px}
+    #compare .tw{border:0;background:none}
+    .cmp,.cmp tbody,.cmp tr,.cmp th,.cmp td{display:block;width:auto}
+    .cmp thead{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0)}
+    .cmp tr{background:#fff;border:1.5px solid var(--line);border-radius:12px;margin-bottom:10px;overflow:hidden}
+    .cmp tbody th{width:auto;padding:12px 14px 4px;border:0}
+    .cmp td{padding:4px 14px 10px;border:0}
+    .cmp td::before{content:attr(data-label);display:block;font-family:var(--mono);font-size:11.5px;font-weight:600;letter-spacing:.8px;text-transform:uppercase;color:var(--muted)}
+    .cmp tr.us{border-color:var(--brand)}
+    .cmp tr.us th,.cmp tr.us td:last-child{border-radius:0}
+  }
   @media(max-width:640px){ .pkgs .cpk{min-height:44px;min-width:56px;top:50%;transform:translateY(-50%)} .home-hero .badges{margin-top:42px} }
 """
 
