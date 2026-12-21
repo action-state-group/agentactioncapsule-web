@@ -12,7 +12,7 @@
   .box{fill:#FFFFFF;stroke:#4A5361;stroke-width:1.5}
   .cap{fill:#E6F4EF;stroke:#0B8F6C;stroke-width:2}
   .kb{fill:#F2F5F7} .kbon{fill:#0B0E14}
-  .pill{fill:#F4F4F0;stroke:#8A919C}
+  .pill{fill:#F4F4F0;stroke:#5F6672}
   .log{fill:#0B0E14}
   .lt{fill:#FCFCFA;font-size:14px} .lk{fill:#2BD4A4}
   .ln{stroke:#4A5361;stroke-width:1.5;fill:none}

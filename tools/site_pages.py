@@ -186,7 +186,10 @@ PAGE_CSS = PALETTE + """
   blockquote.quote{margin:14px 0 10px;padding:4px 0 4px 18px;border-left:4px solid var(--brand);max-width:60ch}
   section.part blockquote.quote p{font-family:var(--display);font-size:clamp(19px,2vw,24px);line-height:1.35;font-weight:500;margin:0}
   section.part p.cite{font-size:14.5px;max-width:72ch}
+  @media(max-width:960px){ .nist-hero .hero-grid{grid-template-columns:minmax(0,1fr);gap:22px} }
   @media(max-width:640px){ .nist-fig{padding:10px} }
+  /* the tenet-10 notice links to this page, so it is hidden here; the post-quantum notice stays */
+  body:has(.nist-hero) .site-banner[aria-label="Site notice: NIST agent identity"]{display:none}
 
   /* sections */
   section.part{padding:56px 0;border-bottom:1px solid var(--line)}
