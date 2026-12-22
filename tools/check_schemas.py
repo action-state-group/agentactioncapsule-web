@@ -8,7 +8,7 @@ source path and sha256. The check fails if any of these hold:
 
   1. a served file's sha256 differs from its pin;
   2. a served file's $id is not https://agentactioncapsule.org/ followed by its own path;
-  3. a file under schemas/ or ucp/ has no pin, or a pin has no file;
+  3. a file under schemas/, ucp/ or acp/ has no pin, or a pin has no file;
   4. with --upstream: the file at the pinned repo and commit differs from the pin.
 
 Run:
@@ -34,7 +34,7 @@ import urllib.request
 
 ROOT = pathlib.Path(__file__).resolve().parent.parent
 PIN = ROOT / "data" / "schemas-pin.json"
-SERVED_DIRS = [ROOT / "schemas", ROOT / "ucp"]
+SERVED_DIRS = [ROOT / "schemas", ROOT / "ucp", ROOT / "acp"]
 ORIGIN = "https://agentactioncapsule.org/"
 
 

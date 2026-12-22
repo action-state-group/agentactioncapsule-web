@@ -135,6 +135,14 @@
       "commit": "9964193cd73773c709a6353ee01f4d5cf8ba7e37",
       "source": "schemas/ucp-extension-v1.json",
       "sha256": "7b0d4c7838fd7db7202cf937110de284b61a02f8ce122e28f1ebb6a203f4e573"
+    },
+    {
+      "path": "acp/2026-12-22/schemas/evidence_link.json",
+      "id": "https://agentactioncapsule.org/acp/2026-12-22/schemas/evidence_link.json",
+      "repo": "action-state-group/agent-action-capsule",
+      "commit": "e9dbfe3fb806f0655c25fc6d5b7972d145c9cb81",
+      "source": "schemas/acp-extension-v1.json",
+      "sha256": "b89fc46091fb8da94e85b797879d913eb08ed3106dc907fc0e21d7c01a757eb3"
     }
   ]
 }

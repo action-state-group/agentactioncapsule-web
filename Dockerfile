@@ -39,6 +39,7 @@ COPY profiles/ /usr/share/nginx/html/profiles/
 # JSON Schemas served at their $id; bytes pinned in data/schemas-pin.json, checked by tools/check_schemas.py
 COPY schemas/ /usr/share/nginx/html/schemas/
 COPY ucp/ /usr/share/nginx/html/ucp/
+COPY acp/ /usr/share/nginx/html/acp/
 # The figures the site's pages show
 COPY figures/ /usr/share/nginx/html/figures/
 RUN chmod -R a+rX /usr/share/nginx/html
