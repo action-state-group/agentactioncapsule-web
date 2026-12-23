@@ -414,7 +414,7 @@ const GLOSS = {
   checkpoint_signature_invalid: "The checkpoint’s signature does not verify.",
   checkpoint_signature_malformed: "The checkpoint’s signature cannot be read.",
   checkpoint_claims_not_deterministic: "The signed checkpoint is not encoded the one required way.",
-  checkpoint_authentication_invalid: "The checkpoint’s signature is malformed, or does not verify for this checkpoint.",
+  checkpoint_authentication_invalid: "The checkpoint could not be authenticated: its signature is malformed or does not verify, or a stated copy of its fields differs from the signed one.",
   checkpoint_verifier_unavailable: "This check did not run here: the checkpoint’s signature could not be checked.",
   checkpoint_unverified: "This rests on the log checkpoint, and this page did not verify the checkpoint’s signature.",
   checkpoint_field_mismatch: "The file’s copy of the checkpoint’s … differs from the signed one.",
