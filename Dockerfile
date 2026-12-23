@@ -26,9 +26,8 @@ RUN npm run build && node scripts/check-site.mjs --no-git
 FROM nginx:alpine
 COPY nginx.conf /etc/nginx/conf.d/default.conf
 COPY index.html how-it-works.html why.html attacks.html specs.html nist-agent-identity.html ip.html 404.html robots.txt /usr/share/nginx/html/
-# the two pages again, with the capsulectl release the build stamped into them
+# the home page again, with the capsulectl release the build stamped into it
 COPY --from=docs /src/index.html /usr/share/nginx/html/index.html
-COPY --from=docs /src/docs/verify-a-capsule.html /usr/share/nginx/html/docs/verify-a-capsule.html
 COPY favicon.ico favicon-32.png apple-touch-icon.png icon-192.png og-image.png mark.svg mark-dark.svg /usr/share/nginx/html/
 # Self-hosted fonts (SIL OFL 1.1, licenses beside them and in NOTICE): no font request leaves the site.
 COPY fonts/ /usr/share/nginx/html/fonts/
@@ -36,6 +35,8 @@ COPY fonts/ /usr/share/nginx/html/fonts/
 # (its Content-Security-Policy blocks every connection, so it stays outside the Next build)
 COPY --from=docs /src/docs-site/out/ /usr/share/nginx/html/docs/
 COPY docs/verify-a-capsule.html /usr/share/nginx/html/docs/
+# the same page with the capsulectl release the build stamped into it
+COPY --from=docs /src/docs/verify-a-capsule.html /usr/share/nginx/html/docs/verify-a-capsule.html
 COPY docs/vendor/ /usr/share/nginx/html/docs/vendor/
 # The site's own pages' markdown twins (/index.md, /why.md, ...), made by the docs build
 COPY --from=docs /src/docs-site/out/_site/ /usr/share/nginx/html/
