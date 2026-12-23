@@ -38,3 +38,31 @@ test("the two cases that read differently", () => {
 test("the sentence is escaped where it is put in the table", () => {
   assert.match(script, /'<span class="vb-gloss">' \+ esc\(words\) \+ "<\/span>"/);
 });
+
+// Run the page on a bundle and return the rendered results.
+async function render(input) {
+  const src = script.replace(/import\("\.\/vendor\/([\w-]+\.js)"\)/g, (_, f) => `import(${JSON.stringify(new URL(`../docs/vendor/${f}`, import.meta.url).href)})`);
+  const els = {};
+  const el = (id) => (els[id] ??= { value: "", hidden: false, innerHTML: "", disabled: false, handlers: {}, files: [], addEventListener(t, f) { this.handlers[t] = f; } });
+  await new (Object.getPrototypeOf(async () => {}).constructor)("document", src)({ getElementById: el });
+  el("vb-text").value = input;
+  await el("vb-run").handlers.click();
+  return el("vb-out").innerHTML;
+}
+const valid = () => JSON.parse(readFileSync(new URL("./fixtures/strict-valid-bundle.json", import.meta.url), "utf8"));
+const EMPTY = "The file’s checkpoint or its signature is malformed.";
+
+test("records emptied with the root kept is not called an empty history", async () => {
+  const b = valid();
+  b.records = [];
+  b.checkpoint.cose = "AAAA";
+  const out = await render(JSON.stringify(b));
+  assert.match(out, /root_not_supplied_with_matching_identity/);
+  assert.ok(!out.includes(EMPTY), out);
+});
+
+test("an id of 64 digits is a record's id, and an empty one is not", () => {
+  const id = "1".repeat(64);
+  assert.equal(gloss(`record_identity_invalid:${id}`), `Record ${id} does not match its own id, or its id is not valid.`);
+  assert.equal(gloss("record_identity_invalid:"), "A record in this file has no valid id.");
+});

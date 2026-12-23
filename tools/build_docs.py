@@ -743,12 +743,12 @@ const GLOSS = {
   empty_history_carries: "The file says it is an empty history but carries ….",
   empty_history_completeness_invalid: "The file says it is an empty history, but its statement of what it covers does not fit one.",
 };
-function gloss(finding, noRecords) {
+function gloss(finding, emptyHistory) {
   const i = finding.indexOf(":");
   const code = i < 0 ? finding : finding.slice(0, i), id = i < 0 ? "" : finding.slice(i + 1);
-  if (code === "checkpoint_authentication_invalid" && noRecords) return "The file’s checkpoint or its signature is malformed.";
-  // A number here is a place in the list of records, not a record’s id.
-  if (code === "record_identity_invalid" && /^\d+$/.test(id)) return "A record in this file has no valid id.";
+  if (code === "checkpoint_authentication_invalid" && emptyHistory) return "The file’s checkpoint or its signature is malformed.";
+  // A short number here is a place in the list of records, not a record’s id (an id is 64 hex digits).
+  if (code === "record_identity_invalid" && /^\d{0,63}$/.test(id)) return "A record in this file has no valid id.";
   let words = Object.hasOwn(GLOSS, code) ? GLOSS[code] : "";
   if (!words && code.startsWith("non_record_leaf_")) words = "A log entry that is not a record is malformed or has a wrong position.";
   if (words.includes("…") && !id) return "";
@@ -776,10 +776,12 @@ function show(state, result) {
   let html = '<div class="vb-state ' + cls + '"><h3>' + title + "</h3><p>" + body + "</p>";
   if (result && result.claims) {
     html += '<table class="vb-claims"><thead><tr><th>Check</th><th>Result</th><th>Findings</th></tr></thead><tbody>';
+    // An empty history has no records and no root; with a root kept, the verifier says it is not there.
+    const emptyHistory = result.records.length === 0 && !result.claims.some((c) => c.findings.includes("root_not_supplied_with_matching_identity"));
     for (const c of result.claims.concat(result.beside || [])) {
       html += "<tr><td>" + esc(LABEL[c.name] || LABEL2[c.name] || c.name) + '</td><td class="' + esc(c.status) + '">' + (c.status === "withheld" ? "not checked" : esc(c.status)) + "</td><td>" +
         (c.findings.length ? c.findings.map((f) => {
-          const words = gloss(f, result.records && result.records.length === 0);
+          const words = gloss(f, emptyHistory);
           return "<code>" + esc(f) + "</code>" + (words ? '<span class="vb-gloss">' + esc(words) + "</span>" : "");
         }).join(" ") : "&mdash;") + "</td></tr>";
     }
