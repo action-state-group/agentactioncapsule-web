@@ -114,6 +114,8 @@
 .vb-claims .pass{color:var(--verify);font-weight:600}
 .vb-claims .fail{color:#B42318;font-weight:600}
 .vb-claims .withheld{color:#8A5A00;font-weight:600}
+.vb-claims code{overflow-wrap:anywhere}
+.vb-gloss{display:block;color:var(--muted);overflow-wrap:anywhere;margin:2px 0 6px}
 .vb-note{font-size:13.5px;color:var(--muted)}
 </style>
 <!--chrome:head--><script>document.documentElement.className+=' js';</script>
@@ -400,6 +402,64 @@ const COPY = {
 };
 const LABEL2 = { witnesses: "Witness receipts", parent_witness: "Parent-log witness", category_coverage: "Category coverage" };
 const esc = (v) => String(v).replace(/[&<>"']/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
+// One sentence per finding code (issue #117). "…" is the id after the colon; a code with no sentence stays bare.
+const UNCHECKABLE = "This check did not run here.";
+const BAD_POSITION = "The log position given for record … is missing or not valid.";
+const BAD_STATEMENT = "The file’s statement of which records it includes is not consistent.";
+const GLOSS = {
+  witness_receipt_absent: "No outside witness receipt is in this file.",
+  witness_unverified: "A witness receipt is in this file, and this page did not check it.",
+  witness_receipt_invalid: "The witness receipt from … does not verify.",
+  checkpoint_signature_absent: "The log checkpoint carries no signature.",
+  checkpoint_signature_invalid: "The checkpoint’s signature does not verify.",
+  checkpoint_signature_malformed: "The checkpoint’s signature cannot be read.",
+  checkpoint_claims_not_deterministic: "The signed checkpoint is not encoded the one required way.",
+  checkpoint_authentication_invalid: "The checkpoint could not be authenticated: its signature is malformed or does not verify, or a stated copy of its fields differs from the signed one.",
+  checkpoint_verifier_unavailable: "This check did not run here: the checkpoint’s signature could not be checked.",
+  checkpoint_unverified: "This rests on the log checkpoint, and this page did not verify the checkpoint’s signature.",
+  checkpoint_field_mismatch: "The file’s copy of the checkpoint’s … differs from the signed one.",
+  completeness_certificate_invalid: "The file’s completeness certificate, which holds the proofs that place its records in the log, is malformed or does not match the signed checkpoint.",
+  completeness_verifier_unavailable: UNCHECKABLE,
+  membership_verifier_unavailable: UNCHECKABLE,
+  completeness_evidence_absent: "The file does not carry both a checkpoint and the proofs that place its records in the log.",
+  completeness_malformed: "The file’s statement of what it covers cannot be read.",
+  range_proof_invalid: "The proof that these records are an unbroken run of the log does not hold.",
+  membership_proof_invalid: "The proof that record … is in the log does not hold.",
+  membership_record_missing: "Nothing in this file accounts for log position ….",
+  membership_seq_duplicate: "Two records claim log position ….",
+  membership_record_unknown: "The file’s log-position entry for record … is not properly written, or is for a record it does not carry.",
+  membership_record_unbound: "Record … is in this file with no valid log position.",
+  membership_coordinates_missing: BAD_POSITION,
+  membership_coordinates_invalid: BAD_POSITION,
+  record_identity_invalid: "Record … does not match its own id, or its id is not valid.",
+  record_malformed: "A record in this file cannot be read.",
+  record_duplicate: "Record … appears twice.",
+  citation_dangling: "A record cites …, which is not in this file and is not listed as left out.",
+  root_not_supplied_with_matching_identity: "The record this file is about is not in it, or does not match its id.",
+  declared_incomplete: "The file itself says some records are left out.",
+  records_mode_mismatch: BAD_STATEMENT,
+  closure_depth_invalid: BAD_STATEMENT,
+  missing_malformed: BAD_STATEMENT,
+  missing_duplicate: BAD_STATEMENT,
+  no_records: "The file holds no records.",
+  selection_not_checkable: "The producer chose which records to include, so this page cannot tell whether others were left out.",
+  bundle_version_or_kind_invalid: "This is not a bundle version this check reads.",
+  non_record_leaf_type_unsupported: "Log position … holds an entry of a kind this page cannot check.",
+  non_record_leaf_mismatch: "The entry at log position … does not match the log.",
+  empty_history_carries: "The file says it is an empty history but carries ….",
+  empty_history_completeness_invalid: "The file says it is an empty history, but its statement of what it covers does not fit one.",
+};
+function gloss(finding, emptyHistory) {
+  const i = finding.indexOf(":");
+  const code = i < 0 ? finding : finding.slice(0, i), id = i < 0 ? "" : finding.slice(i + 1);
+  if (code === "checkpoint_authentication_invalid" && emptyHistory) return "The file’s checkpoint or its signature is malformed.";
+  // A short number here is a place in the list of records, not a record’s id (an id is 64 hex digits).
+  if (code === "record_identity_invalid" && /^\d{0,63}$/.test(id)) return "A record in this file has no valid id.";
+  let words = Object.hasOwn(GLOSS, code) ? GLOSS[code] : "";
+  if (!words && code.startsWith("non_record_leaf_")) words = "A log entry that is not a record is malformed or has a wrong position.";
+  if (words.includes("…") && !id) return "";
+  return words.replace("…", () => id);
+}
 function show(state, result) {
   let [title, body] = COPY[state];
   const cls = state === "not-an-evidence-bundle" ? "not-a-bundle" : state;
@@ -422,9 +482,14 @@ function show(state, result) {
   let html = '<div class="vb-state ' + cls + '"><h3>' + title + "</h3><p>" + body + "</p>";
   if (result && result.claims) {
     html += '<table class="vb-claims"><thead><tr><th>Check</th><th>Result</th><th>Findings</th></tr></thead><tbody>';
+    // An empty history has no records and no root; with a root kept, the verifier says it is not there.
+    const emptyHistory = result.records.length === 0 && !result.claims.some((c) => c.findings.includes("root_not_supplied_with_matching_identity"));
     for (const c of result.claims.concat(result.beside || [])) {
       html += "<tr><td>" + esc(LABEL[c.name] || LABEL2[c.name] || c.name) + '</td><td class="' + esc(c.status) + '">' + (c.status === "withheld" ? "not checked" : esc(c.status)) + "</td><td>" +
-        (c.findings.length ? c.findings.map((f) => "<code>" + esc(f) + "</code>").join(" ") : "&mdash;") + "</td></tr>";
+        (c.findings.length ? c.findings.map((f) => {
+          const words = gloss(f, emptyHistory);
+          return "<code>" + esc(f) + "</code>" + (words ? '<span class="vb-gloss">' + esc(words) + "</span>" : "");
+        }).join(" ") : "&mdash;") + "</td></tr>";
     }
     html += '</tbody></table><p class="vb-note">Row names are the Evidence Bundle draft’s names for its checks; <a class="ln" href="/how-it-works#ask">the evidence layer</a> explains the checks.</p>';
     const bad = result.records.filter((r) => !r.identityOk || r.signature !== "authored");
