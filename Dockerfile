@@ -15,11 +15,19 @@ COPY extensions/ /src/extensions/
 COPY profiles/ /src/profiles/
 COPY fragments/ /src/fragments/
 COPY docs-site/ ./
+# Stamp the newest published capsulectl release into the home page (before the build, which makes
+# /index.md from it). The ADD changes when a release publishes, so a cached layer cannot keep an old one.
+ARG CAPSULE_EVIDENCE=https://github.com/action-state-group/capsule-evidence
+ADD ${CAPSULE_EVIDENCE}/releases.atom /tmp/capsulectl-releases.atom
+COPY tools/stamp_capsulectl.mjs /src/tools/
+RUN CAPSULE_EVIDENCE=${CAPSULE_EVIDENCE} node /src/tools/stamp_capsulectl.mjs /src/index.html
 RUN npm run build && node scripts/check-site.mjs --no-git
 
 FROM nginx:alpine
 COPY nginx.conf /etc/nginx/conf.d/default.conf
 COPY index.html how-it-works.html why.html attacks.html specs.html nist-agent-identity.html ip.html 404.html robots.txt /usr/share/nginx/html/
+# the home page again, with the capsulectl release the build stamped into it
+COPY --from=docs /src/index.html /usr/share/nginx/html/index.html
 COPY favicon.ico favicon-32.png apple-touch-icon.png icon-192.png og-image.png mark.svg mark-dark.svg /usr/share/nginx/html/
 # Self-hosted fonts (SIL OFL 1.1, licenses beside them and in NOTICE): no font request leaves the site.
 COPY fonts/ /usr/share/nginx/html/fonts/
