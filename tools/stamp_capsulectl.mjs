@@ -11,8 +11,9 @@ import { readFileSync, writeFileSync } from "node:fs";
 import { pathToFileURL } from "node:url";
 
 export const REPO = "https://github.com/action-state-group/capsule-evidence";
-const BLOCK = /(capsule-evidence V=)v\d+\.\d+\.\d+/g;
-const LABEL = /(Install capsulectl )v\d+\.\d+\.\d+/g;
+// A version is the whole token: v1.2.3-rc1 is not v1.2.3.
+const BLOCK = /(capsule-evidence V=)v\d+\.\d+\.\d+(?![\w.+-])/g;
+const LABEL = /(Install capsulectl )v\d+\.\d+\.\d+(?![\w.+-])/g;
 
 const get = (fetch, url, opts) => fetch(url, { signal: AbortSignal.timeout(30_000), ...opts });
 
@@ -37,10 +38,10 @@ export async function newestRelease(repo = REPO, fetch = globalThis.fetch) {
 }
 
 export function namedVersion(page) {
-  const found = [...page.matchAll(BLOCK), ...page.matchAll(LABEL)].map((m) => m[0].match(/v\d+\.\d+\.\d+$/)[0]);
-  if (found.length !== 2 || found[0] !== found[1])
-    throw new Error(`the page must name one capsulectl version in the install block and its label, found: ${found.join(", ") || "none"}`);
-  return found[0];
+  const [block, label] = [BLOCK, LABEL].map((re) => [...page.matchAll(re)].map((m) => m[0].match(/v[\d.]+$/)[0]));
+  if (block.length !== 1 || label.length !== 1 || block[0] !== label[0])
+    throw new Error(`the page must name one capsulectl version, once in the install block and once in its label; found: block ${block.join(", ") || "none"}, label ${label.join(", ") || "none"}`);
+  return block[0];
 }
 
 export function stamp(page, version) {

@@ -91,7 +91,13 @@ test("stamp rewrites both places, and fails on a page without them", () => {
   const out = stamp(t, "v9.8.7");
   assert.equal(namedVersion(out), "v9.8.7");
   assert.equal(out.split("v9.8.7").length, 3);
-  assert.throws(() => stamp("<p>no block</p>", "v9.8.7"), /must name one capsulectl version/);
+  const bad = {
+    "neither": "<p>no block</p>",
+    "a pre-release in the block": "Install capsulectl v0.1.23 capsule-evidence V=v0.1.23-rc1",
+    "two labels, no block": "Install capsulectl v0.1.23 Install capsulectl v0.1.23",
+    "block and label differ": "Install capsulectl v0.1.23 capsule-evidence V=v0.1.22",
+  };
+  for (const [name, page] of Object.entries(bad)) assert.throws(() => stamp(page, "v9.8.7"), /must name one capsulectl version/, name);
 });
 
 test("verify page installs capsulectl at @latest and shows the full verify --store output", () => {
