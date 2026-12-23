@@ -825,7 +825,7 @@ ledger: INCOMPLETE: no signed checkpoint; deletion and reordering were not check
 
 <h2>With the Go CLI: <code>capsulectl</code></h2>
 <p>If you would rather not run Python, <code>capsulectl</code> is a standalone Go binary (released from the capsule-evidence repository) that seals and verifies its own artifact records &mdash; it does not read the Python ledger store above, so use it end to end. The <a class="ln" href="https://github.com/action-state-group/capsule-evidence/releases">capsulectl releases</a> (tags that start with <code>capsulectl/v</code>) have binaries for Linux (amd64, arm64) and macOS (arm64), with a <code>SHA256SUMS</code> file and a Sigstore bundle. Or install it from source with Go 1.27 or later (the command below). Then create a profile that pins the producer's public key, seal a request (format in the <a class="ln" href="https://github.com/action-state-group/capsule-cli#seal-request-and-stored-artifact">capsule-cli README</a>), and verify:</p>
-<pre class="code"><code>go install github.com/action-state-group/capsule-evidence/capsulectl/cmd/capsulectl@latest
+<pre class="code"><code>go install github.com/action-state-group/capsule-evidence/capsulectl/cmd/capsulectl@v0.1.23
 capsulectl key generate --output producer.seed        <span class="c"># prints the public key</span>
 capsulectl profile create --name local --type jsonl --jsonl-path ./capsules \\
   --signing-key-file producer.seed --trusted-key PRODUCER_PUBLIC_KEY_HEX
@@ -905,7 +905,7 @@ def banner_html() -> str:
 def main():
     # The docs pages are MDX in docs-site/ (Nextra), built into /docs/. This generator keeps the pages
     # outside it: the home page, /ip, the extension and profile pages, 404.html, and the in-page verifier
-    # (docs/verify-a-capsule.html), which is served byte-identical next to the Nextra build because
+    # (docs/verify-a-capsule.html), which is served next to the Nextra build (only its capsulectl version is stamped) because
     # its Content-Security-Policy blocks every network connection. It also refreshes
     # data/datatracker.json, which docs-site's tables and draft pages read.
     for slug, p in PAGES.items():

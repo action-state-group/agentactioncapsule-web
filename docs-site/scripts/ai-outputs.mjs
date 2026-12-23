@@ -22,7 +22,7 @@ const SITE = JSON.parse(readFileSync(join(ROOT, "site.config.json"), "utf8"));
 const MANIFEST = JSON.parse(readFileSync(join(ROOT, "docs-sources.json"), "utf8"));
 const PROVENANCE = JSON.parse(readFileSync(join(ROOT, ".sources", "provenance.json"), "utf8"));
 const META = (await import(join(ROOT, "content", "_meta.js"))).default;
-// Pages served from the repository as they are (not built by Next), with their twins made here too.
+// Pages not built by Next (the image build stamps only their capsulectl version), with their twins made here too.
 const PASSTHROUGH = (SITE.passthroughPages || []).map((p) => ({ ...p, file: resolve(ROOT, p.file) }));
 // The site's own pages at the root (tools/site_pages.py; sitemapPages entries marked "site"). Each
 // twin goes to out/_site/<path>.md, served at the root beside its page (/why -> /why.md, / -> /index.md),

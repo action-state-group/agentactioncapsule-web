@@ -1,6 +1,6 @@
 # SPDX-License-Identifier: Apache-2.0
-# A new capsulectl release triggers no deploy of this site, so once a day check that the live home
-# page names the newest one. Red means: redeploy (the build stamps the version, tools/stamp_capsulectl.mjs).
+# A new capsulectl release triggers no deploy of this site, so once a day check that the live pages
+# name the newest one. Red means: redeploy (the build stamps the version, tools/stamp_capsulectl.mjs).
 name: capsulectl-version
 
 on:
@@ -21,5 +21,8 @@ jobs:
       - uses: actions/setup-node@v4
         with:
           node-version: "22"
-      - name: The live home page names the newest capsulectl release
-        run: node tools/stamp_capsulectl.mjs --check https://agentactioncapsule.org/
+      - name: The live pages name the newest capsulectl release
+        run: >-
+          node tools/stamp_capsulectl.mjs --check
+          https://agentactioncapsule.org/
+          https://agentactioncapsule.org/docs/verify-a-capsule.html

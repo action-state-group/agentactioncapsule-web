@@ -1,10 +1,10 @@
 #!/usr/bin/env node
 // SPDX-License-Identifier: Apache-2.0
-// The home page's install block names one capsulectl version. The image build stamps the newest
-// published core release over it (Dockerfile), so nobody edits it by hand, and fails if it cannot.
+// Every page that installs capsulectl names one version. The image build stamps the newest published
+// core release over it (Dockerfile), so nobody edits it by hand, and fails if it cannot.
 //
-//   node tools/stamp_capsulectl.mjs index.html          rewrite the version in the file
-//   node tools/stamp_capsulectl.mjs --check <URL>       fail if the served page names another version
+//   node tools/stamp_capsulectl.mjs <file>...           rewrite the version in each file
+//   node tools/stamp_capsulectl.mjs --check <URL>...    fail if a served page names another version
 //
 // CAPSULE_EVIDENCE overrides the release repository's URL (tests).
 import { readFileSync, writeFileSync } from "node:fs";
@@ -14,6 +14,8 @@ export const REPO = "https://github.com/action-state-group/capsule-evidence";
 // A version is the whole token: v1.2.3-rc1 is not v1.2.3.
 const BLOCK = /(capsule-evidence V=)v\d+\.\d+\.\d+(?![\w.+-])/g;
 const LABEL = /(Install capsulectl )v\d+\.\d+\.\d+(?![\w.+-])/g;
+const GO_INSTALL = /(go install github\.com\/action-state-group\/capsule-evidence\/capsulectl\/cmd\/capsulectl@)v\d+\.\d+\.\d+(?![\w.+-])/g;
+const PATTERNS = [BLOCK, LABEL, GO_INSTALL];
 
 const get = (fetch, url, opts) => fetch(url, { signal: AbortSignal.timeout(30_000), ...opts });
 
@@ -37,30 +39,38 @@ export async function newestRelease(repo = REPO, fetch = globalThis.fetch) {
   throw new Error(`no published capsulectl release found in ${repo}`);
 }
 
+// A page is one of two shapes: the home page (install block and its label, once each) or the
+// verify page (the go install line, once). Anything else is refused.
 export function namedVersion(page) {
-  const [block, label] = [BLOCK, LABEL].map((re) => [...page.matchAll(re)].map((m) => m[0].match(/v[\d.]+$/)[0]));
-  if (block.length !== 1 || label.length !== 1 || block[0] !== label[0])
-    throw new Error(`the page must name one capsulectl version, once in the install block and once in its label; found: block ${block.join(", ") || "none"}, label ${label.join(", ") || "none"}`);
-  return block[0];
+  const found = PATTERNS.map((re) => [...page.matchAll(re)].map((m) => m[0].match(/v[\d.]+$/)[0]));
+  const [block, label, install] = found;
+  const counts = found.map((f) => f.length).join();
+  if (!(counts === "1,1,0" && block[0] === label[0]) && counts !== "0,0,1")
+    throw new Error(`the page must name one capsulectl version, in the install block and its label or in one go install line; found: block ${block.join(", ") || "none"}, label ${label.join(", ") || "none"}, go install ${install.join(", ") || "none"}`);
+  return found.flat()[0];
 }
 
 export function stamp(page, version) {
   namedVersion(page);
-  return page.replace(BLOCK, `$1${version}`).replace(LABEL, `$1${version}`);
+  return PATTERNS.reduce((p, re) => p.replace(re, `$1${version}`), page);
 }
 
-async function main([first, second]) {
-  const repo = process.env.CAPSULE_EVIDENCE || REPO;
-  const newest = await newestRelease(repo);
-  if (first === "--check") {
-    const res = await get(globalThis.fetch, second);
-    if (!res.ok) throw new Error(`${second} answered ${res.status}`);
-    const live = namedVersion(await res.text());
-    if (live !== newest) throw new Error(`${second} installs capsulectl ${live}; the newest release is ${newest}: redeploy the site`);
-    console.log(`${second} names the newest capsulectl release, ${newest}`);
-  } else {
-    writeFileSync(first, stamp(readFileSync(first, "utf8"), newest));
-    console.log(`${first}: capsulectl ${newest}`);
+async function main(args) {
+  const check = args[0] === "--check";
+  const targets = check ? args.slice(1) : args;
+  if (!targets.length) throw new Error("name at least one file or, after --check, one URL");
+  const newest = await newestRelease(process.env.CAPSULE_EVIDENCE || REPO);
+  for (const target of targets) {
+    if (check) {
+      const res = await get(globalThis.fetch, target);
+      if (!res.ok) throw new Error(`${target} answered ${res.status}`);
+      const live = namedVersion(await res.text());
+      if (live !== newest) throw new Error(`${target} installs capsulectl ${live}; the newest release is ${newest}: redeploy the site`);
+      console.log(`${target} names the newest capsulectl release, ${newest}`);
+    } else {
+      writeFileSync(target, stamp(readFileSync(target, "utf8"), newest));
+      console.log(`${target}: capsulectl ${newest}`);
+    }
   }
 }
 

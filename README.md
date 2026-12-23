@@ -15,7 +15,7 @@ docs-site/              The docs: Nextra 4, static export, served at /docs/
   components/           Data tables (from data/*.json), the explore and live-log widgets
   scripts/              pull-sources.mjs, vector-index.mjs (the conformance page's data), ai-outputs.mjs
                         (llms.txt, llms-full.txt, .md twins), check-site.mjs
-docs/verify-a-capsule.html  The in-page bundle verifier, served as it is (connect-src 'none'), and docs/vendor/
+docs/verify-a-capsule.html  The in-page bundle verifier (connect-src 'none'; the image build stamps its capsulectl version), and docs/vendor/
 tools/build_docs.py     Generator for the pages outside /docs/ (home, /ip, extensions) and the verifier
                         page; refreshes data/datatracker.json
 Dockerfile, nginx.conf  Builds the docs, then the nginx:alpine container, port 8080

@@ -91,18 +91,23 @@ test("stamp rewrites both places, and fails on a page without them", () => {
   const out = stamp(t, "v9.8.7");
   assert.equal(namedVersion(out), "v9.8.7");
   assert.equal(out.split("v9.8.7").length, 3);
+  assert.equal(namedVersion(stamp(read("docs/verify-a-capsule.html"), "v9.8.7")), "v9.8.7");
   const bad = {
     "neither": "<p>no block</p>",
     "a pre-release in the block": "Install capsulectl v0.1.23 capsule-evidence V=v0.1.23-rc1",
     "two labels, no block": "Install capsulectl v0.1.23 Install capsulectl v0.1.23",
     "block and label differ": "Install capsulectl v0.1.23 capsule-evidence V=v0.1.22",
+    "go install at latest": "go install github.com/action-state-group/capsule-evidence/capsulectl/cmd/capsulectl@latest",
+    "go install from another module": "go install github.com/typo/capsule-evidence/capsulectl/cmd/capsulectl@v0.1.23",
+    "two go install lines": "go install github.com/action-state-group/capsule-evidence/capsulectl/cmd/capsulectl@v0.1.23 ".repeat(2),
   };
   for (const [name, page] of Object.entries(bad)) assert.throws(() => stamp(page, "v9.8.7"), /must name one capsulectl version/, name);
 });
 
-test("verify page installs capsulectl at @latest and shows the full verify --store output", () => {
+test("verify page installs capsulectl at the home page's version and shows the full verify --store output", () => {
   const t = read("docs/verify-a-capsule.html");
-  assert.match(t, /go install github\.com\/action-state-group\/capsule-evidence\/capsulectl\/cmd\/capsulectl@latest/);
+  assert.equal(namedVersion(t), namedVersion(read("index.html")));
+  assert.doesNotMatch(t, /capsulectl@latest/);
   assert.match(t, /by provenance mode:/);
   assert.match(t, /ledger: INCOMPLETE: no signed checkpoint/);
 });
