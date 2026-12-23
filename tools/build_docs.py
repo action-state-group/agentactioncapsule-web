@@ -905,7 +905,7 @@ def banner_html() -> str:
 def main():
     # The docs pages are MDX in docs-site/ (Nextra), built into /docs/. This generator keeps the pages
     # outside it: the home page, /ip, the extension and profile pages, 404.html, and the in-page verifier
-    # (docs/verify-a-capsule.html), which is served byte-identical next to the Nextra build because
+    # (docs/verify-a-capsule.html), which is served next to the Nextra build (only its capsulectl version is stamped) because
     # its Content-Security-Policy blocks every network connection. It also refreshes
     # data/datatracker.json, which docs-site's tables and draft pages read.
     for slug, p in PAGES.items():

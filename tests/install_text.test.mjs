@@ -97,8 +97,9 @@ test("stamp rewrites both places, and fails on a page without them", () => {
     "a pre-release in the block": "Install capsulectl v0.1.23 capsule-evidence V=v0.1.23-rc1",
     "two labels, no block": "Install capsulectl v0.1.23 Install capsulectl v0.1.23",
     "block and label differ": "Install capsulectl v0.1.23 capsule-evidence V=v0.1.22",
-    "go install at latest": "go install example/capsulectl/cmd/capsulectl@latest",
-    "two go install lines": "capsulectl/cmd/capsulectl@v0.1.23 capsulectl/cmd/capsulectl@v0.1.23",
+    "go install at latest": "go install github.com/action-state-group/capsule-evidence/capsulectl/cmd/capsulectl@latest",
+    "go install from another module": "go install github.com/typo/capsule-evidence/capsulectl/cmd/capsulectl@v0.1.23",
+    "two go install lines": "go install github.com/action-state-group/capsule-evidence/capsulectl/cmd/capsulectl@v0.1.23 ".repeat(2),
   };
   for (const [name, page] of Object.entries(bad)) assert.throws(() => stamp(page, "v9.8.7"), /must name one capsulectl version/, name);
 });

@@ -14,7 +14,7 @@ export const REPO = "https://github.com/action-state-group/capsule-evidence";
 // A version is the whole token: v1.2.3-rc1 is not v1.2.3.
 const BLOCK = /(capsule-evidence V=)v\d+\.\d+\.\d+(?![\w.+-])/g;
 const LABEL = /(Install capsulectl )v\d+\.\d+\.\d+(?![\w.+-])/g;
-const GO_INSTALL = /(capsulectl\/cmd\/capsulectl@)v\d+\.\d+\.\d+(?![\w.+-])/g;
+const GO_INSTALL = /(go install github\.com\/action-state-group\/capsule-evidence\/capsulectl\/cmd\/capsulectl@)v\d+\.\d+\.\d+(?![\w.+-])/g;
 const PATTERNS = [BLOCK, LABEL, GO_INSTALL];
 
 const get = (fetch, url, opts) => fetch(url, { signal: AbortSignal.timeout(30_000), ...opts });

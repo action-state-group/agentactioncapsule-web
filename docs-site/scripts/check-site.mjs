@@ -10,7 +10,7 @@
 //   4. outputs    llms.txt, llms-full.txt and a .md twin for every built page exist in out/, and none
 //                 of them is committed
 //   5. search     the Pagefind index exists and holds every built page
-//   6. passthrough the verifier page is not built by Next (it is served byte-identical from docs/)
+//   6. passthrough the verifier page is not built by Next (it is served from docs/, with only its capsulectl version stamped)
 //   7. sitemap    out/sitemap.xml lists exactly every built page, passthrough page and sitemapPages
 //                 entry, and no sitemap.xml is committed
 //   8. fragments  each shared section (site.config.json fragments) is spliced into its pages outside the
