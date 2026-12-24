@@ -128,3 +128,15 @@ def test_a_root_git_cannot_list_fails_closed(tmp_path):
     result = _run(tmp_path, GIT_CEILING_DIRECTORIES=str(tmp_path.parent))
     assert result.returncode == 2, result.stdout
     assert "OK" not in result.stdout
+
+
+# ---- source text ------------------------------------------------------------------------------
+
+@pytest.mark.parametrize("suffix", [".ts", ".mjs", ".css", ".sh", ".conf"])
+def test_a_term_in_a_source_file_fails_then_passes(tmp_path, suffix):
+    name = f"src/a{suffix}"
+    repo = _repo(tmp_path, {name: f"// {TERM}\n"})
+    assert _run(repo).returncode == 1
+    _repo(tmp_path, {name: "// clean\n"})
+    green = _run(repo)
+    assert green.returncode == 0, green.stdout + green.stderr
