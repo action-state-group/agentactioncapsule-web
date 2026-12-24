@@ -245,6 +245,72 @@ export function Implementations() {
   );
 }
 
+// A vector run another party published (data/specifications.json "runs"). The statement is the implementer's
+// approved sentence and is rendered as plain text, exactly as written; the fields below it add no claim to it.
+type Run = {
+  implementer: string;
+  statement: string;
+  disclosure?: string;
+  drafts: string[];
+  vectors: Link[];
+  commits: { repo: string; sha: string }[];
+  record: Link[];
+};
+const RUNS = ((specs as unknown as { runs?: Run[] }).runs || []) as Run[];
+
+// draft-name-NN -> its Datatracker page at that revision
+const draftHref = (d: string) => `${DT_DOC}${d.replace(/-(\d\d)$/, "/$1/")}`;
+
+function links(ls: Link[]) {
+  return joinBr(
+    ls.map(([label, u]) => (
+      <a key={u} className="ln" href={u}>
+        {label} ↗
+      </a>
+    )),
+  );
+}
+
+export function Runs() {
+  return (
+    <ul className="runs" role="list">
+      {RUNS.map((r, i) => (
+        <li key={`${r.implementer}-${i}`} className="run">
+          <p className="run-who">{r.implementer}</p>
+          <p className="run-statement">{r.statement}</p>
+          <dl>
+            <dt>Drafts</dt>
+            <dd>
+              {joinBr(
+                r.drafts.map((d) => (
+                  <a key={d} className="ln" href={draftHref(d)}>
+                    <code>{d}</code> ↗
+                  </a>
+                )),
+              )}
+            </dd>
+            <dt>Vectors</dt>
+            <dd>{links(r.vectors)}</dd>
+            <dt>Commits</dt>
+            <dd>
+              {joinBr(
+                r.commits.map((c) => (
+                  <span key={c.sha}>
+                    {c.repo} <code>{c.sha}</code>
+                  </span>
+                )),
+              )}
+            </dd>
+            <dt>Record</dt>
+            <dd>{links(r.record)}</dd>
+          </dl>
+          {r.disclosure ? <p className="run-disc">{`Disclosure: ${r.disclosure}`}</p> : null}
+        </li>
+      ))}
+    </ul>
+  );
+}
+
 export function ArchivedImplementations() {
   const rows = IMPLS.filter((i) => i.archived);
   return (
