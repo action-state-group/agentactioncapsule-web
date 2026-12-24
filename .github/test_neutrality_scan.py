@@ -69,3 +69,51 @@ def test_the_local_opt_in_names_file_line_and_term(tmp_path):
     result = _run(repo, NEUTRALITY_REVEAL="1")
     assert result.returncode == 1
     assert f"a.md:2: '{TERM}'" in result.stdout
+
+
+# ---- page text --------------------------------------------------------------------------------
+
+PAGE_DIRS = ("docs-site/content", "docs-site/app", "docs-site/components")
+PAGE_FILES = {
+    "docs-site/content/index.mdx": "# Home\n",
+    "docs-site/app/layout.tsx": "export default 1\n",
+    "docs-site/components/data.tsx": "export default 1\n",
+}
+PAGE_ARGS = tuple(a for d in PAGE_DIRS for a in ("--page-dir", d))
+
+
+@pytest.mark.parametrize("name", ["docs-site/content/page.mdx", "docs-site/components/part.tsx"])
+def test_a_term_in_a_page_file_fails_then_passes(tmp_path, name):
+    repo = _repo(tmp_path, {**PAGE_FILES, name: f"// {TERM}\n"})
+    assert _run(repo, *PAGE_ARGS).returncode == 1
+    _repo(tmp_path, {name: "// clean\n"})
+    green = _run(repo, *PAGE_ARGS)
+    assert green.returncode == 0, green.stdout + green.stderr
+
+
+@pytest.mark.parametrize("folder", PAGE_DIRS)
+@pytest.mark.parametrize("instead", [None, ("blank.mdx", " \n\n"), ("data.json", '{"a": 1}\n')])
+def test_a_page_folder_with_no_page_text_fails_closed(tmp_path, folder, instead):
+    files = {k: v for k, v in PAGE_FILES.items() if not k.startswith(folder + "/")}
+    if instead:
+        files[f"{folder}/{instead[0]}"] = instead[1]
+    result = _run(_repo(tmp_path, files), *PAGE_ARGS)
+    assert result.returncode == 2, result.stdout
+    assert folder in result.stderr
+    assert "OK" not in result.stdout
+
+
+def test_a_page_folder_holding_only_a_link_fails_closed(tmp_path):
+    files = {k: v for k, v in PAGE_FILES.items() if not k.startswith("docs-site/app/")}
+    repo = _repo(tmp_path, files)
+    (repo / "docs-site/app").mkdir(parents=True)
+    (repo / "docs-site/app/page.tsx").symlink_to(repo / "docs-site/components/data.tsx")
+    subprocess.run(["git", "add", "-A"], cwd=repo, check=True)
+    assert _run(repo, *PAGE_ARGS).returncode == 2
+
+
+def test_a_page_with_a_non_ascii_name_is_read(tmp_path):
+    repo = _repo(tmp_path, {"docs-site/content/café.mdx": f"{TERM}\n"})
+    result = _run(repo, NEUTRALITY_REVEAL="1")
+    assert result.returncode == 1
+    assert "café.mdx:1" in result.stdout

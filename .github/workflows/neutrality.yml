@@ -84,6 +84,20 @@ concurrency:
   cancel-in-progress: ${{ startsWith(github.event_name, 'pull_request') }}
 
 jobs:
+  # Both term scanners' unit tests, on the code under review. A separate job with no secrets, so
+  # running the pull request's code cannot reach the term lists or the scan below.
+  scanner-tests:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - run: pip install 'pytest>=8,<10'
+      - run: python -m pytest -q .github/test_neutrality_scan.py .github/test_leak_lint.py
+
   neutrality:
     runs-on: ubuntu-latest
     steps:
@@ -133,7 +147,9 @@ jobs:
         # The scanner enumerates via `git ls-files` with cwd=ROOT, so a separate
         # checkout directory works unmodified. Only base's copy of the script is
         # ever invoked.
-        run: python .github/neutrality_scan.py "$SCAN_ROOT"
+        run: >-
+          python .github/neutrality_scan.py "$SCAN_ROOT"
+          --page-dir docs-site/content --page-dir docs-site/app --page-dir docs-site/components
 
       # The docs pages pulled from other repositories at build time (docs-site/docs-sources.json) are
       # not in this repository, so the scan above never sees them. The BASE branch's pull script
