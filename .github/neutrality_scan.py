@@ -136,12 +136,15 @@ def _line_offenders(line: str, pattern: re.Pattern[str], allow: tuple[str, ...])
     return hits
 
 
-def _git_tracked_files(root: Path) -> list[Path] | None:
+def _git_tracked_files(root: Path) -> list[Path]:
     """Every tracked path, exactly. ``-z`` never quotes a name: without it a name
     holding a non-ASCII character comes back quoted, names no file, and is skipped."""
     r = subprocess.run(["git", "ls-files", "-z"], cwd=root, capture_output=True)
     if r.returncode != 0:
-        return None
+        # No walk of the folder instead: it would read untracked files, which could
+        # stand in for a page folder's text.
+        print("error: git ls-files failed; the scan reads tracked files only.", file=sys.stderr)
+        raise SystemExit(2)
     return [root / os.fsdecode(f) for f in r.stdout.split(b"\0") if f]
 
 
@@ -189,11 +192,8 @@ def scan(
 ) -> list[str]:
     """``path:line: term`` for each hit. *pages*, when given, collects the page files
     (relative to *root*) that were read and hold text."""
-    tracked = _git_tracked_files(root)
-    candidates: list[Path] = tracked if tracked is not None else sorted(root.rglob("*"))
     offenders: list[str] = []
-    for path in candidates:
-        path = Path(path)
+    for path in _git_tracked_files(root):
         if path.suffix.lower() not in SCAN_SUFFIXES and path.name not in SCAN_NAMES:
             continue
         if ".git/" in str(path):

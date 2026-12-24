@@ -117,3 +117,10 @@ def test_a_page_with_a_non_ascii_name_is_read(tmp_path):
     result = _run(repo, NEUTRALITY_REVEAL="1")
     assert result.returncode == 1
     assert "café.mdx:1" in result.stdout
+
+
+def test_a_root_git_cannot_list_fails_closed(tmp_path):
+    (tmp_path / "page.tsx").write_text("export default 1\n", encoding="utf-8")
+    result = _run(tmp_path, GIT_CEILING_DIRECTORIES=str(tmp_path.parent))
+    assert result.returncode == 2, result.stdout
+    assert "OK" not in result.stdout
