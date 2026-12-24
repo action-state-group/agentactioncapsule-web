@@ -22,26 +22,60 @@ Secret schema (JSON):
                   phrase on the same line — not every occurrence of the token on
                   the line (two-occurrence fix: track spans, not just presence).
 
-Usage: python .github/neutrality_scan.py [ROOT=.]
+Output redaction: a failing run prints one constant verdict -- no term, path,
+line or count -- unless ``NEUTRALITY_REVEAL`` is truthy (``1``, ``true``,
+``yes``, ``on``). The repository and its Actions logs are public, so CI never
+opts in, and under GitHub Actions (``GITHUB_ACTIONS=true``) the opt-in is
+refused. For the detail behind a red run, run the scanner locally with
+``NEUTRALITY_REVEAL=1`` and the term list in ``NEUTRALITY_TERMS``.
+
+Reading: tracked files only, and only regular files inside ROOT: no symbolic
+link is followed, because the root is untrusted content on a pull request.
+
+Page folders: ``--page-dir DIR`` (repeatable, relative to ROOT) makes the gate
+fail (exit 2) unless the scan read page text (a non-blank ``.mdx`` or ``.tsx``
+file) under DIR, so a page folder that moved or stopped being read cannot pass
+as clean.
+
+Usage: python .github/neutrality_scan.py [ROOT=.] [--page-dir DIR]...
        python .github/neutrality_scan.py --self-test
-Exit 0 = clean; 1 = reserved vocabulary found (prints file:line); 2 = misconfig.
+Exit 0 = clean; 1 = reserved vocabulary found; 2 = misconfig.
 """
 from __future__ import annotations
 
+import argparse
 import json
 import os
 import re
+import stat
 import subprocess
 import sys
 from pathlib import Path
 
 SCAN_SUFFIXES = (
     ".html", ".py", ".go", ".md", ".rst", ".txt", ".xml", ".toml", ".cfg",
-    ".yml", ".yaml", ".json",
+    ".yml", ".yaml", ".json", ".mdx", ".tsx",
 )
+
+# The site's page text: what --page-dir requires the scan to have read.
+PAGE_SUFFIXES = (".mdx", ".tsx")
 
 # Well-known extensionless text files that must also be scanned.
 SCAN_NAMES = frozenset({"NOTICE", "COPYING", "README"})
+
+VERDICT = (
+    "neutrality: content check failed. Details are withheld on this run; a maintainer "
+    "can run the scanner locally with NEUTRALITY_REVEAL=1 to find the match."
+)
+
+
+def _reveal_matches() -> bool:
+    """Whether matches may be printed. Redaction is the default, and this is the
+    whole output boundary: a term, or the file and line holding it, in a public
+    log republishes the list this gate keeps out of the repository."""
+    if os.environ.get("GITHUB_ACTIONS", "").strip().lower() == "true":
+        return False
+    return os.environ.get("NEUTRALITY_REVEAL", "").strip().lower() in ("1", "true", "yes", "on")
 
 
 def _load_config() -> tuple[re.Pattern[str], tuple[str, ...]]:
@@ -102,32 +136,73 @@ def _line_offenders(line: str, pattern: re.Pattern[str], allow: tuple[str, ...])
     return hits
 
 
-def _git_tracked_files(root: Path) -> list[Path] | None:
-    r = subprocess.run(
-        ["git", "ls-files"],
-        cwd=root, capture_output=True, text=True
-    )
+def _git_tracked_files(root: Path) -> list[Path]:
+    """Every tracked path, exactly. ``-z`` never quotes a name: without it a name
+    holding a non-ASCII character comes back quoted, names no file, and is skipped."""
+    r = subprocess.run(["git", "ls-files", "-z"], cwd=root, capture_output=True)
     if r.returncode != 0:
+        # No walk of the folder instead: it would read untracked files, which could
+        # stand in for a page folder's text.
+        print("error: git ls-files failed; the scan reads tracked files only.", file=sys.stderr)
+        raise SystemExit(2)
+    return [root / os.fsdecode(f) for f in r.stdout.split(b"\0") if f]
+
+
+def _read_regular_file(root: Path, path: Path) -> str | None:
+    """The text of *path* when it is safe to read, else ``None``: no component from
+    *root* down is a symbolic link, it resolves inside *root*, and it is a regular
+    file (checked again after opening without following a final link)."""
+    try:
+        rel = path.relative_to(root)
+    except ValueError:
         return None
-    return [root / f for f in r.stdout.splitlines() if f]
+    current = root
+    for part in rel.parts:
+        current = current / part
+        if current.is_symlink():
+            return None
+    try:
+        if not path.resolve().is_relative_to(root.resolve()):
+            return None
+        if not stat.S_ISREG(path.lstat().st_mode):
+            return None
+        fd = os.open(
+            path, os.O_RDONLY | getattr(os, "O_NOFOLLOW", 0) | getattr(os, "O_NONBLOCK", 0)
+        )
+    except OSError:
+        return None
+    try:
+        if not stat.S_ISREG(os.fstat(fd).st_mode):
+            return None
+        with os.fdopen(fd, "rb") as fh:
+            fd = -1
+            return fh.read().decode("utf-8", errors="replace")
+    except OSError:
+        return None
+    finally:
+        if fd >= 0:
+            os.close(fd)
 
 
-def scan(root: Path, pattern: re.Pattern[str], allow: tuple[str, ...]) -> list[str]:
-    tracked = _git_tracked_files(root)
-    candidates: list[Path] = tracked if tracked is not None else sorted(root.rglob("*"))
+def scan(
+    root: Path,
+    pattern: re.Pattern[str],
+    allow: tuple[str, ...],
+    pages: set[Path] | None = None,
+) -> list[str]:
+    """``path:line: term`` for each hit. *pages*, when given, collects the page files
+    (relative to *root*) that were read and hold text."""
     offenders: list[str] = []
-    for path in candidates:
-        path = Path(path)
-        if not path.is_file() or (
-            path.suffix.lower() not in SCAN_SUFFIXES and path.name not in SCAN_NAMES
-        ):
+    for path in _git_tracked_files(root):
+        if path.suffix.lower() not in SCAN_SUFFIXES and path.name not in SCAN_NAMES:
             continue
         if ".git/" in str(path):
             continue
-        try:
-            text = path.read_text(encoding="utf-8", errors="replace")
-        except OSError:
+        text = _read_regular_file(root, path)
+        if text is None:
             continue
+        if pages is not None and path.suffix.lower() in PAGE_SUFFIXES and text.strip():
+            pages.add(path.relative_to(root))
         for i, line in enumerate(text.splitlines(), 1):
             for token in _line_offenders(line, pattern, allow):
                 offenders.append(f"{path.relative_to(root)}:{i}: {token!r}")
@@ -184,10 +259,21 @@ def main(argv: list[str] | None = None) -> int:
         _run_self_tests()
         return 0
 
-    root = Path(argv[0]) if argv else Path(".")
+    parser = argparse.ArgumentParser()
+    parser.add_argument("root", nargs="?", default=".")
+    parser.add_argument("--page-dir", action="append", default=[])
+    args = parser.parse_args(argv)
     pattern, allow = _load_config()
-    offenders = scan(root, pattern, allow)
+    pages: set[Path] = set()
+    offenders = scan(Path(args.root), pattern, allow, pages)
+    empty = [d for d in args.page_dir if not any(p.is_relative_to(d) for p in pages)]
+    if empty:
+        print(f"error: no page text read under: {', '.join(empty)}", file=sys.stderr)
+        return 2
     if offenders:
+        if not _reveal_matches():
+            print(VERDICT)
+            return 1
         print(f"NEUTRALITY VIOLATION: reserved vocabulary present ({len(offenders)} hit(s)):")
         for o in offenders:
             print(f"  {o}")

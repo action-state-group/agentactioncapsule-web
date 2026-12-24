@@ -14,7 +14,7 @@
 #
 # >>> IF YOU ADD A STEP THAT RUNS, BUILDS, OR INSTALLS ANYTHING FROM ./pr, YOU HAVE HANDED THE
 # >>> LEAK_LINT_TERMS SECRET TO ANY STRANGER WHO OPENS A PULL REQUEST. The lint's own unit tests
-# >>> run in python.yml, on pull_request, which correctly receives no secrets.
+# >>> run in neutrality.yml's scanner-tests job, which receives no secrets.
 # 2026-12-03: runs on pull_request, not pull_request_target. GitHub now refuses
 # pull_request_target on our public repositories (every run ended in startup_failure),
 # as in agent-action-capsule #760. The base checkout pins the base commit, so the scanner
@@ -73,4 +73,6 @@ jobs:
           # Detailed matches are withheld; the public pass/fail result still reveals
           # whether candidate text matches any configured term.
           LEAK_LINT_REVEAL: "false"
-        run: python .github/leak_lint.py "$SCAN_ROOT"
+        run: >-
+          python .github/leak_lint.py "$SCAN_ROOT"
+          --page-dir docs-site/content --page-dir docs-site/app --page-dir docs-site/components

@@ -84,6 +84,20 @@ concurrency:
   cancel-in-progress: ${{ startsWith(github.event_name, 'pull_request') }}
 
 jobs:
+  # Both term scanners' unit tests, on the code under review. A separate job with no secrets, so
+  # running the pull request's code cannot reach the term lists or the scan below.
+  scanner-tests:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - run: pip install 'pytest>=8,<10'
+      - run: python -m pytest -q .github/test_neutrality_scan.py .github/test_leak_lint.py
+
   neutrality:
     runs-on: ubuntu-latest
     steps:
@@ -125,24 +139,17 @@ jobs:
         env:
           NEUTRALITY_TERMS: ${{ secrets.NEUTRALITY_TERMS }}
           SCAN_ROOT: ${{ github.event_name == 'pull_request' && 'pr' || '.' }}
-          # Print the matched term ONLY when the run is trusted — i.e. not a
-          # pull_request_target run from a fork. The scanner redacts by default;
-          # this is the sole opt-in. On an untrusted run the log still carries
-          # file:line and a per-line count, which locates every hit without
-          # naming it, and a maintainer can re-run on `main` or via
-          # workflow_dispatch to see which term fired.
-          #
-          # Without this, pull_request_target would let any stranger recover the
-          # reserved list one term at a time: open a fork PR carrying a wordlist,
-          # read the terms back out of the public log. That is a worse outcome
-          # than the fork-PR red this workflow exists to fix. Actions' log
-          # masking does not cover it — it masks the whole NEUTRALITY_TERMS JSON,
-          # not the individual terms the scanner parses out and re-emits.
+          # Never print a match in CI: this log is public. The scanner prints one
+          # constant verdict (no term, file, line or count) and refuses the opt-in
+          # under GitHub Actions. To find a match, run it locally with
+          # NEUTRALITY_REVEAL=1 and the term list.
           NEUTRALITY_REVEAL: "false"
         # The scanner enumerates via `git ls-files` with cwd=ROOT, so a separate
         # checkout directory works unmodified. Only base's copy of the script is
         # ever invoked.
-        run: python .github/neutrality_scan.py "$SCAN_ROOT"
+        run: >-
+          python .github/neutrality_scan.py "$SCAN_ROOT"
+          --page-dir docs-site/content --page-dir docs-site/app --page-dir docs-site/components
 
       # The docs pages pulled from other repositories at build time (docs-site/docs-sources.json) are
       # not in this repository, so the scan above never sees them. The BASE branch's pull script
