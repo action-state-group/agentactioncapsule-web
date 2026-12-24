@@ -54,7 +54,7 @@ from pathlib import Path
 
 SCAN_SUFFIXES = (
     ".html", ".py", ".go", ".md", ".rst", ".txt", ".xml", ".toml", ".cfg",
-    ".yml", ".yaml", ".json", ".mdx", ".tsx",
+    ".yml", ".yaml", ".json", ".mdx", ".tsx", ".js", ".svg",
 )
 
 # The site's page text: what --page-dir requires the scan to have read.

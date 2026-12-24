@@ -82,7 +82,10 @@ PAGE_FILES = {
 PAGE_ARGS = tuple(a for d in PAGE_DIRS for a in ("--page-dir", d))
 
 
-@pytest.mark.parametrize("name", ["docs-site/content/page.mdx", "docs-site/components/part.tsx"])
+@pytest.mark.parametrize("name", [
+    "docs-site/content/page.mdx", "docs-site/components/part.tsx",
+    "docs-site/content/_meta.js", "figures/card.svg",
+])
 def test_a_term_in_a_page_file_fails_then_passes(tmp_path, name):
     repo = _repo(tmp_path, {**PAGE_FILES, name: f"// {TERM}\n"})
     assert _run(repo, *PAGE_ARGS).returncode == 1
@@ -92,7 +95,8 @@ def test_a_term_in_a_page_file_fails_then_passes(tmp_path, name):
 
 
 @pytest.mark.parametrize("folder", PAGE_DIRS)
-@pytest.mark.parametrize("instead", [None, ("blank.mdx", " \n\n"), ("data.json", '{"a": 1}\n')])
+@pytest.mark.parametrize("instead", [None, ("blank.mdx", " \n\n"), ("data.json", '{"a": 1}\n'),
+                                     ("_meta.js", "export default {}\n"), ("card.svg", "<svg/>\n")])
 def test_a_page_folder_with_no_page_text_fails_closed(tmp_path, folder, instead):
     files = {k: v for k, v in PAGE_FILES.items() if not k.startswith(folder + "/")}
     if instead:
