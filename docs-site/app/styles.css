@@ -573,6 +573,11 @@ li.run code {
   font-size: 0.9em;
   overflow-wrap: anywhere;
 }
+/* The 44 px tap-target rule for links in a list item (article main li a, at narrow widths) centres a link's
+   text; a draft name or record label that wraps inside a run card reads left-aligned like the other values. */
+li.run dd a {
+  text-align: left;
+}
 .run-disc {
   margin: 8px 0 0;
   font-size: 12.5px;
