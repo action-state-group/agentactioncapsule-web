@@ -22,9 +22,16 @@ Secret schema (JSON):
                   phrase on the same line — not every occurrence of the token on
                   the line (two-occurrence fix: track spans, not just presence).
 
+Output redaction: a failing run prints one constant verdict -- no term, path,
+line or count -- unless ``NEUTRALITY_REVEAL`` is truthy (``1``, ``true``,
+``yes``, ``on``). The repository and its Actions logs are public, so CI never
+opts in, and under GitHub Actions (``GITHUB_ACTIONS=true``) the opt-in is
+refused. For the detail behind a red run, run the scanner locally with
+``NEUTRALITY_REVEAL=1`` and the term list in ``NEUTRALITY_TERMS``.
+
 Usage: python .github/neutrality_scan.py [ROOT=.]
        python .github/neutrality_scan.py --self-test
-Exit 0 = clean; 1 = reserved vocabulary found (prints file:line); 2 = misconfig.
+Exit 0 = clean; 1 = reserved vocabulary found; 2 = misconfig.
 """
 from __future__ import annotations
 
@@ -42,6 +49,20 @@ SCAN_SUFFIXES = (
 
 # Well-known extensionless text files that must also be scanned.
 SCAN_NAMES = frozenset({"NOTICE", "COPYING", "README"})
+
+VERDICT = (
+    "neutrality: content check failed. Details are withheld on this run; a maintainer "
+    "can run the scanner locally with NEUTRALITY_REVEAL=1 to find the match."
+)
+
+
+def _reveal_matches() -> bool:
+    """Whether matches may be printed. Redaction is the default, and this is the
+    whole output boundary: a term, or the file and line holding it, in a public
+    log republishes the list this gate keeps out of the repository."""
+    if os.environ.get("GITHUB_ACTIONS", "").strip().lower() == "true":
+        return False
+    return os.environ.get("NEUTRALITY_REVEAL", "").strip().lower() in ("1", "true", "yes", "on")
 
 
 def _load_config() -> tuple[re.Pattern[str], tuple[str, ...]]:
@@ -188,6 +209,9 @@ def main(argv: list[str] | None = None) -> int:
     pattern, allow = _load_config()
     offenders = scan(root, pattern, allow)
     if offenders:
+        if not _reveal_matches():
+            print(VERDICT)
+            return 1
         print(f"NEUTRALITY VIOLATION: reserved vocabulary present ({len(offenders)} hit(s)):")
         for o in offenders:
             print(f"  {o}")
