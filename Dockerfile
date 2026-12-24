@@ -23,7 +23,7 @@ COPY tools/stamp_capsulectl.mjs /src/tools/
 RUN CAPSULE_EVIDENCE=${CAPSULE_EVIDENCE} node /src/tools/stamp_capsulectl.mjs /src/index.html /src/docs/verify-a-capsule.html
 RUN npm run build && node scripts/check-site.mjs --no-git
 
-FROM nginx:alpine
+FROM nginx:alpine AS served
 COPY nginx.conf /etc/nginx/conf.d/default.conf
 COPY index.html how-it-works.html why.html attacks.html specs.html nist-agent-identity.html ip.html 404.html robots.txt /usr/share/nginx/html/
 # the home page again, with the capsulectl release the build stamped into it
@@ -55,3 +55,15 @@ COPY acp/ /usr/share/nginx/html/acp/
 COPY figures/ /usr/share/nginx/html/figures/
 RUN chmod -R a+rX /usr/share/nginx/html
 EXPOSE 8080
+
+# The Google tag, in one place: stamped into every served HTML page of the tree above, then checked
+# (tools/google_tag.mjs, which also holds the short list of pages kept untagged, each with its reason).
+FROM node:22-bookworm-slim AS tagged
+COPY --from=served /usr/share/nginx/html/ /site/
+COPY tools/google_tag.mjs /tools/
+RUN node /tools/google_tag.mjs stamp /site && node /tools/google_tag.mjs check /site
+
+# The served image again, with the tagged pages over its web root: everything else it holds is kept.
+FROM served
+COPY --from=tagged /site/ /usr/share/nginx/html/
+RUN chmod -R a+rX /usr/share/nginx/html

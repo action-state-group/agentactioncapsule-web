@@ -477,6 +477,7 @@ FOOTER = f"""<footer>
           <h2>Project</h2>
           <a href="/docs/governance.html">Governance</a>
           <a href="{IP_URL}">Patent posture</a>
+          <a href="/docs/privacy.html">Privacy</a>
           <a href="{PROPOSAL_URL}">AAIF proposal #80 &#x2197;</a>
           <a href="/talks/lf-aaif-scitt-aac-cll-cpb-2026-09-02.pdf">Talk slides (Sep 2026) &#x2197;</a>
         </div>
