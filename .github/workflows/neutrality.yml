@@ -159,15 +159,48 @@ jobs:
         if: hashFiles('docs-site/scripts/pull-sources.mjs') != ''
         env:
           SCAN_ROOT: ${{ github.event_name == 'pull_request' && 'pr' || '.' }}
-        # A manifest may pull no pages (2026-12-08: the drafts, spec and notes mounts were retired), and the
-        # base branch's script then never creates --out. mkdir -p and --allow-empty let an empty pull commit, so
-        # the scan below still runs, over whatever was pulled; the scan itself is unchanged.
+        # What is scanned is every pulled page plus the text of /docs/conformance: the pull writes that page's
+        # tables and vector excerpts to docs-site/.sources/conformance.json, and every string in it (keys too) is
+        # written out as lines of pulled/conformance/conformance.txt. Fail-closed: a pull that leaves no
+        # conformance data, no vector set or case, or fewer excerpts than the manifest names fails here, and an
+        # empty folder fails the commit, so the scan never passes on nothing. mkdir -p is only for a pull of no
+        # pages (the base branch's script may not create --out then).
         run: |
+          rm -f docs-site/.sources/conformance.json
           mkdir -p "$RUNNER_TEMP/pulled"
           node docs-site/scripts/pull-sources.mjs --manifest "$SCAN_ROOT/docs-site/docs-sources.json" --out "$RUNNER_TEMP/pulled"
+          python3 - "$SCAN_ROOT/docs-site/docs-sources.json" "$RUNNER_TEMP/pulled/conformance" <<'PY'
+          import json, pathlib, sys
+          manifest = json.loads(pathlib.Path(sys.argv[1]).read_text(encoding="utf-8"))
+          want = sum(len(s["vectorIndex"].get("samples", [])) for s in manifest["sources"] if s.get("vectorIndex"))
+          src = pathlib.Path("docs-site/.sources/conformance.json")
+          if not src.is_file():
+              sys.exit("conformance scan: the pull wrote no docs-site/.sources/conformance.json")
+          data = json.loads(src.read_text(encoding="utf-8"))
+          lines = []
+          def walk(v):
+              if isinstance(v, str):
+                  lines.extend(v.splitlines() or [v])
+              elif isinstance(v, dict):
+                  for k, x in v.items():
+                      lines.append(k)
+                      walk(x)
+              elif isinstance(v, list):
+                  for x in v:
+                      walk(x)
+          walk(data)
+          total = data.get("total") or {}
+          samples = [x for x in data.get("samples") or [] if x.get("text")]
+          if not (total.get("sets") and total.get("cases") and data.get("sets")) or len(samples) < want:
+              sys.exit(f"conformance scan: no vector sets, no cases, or {len(samples)} of {want} excerpts")
+          out = pathlib.Path(sys.argv[2])
+          out.mkdir(parents=True, exist_ok=True)
+          (out / "conformance.txt").write_text("\n".join(lines) + "\n", encoding="utf-8")
+          print(f"conformance scan: {total['sets']} sets, {total['cases']} cases, {len(samples)} excerpt(s), {len(lines)} lines")
+          PY
           git -C "$RUNNER_TEMP/pulled" init -q
           git -C "$RUNNER_TEMP/pulled" add -A
-          git -C "$RUNNER_TEMP/pulled" -c user.name=ci -c user.email=ci@invalid commit -q --allow-empty -m pulled
+          git -C "$RUNNER_TEMP/pulled" -c user.name=ci -c user.email=ci@invalid commit -q -m pulled
 
       - name: Reserved-vocabulary scan of the pulled docs pages (term list from secret)
         if: hashFiles('docs-site/scripts/pull-sources.mjs') != ''
