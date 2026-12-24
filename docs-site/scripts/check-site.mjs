@@ -276,13 +276,21 @@ RUNS.forEach((r, n) => {
     const html = readFileSync(page, "utf8");
     // React's text escaping, as in check 9
     const esc = (t) => t.replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;").replace(/"/g, "&quot;").replace(/'/g, "&#x27;");
-    const lists = [...html.matchAll(/<ul class="runs">([\s\S]*?)<\/ul>/g)];
+    const lists = [...html.matchAll(/<ul class="runs" role="list">([\s\S]*?)<\/ul>/g)];
     const counts = lists.map((m) => (m[1].match(/<li class="run">/g) || []).length);
     if (counts.join() !== String(RUNS.length)) fail("runs", `the page shows run list(s) ${JSON.stringify(counts)}, the data one list of ${RUNS.length}`);
     const iInd = html.indexOf('id="independent"');
-    if (!(iInd >= 0 && lists.length === 1 && lists[0].index > iInd)) fail("runs", "the run list must sit under the Independent implementations heading");
-    const shown = lists.map((m) => m[1]).join("");
-    for (const r of RUNS) if (text(r.statement) && !shown.includes(`<p class="run-statement">${esc(r.statement)}</p>`)) fail("runs", `run ${JSON.stringify(r.implementer)}: its statement is not on the page byte for byte`);
+    // the list sits in the #independent section: after its heading and before the next h2/h3
+    const next = iInd >= 0 ? html.slice(iInd).search(/<h[23][\s>]/) : -1;
+    const end = next >= 0 ? iInd + next : html.length;
+    if (!(iInd >= 0 && lists.length === 1 && lists[0].index > iInd && lists[0].index < end)) fail("runs", "the run list must sit in the Independent implementations section, before the next heading");
+    // card n shows run n's implementer and run n's statement, so two statements swapped between cards fail
+    const cards = lists.length ? lists[0][1].split('<li class="run">').slice(1) : [];
+    RUNS.forEach((r, n) => {
+      const c = cards[n] || "";
+      if (text(r.implementer) && !c.includes(`<p class="run-who">${esc(r.implementer)}</p>`)) fail("runs", `card ${n}: does not show the implementer ${JSON.stringify(r.implementer)}`);
+      if (text(r.statement) && !c.includes(`<p class="run-statement">${esc(r.statement)}</p>`)) fail("runs", `card ${n} (${JSON.stringify(r.implementer)}): its statement is not on its card byte for byte`);
+    });
   }
 }
 

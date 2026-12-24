@@ -273,9 +273,9 @@ function links(ls: Link[]) {
 
 export function Runs() {
   return (
-    <ul className="runs">
-      {RUNS.map((r) => (
-        <li key={r.implementer} className="run">
+    <ul className="runs" role="list">
+      {RUNS.map((r, i) => (
+        <li key={`${r.implementer}-${i}`} className="run">
           <p className="run-who">{r.implementer}</p>
           <p className="run-statement">{r.statement}</p>
           <dl>
