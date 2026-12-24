@@ -521,6 +521,63 @@ pre.vsample {
   font-size: 12.5px;
   line-height: 1.5;
 }
+/* Vector runs by other parties (/docs/implementations#runs): one card per run, the implementer's approved
+   statement, then a label column and a value column, so a full commit SHA wraps at 393 px instead of widening
+   the page. */
+ul.runs {
+  list-style: none;
+  padding: 0;
+  margin: 6px 0 24px;
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: 12px;
+}
+li.run {
+  min-width: 0;
+  overflow-wrap: anywhere;
+  margin: 0;
+  padding: 12px 14px;
+  border: 1px solid var(--line);
+  border-radius: 10px;
+  font-size: 13.5px;
+}
+.run-who {
+  margin: 0 0 8px;
+  font-weight: 600;
+}
+.run-statement {
+  margin: 0 0 10px;
+  line-height: 1.6;
+}
+li.run dl {
+  display: grid;
+  grid-template-columns: 5.5rem minmax(0, 1fr);
+  gap: 4px 12px;
+  margin: 0;
+}
+li.run dt {
+  font-family: var(--mono);
+  font-size: 11px;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+  color: var(--muted);
+  padding-top: 2px;
+}
+li.run dd {
+  margin: 0;
+  color: var(--muted);
+  overflow-wrap: anywhere;
+}
+li.run code {
+  font-family: var(--mono);
+  font-size: 0.9em;
+  overflow-wrap: anywhere;
+}
+.run-disc {
+  margin: 8px 0 0;
+  font-size: 12.5px;
+  color: var(--muted);
+}
 .impl-note,
 .impl-run {
   display: block;

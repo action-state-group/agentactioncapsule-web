@@ -23,6 +23,10 @@
 //                 public source ("source": "none") has a name and a vector_run whose output is that
 //                 link; a vector_run names sets of the pulled index, a tag or full SHA, a draft
 //                 revision and an https output
+//  11. runs       every data/specifications.json run has an implementer, its approved statement, drafts with
+//                 their revisions, https vector and record links, and commits with full SHAs;
+//                 /docs/implementations shows one list under the Independent implementations heading, with
+//                 one entry per run, each statement byte for byte as the data holds it
 //
 // --no-git skips the two checks that read the git index (no-copy, committed outputs): the image
 // build has no .git; CI runs them in full.
@@ -251,6 +255,37 @@ for (const i of SPECS.implementations || []) {
   for (const x of r.sets || []) if (!setPaths.has(x)) fail("listing", `${where}: vector_run names ${x}, not a set of the pulled index`);
 }
 
+// 11. runs: other parties' published vector runs, each in the implementer's approved words
+const RUNS = SPECS.runs || [];
+const httpsLinks = (ls) => Array.isArray(ls) && ls.length > 0 && ls.every((l) => Array.isArray(l) && typeof l[0] === "string" && l[0].trim() && HTTPS.test(l[1] || ""));
+const text = (t) => typeof t === "string" && t.trim().length > 0;
+RUNS.forEach((r, n) => {
+  const where = `run ${n} (${JSON.stringify(r.implementer)})`;
+  if (!text(r.implementer)) fail("runs", `${where}: no implementer`);
+  if (!text(r.statement)) fail("runs", `${where}: no statement`);
+  if (r.disclosure !== undefined && !text(r.disclosure)) fail("runs", `${where}: an empty disclosure`);
+  if (!Array.isArray(r.drafts) || !r.drafts.length || !r.drafts.every((d) => /^draft-[a-z0-9-]+-\d\d$/.test(d))) fail("runs", `${where}: drafts must each be a draft name with its revision`);
+  if (!httpsLinks(r.vectors)) fail("runs", `${where}: vectors must be labelled https links`);
+  if (!Array.isArray(r.commits) || !r.commits.length || !r.commits.every((c) => /^[A-Za-z0-9_.-]+\/[A-Za-z0-9_.-]+$/.test(c?.repo || "") && /^[0-9a-f]{40}$/.test(c?.sha || ""))) fail("runs", `${where}: commits need repo owner/name and a full 40-character SHA`);
+  if (!httpsLinks(r.record)) fail("runs", `${where}: record must be labelled https links to the public run record`);
+});
+{
+  const page = join(OUT, "implementations.html");
+  if (!existsSync(page)) fail("runs", "implementations.html is not in the build");
+  else {
+    const html = readFileSync(page, "utf8");
+    // React's text escaping, as in check 9
+    const esc = (t) => t.replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;").replace(/"/g, "&quot;").replace(/'/g, "&#x27;");
+    const lists = [...html.matchAll(/<ul class="runs">([\s\S]*?)<\/ul>/g)];
+    const counts = lists.map((m) => (m[1].match(/<li class="run">/g) || []).length);
+    if (counts.join() !== String(RUNS.length)) fail("runs", `the page shows run list(s) ${JSON.stringify(counts)}, the data one list of ${RUNS.length}`);
+    const iInd = html.indexOf('id="independent"');
+    if (!(iInd >= 0 && lists.length === 1 && lists[0].index > iInd)) fail("runs", "the run list must sit under the Independent implementations heading");
+    const shown = lists.map((m) => m[1]).join("");
+    for (const r of RUNS) if (text(r.statement) && !shown.includes(`<p class="run-statement">${esc(r.statement)}</p>`)) fail("runs", `run ${JSON.stringify(r.implementer)}: its statement is not on the page byte for byte`);
+  }
+}
+
 if (failures.length) {
   console.error(`check-site: ${failures.length} failure(s)\n  ` + failures.join("\n  "));
   process.exit(1);
@@ -258,5 +293,5 @@ if (failures.length) {
 console.log(
   `check-site: ok${NO_GIT ? " (--no-git: no-copy and committed-output checks skipped)" : ""} — ${MANIFEST.sources.length} source(s) at full SHAs; ${sourceLines} source and rendered lines, none in the committed tree; ` +
     `${PROV.pages.length} pulled page(s) built; ${pages.length} page(s) and ${sitePages.length} site page(s) with twins, all in llms.txt; Pagefind index present; passthrough intact; sitemap lists all ${smCount} URLs; ${(SITE.fragments || []).length} shared fragment(s) in step, the banner on ${everyPageCount} built HTML file(s) and every page outside the build; ` +
-    `conformance page: ${conf ? `${conf.sets.length} sets, ${conf.samples.length} excerpts byte for byte` : "none"}; ${(SPECS.implementations || []).length} implementation row(s), ${runs} with a vector run`,
+    `conformance page: ${conf ? `${conf.sets.length} sets, ${conf.samples.length} excerpts byte for byte` : "none"}; ${(SPECS.implementations || []).length} implementation row(s), ${runs} with a vector run; ${RUNS.length} published run(s), each statement byte for byte`,
 );
