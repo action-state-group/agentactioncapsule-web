@@ -80,6 +80,7 @@ SCAN_SUFFIXES = (
     ".md", ".rst", ".txt", ".xml",
     ".toml", ".cfg", ".yml", ".yaml", ".json",
     ".html", ".sh", ".mdx", ".tsx", ".svg",
+    ".css", ".conf",
 )
 
 #: A site's page text: what --page-dir requires the scan to have read.
