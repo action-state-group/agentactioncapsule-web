@@ -13,12 +13,18 @@ Your agent issues a refund or calls a paid API. Later someone outside your team 
 
 An [Agent Action Capsule](/docs/glossary#agent-action-capsule), or capsule, is a signed JSON record of one action an agent took, tried or refused, sealed at the time of the action. Sealed means the record's identifier is computed from its content and then signed. A trimmed one is below. [Record](/docs/guide/record) has it whole.
 
+<div className="wrapcode">
+
 ```json
 {"capsule_id": "79ff30e158cc6e6b222e07371aa946b8a1e6cf0ebd5fadd2c10e9313144628f3",
  "operator": "quillmere-support",
  "effect": {"status": "dispatched", "type": "issue_refund"},
  "signature": "d284584da303782361..."}
 ```
+
+</div>
+
+Adoption starts with one call at each action that matters and a log file on your disk: no service, no network, nobody else's cooperation. [What it costs](#what-it-costs) lists every step.
 
 ## What you get that logs do not
 
@@ -31,7 +37,7 @@ A capsule does not show that it is true, who holds its key, or that every action
 
 ## What it costs
 
-Adoption comes in steps, and the first needs nobody's cooperation.
+Adoption comes in steps.
 
 <div className="tw"><table className="t wrap" id="guide-cost">
 <thead><tr><th>Step</th><th>Code you write</th><th>What you then operate</th></tr></thead>
@@ -81,7 +87,7 @@ An adapter declaration says, for one protocol's objects, what a verifier can and
 
 ## What was run for this guide
 
-The commands and outputs in this guide come from runs on one machine, on 25 December 2026.
+The commands and outputs in this guide come from runs on one machine, on 25 December 2026. The Python library was `capsule-evidence` 0.25.0.
 
 - **Run:** recording, offline verification, a one-record Evidence Bundle, checkpoints with a local witness only, and the ask over HTTP with an envelope, a signed refusal and a recorded absence.
 - **Specified in the posted drafts and not run:** the manifest, the A2A and MCP bindings, the `exchange` subject and the two-way ask, derivations and the history card, retention commitments and per-field selective disclosure.

@@ -98,6 +98,8 @@ cat quillmere/second.reply.json
 
 The refusal from the run, laid out here with the signature cut short:
 
+<div className="wrapcode">
+
 ```json
 {"issued_at":"2026-12-25T09:41:17Z",
  "key_id":"00dbab6327efb1b3a4cd2eab045ef856585eb576004c72fbd36307e1ad9b518f",
@@ -105,6 +107,8 @@ The refusal from the run, laid out here with the signature cut short:
  "request_digest":"03d051773a9fb6b657765e1fa918beac5a5be167e42747fb3197969958137f1c",
  "sig":"485576de02ca8074..."}
 ```
+
+</div>
 
 Your key id, digest and time differ.
 
@@ -121,12 +125,10 @@ org quillmere capsulectl --profile quillmere request \
   --absent-until "$(date -u +%Y-%m-%dT%H:%M:%SZ)"
 ```
 
-The ask prints `"status":"pending"`, and the last command prints `"outcome":"recorded_absence"`. No outside witness was used, so nothing here shows when a record was made. To clean up, delete the directory you started in.
+The ask prints `"status":"pending"` and then `capsulectl: verification incomplete`. That is expected: nothing arrived, so nothing was verified. The last command prints `"outcome":"recorded_absence"`. No outside witness was used, so nothing here shows when a record was made. To clean up, delete the directory you started in.
 
 ## What the sample leaves out
 
 The sample server is 77 lines of Python around one command, `capsulectl respond`. It serves no manifest, and it does not send the `Cache-Control: no-store` header that the posted draft requires on every reply. [Ask and answer](/docs/guide/ask#what-each-side-builds) says what a responder builds.
 
-## Next
-
-[Limits](/docs/guide/limits): what a verified answer does not show.
+<div className="callout">Next: <a className="ln" href="/docs/guide/limits">Limits</a>, what a verified answer does not show.</div>

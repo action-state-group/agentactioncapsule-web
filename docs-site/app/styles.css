@@ -689,6 +689,16 @@ li.run dd a {
   }
 }
 
+/* Output a page then explains line by line (the Adopter guide): long lines wrap, so no part of them
+   sits behind a sideways scroll. The bytes, and what the copy button copies, are unchanged. */
+.wrapcode {
+  margin-top: 1.25em;
+}
+.wrapcode pre code,
+.wrapcode pre code span {
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
+}
 /* A code line that runs past the edge shows a shadow at the right edge until it is scrolled to the end: the white
    cover moves with the text (local), the shadow stays put (scroll). Light theme, whose code background is white. */
 html:not(.dark) .nextra-code > pre {

@@ -11,17 +11,21 @@ import { FigAsk } from "../../components/guide-figures";
 
 Asking another party for its records has had no standard shape. Silence, an error and a stale cache look the same, and the asker has nothing to show for having asked.
 
-The evidence request draft standardizes the exchange, not the evidence. The requester asks. The responder holds records and answers. The draft defines the request, the reply and an HTTP API, and no new wire protocol. [How it works](/how-it-works#ask) has the short version, and [Specifications](/docs/specifications) links the draft.
+The evidence request draft standardizes the exchange, not the evidence. The requester asks. The responder holds records and answers. The draft defines the request, the reply and an HTTP API, and no new wire protocol. [How it works](/how-it-works#ask) has the short version. The draft is [draft-mih-agent-evidence-request](https://datatracker.ietf.org/doc/draft-mih-agent-evidence-request/) on the IETF Datatracker, and it has the member names this page leaves out. [Specifications](/docs/specifications) lists its current revision.
 
 ## The request
 
 A request is a small JSON map. These are the bytes one ask in [Your first request](/docs/guide/first-request) sent, one line wrapped here.
+
+<div className="wrapcode">
 
 ```json
 {"coverage":{"min_freshness":1},"nonce":"3228e7a7f598a62202f226276ac1eb84",
 "profile":"evidence-interop/0",
 "subject":{"record":"5617d3d63111c7f9b22077277ea87938907778c05c97012a4586505f491fb7da"}}
 ```
+
+</div>
 
 <div className="tw"><table className="t wrap" id="guide-request">
 <thead><tr><th>Field</th><th>Meaning</th></tr></thead>
@@ -53,7 +57,7 @@ The manifest and the A2A and MCP bindings are from the posted draft. They were n
 2. **A signed refusal.** An answer, not an error. It names the request by digest, gives exactly one reason from a fixed list, carries its time of issue, and is signed.
 3. **A recorded absence.** No reply arrives in the requester's waiting window. Nobody sends an absence. The requester records it: the digest of its request, the route it tried, and the window.
 
-Until the window closes the request is pending, a state and not an outcome. The ten refusal reasons are `not_authorized`, `no_such_subject`, `coverage_unsatisfiable`, `derivation_unsupported`, `policy_declined`, `deadline_unmet`, `request_malformed`, `retention_expired`, `capacity_exceeded` and `request_unauthenticated`.
+Until the window closes the request is pending, a state and not an outcome. The ten refusal reasons are `not_authorized`, `no_such_subject`, `coverage_unsatisfiable`, `derivation_unsupported`, `policy_declined`, `deadline_unmet`, `request_malformed`, `retention_expired`, `capacity_exceeded` and `request_unauthenticated`. [Your first request](/docs/guide/first-request#5-get-a-signed-refusal) shows a refusal from a run.
 
 No outcome may be turned into another. Nobody, an intermediary included, may make a refusal out of a timeout or an HTTP error, and a signed refusal is not written down as silence. A reply that fails verification is recorded as a reply that failed, not as a fourth outcome. A refusal is the responder's signed act. An absence is only the requester's attempt: a network fault and an ignored request leave the same absence, so it says nothing about intent.
 
@@ -106,6 +110,4 @@ capsulectl --profile NAME respond --request BODY_FILE --request-head HEAD_FILE \
 
 It never makes evidence available. It makes loss visible and, under a retention commitment, attributable. A verified answer shows that the artifact matches a checkpoint, not that the responder's log is complete.
 
-## Next
-
-[Three use cases](/docs/guide/use-cases) shows who asks whom, and [Your first request](/docs/guide/first-request) runs an ask on one machine.
+<div className="callout">Next: <a className="ln" href="/docs/guide/use-cases">Three use cases</a> shows who asks whom, and <a className="ln" href="/docs/guide/first-request">Your first request</a> runs an ask on one machine.</div>

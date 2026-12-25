@@ -1,13 +1,13 @@
 ---
 title: "Adopter guide: three use cases"
-description: "What to build for an auditor, for another agent, and inside a closed ecosystem: one diagram and a build list each, with what a reader can and cannot conclude from a check."
+description: "What to build for an auditor, for another agent, and inside a closed ecosystem: one diagram each and one table of what to build, with what a reader can and cannot conclude from a check."
 ---
 
 import { FigAuditor, FigAgents, FigEcosystem } from "../../components/guide-figures";
 
 # Three use cases
 
-<p className="lede">An auditor, another agent, and one platform that runs every agent. Each has one diagram, a build list, and a plain statement of what a reader may conclude.</p>
+<p className="lede">An auditor, another agent, and one platform that runs every agent. One table says what to build for each. Each has one diagram and a plain statement of what a reader may conclude.</p>
 
 ## What you build
 
@@ -49,6 +49,8 @@ Quillmere runs a support agent that issues refunds. An auditor wants the records
 
 Quillmere exports a bundle for the records in scope: one record, one `decision_id`, a time window or the whole log. It sends its public key by a separate channel. A bundle needs a checkpoint, and the library cuts one only after a witness is named. Before that, `bundle` stops and says the log has no checkpoint. This is the output for a one-record bundle from a log with one record, after the local witness step described in [Record](/docs/guide/record#the-log-the-checkpoint-and-the-witness), with detail lines removed. `$ID` is the record's `capsule_id`.
 
+<div className="wrapcode">
+
 ```console
 $ capsule-evidence bundle ./capsule-ledger --record $ID -o bundle.json
 $ capsule-evidence verify --bundle bundle.json --public-key-file capsule-ledger.signing_key.pub.pem
@@ -61,6 +63,8 @@ $ capsule-evidence verify --bundle bundle.json --public-key-file capsule-ledger.
   NOT SHOWN  No witness receipt is checked: the file carries none, or no key is known for its witness.
 INCOMPLETE
 ```
+
+</div>
 
 The verdict is `INCOMPLETE`, and the output names why: Quillmere chose which records to include, and the verifier had no key for the witness. The signature line carries a dash, not `PASS`, because a supplied key does not show who signed. With the operator's name changed in the file, the same command prints `FAIL  At least one record does not match its own id` and `INVALID`.
 
@@ -96,6 +100,4 @@ A reader may not count two agents of one operator that "confirm" each other as i
 
 A record may later have to leave, for a dispute, a regulator or a partner. The figure lists what changes then and what does not: what entered a record cannot be removed. This case is reasoning from the drafts and the tools, not a description of a deployment.
 
-## Next
-
-[Your first request](/docs/guide/first-request) runs use case (b) one way. [Limits](/docs/guide/limits) says what none of this shows.
+<div className="callout">Next: <a className="ln" href="/docs/guide/first-request">Your first request</a> runs use case (b) one way. <a className="ln" href="/docs/guide/limits">Limits</a> says what none of this shows.</div>

@@ -87,7 +87,7 @@ A log of successes cannot show that its gates ever fired, so a capsule is writte
 
 ## The calls
 
-One refund, sent and then confirmed, and one refund that a rule stopped. This ran as shown.
+One refund, sent and then confirmed, and one refund that a rule stopped. This ran as shown, on `capsule-evidence` 0.25.0.
 
 ```python
 from capsule_evidence import seal
@@ -135,7 +135,9 @@ The log is append-only. The Python tool calls it a [ledger](/docs/glossary#ledge
 
 A [receipt](/docs/glossary#receipt) shows that a checkpoint, and so the records under it in their order, existed by the receipt's time. Until then a record is self-attested, and a reader should weigh it as its author's word.
 
-A witness needs two settings: its address, in `CAPSULE_WITNESS_URL`, and a `witnesses.json` file that holds its public key, named in `CAPSULE_WITNESS_DIRECTORY`. The [quickstart](/docs/quickstart) shows where the address goes, and the [witness directory](/docs/witnesses) lists witnesses you can name.
+A witness needs two settings: its address, in `CAPSULE_WITNESS_URL`, and a `witnesses.json` file that holds its public key, named in `CAPSULE_WITNESS_DIRECTORY`. The address alone is not enough: the library's [README](https://github.com/action-state-group/capsule-evidence/blob/3701084bcce719e0d4fed2eac449727e1c95d61e/README.md#L220) says a witness with no key in that file receives nothing. The recording repository ships a [`witnesses.json`](https://github.com/action-state-group/capsule-evidence/blob/3701084bcce719e0d4fed2eac449727e1c95d61e/witnesses.json) that lists a public witness. The [quickstart](/docs/quickstart) shows where the address goes, and the [witness directory](/docs/witnesses) lists witnesses you can name.
+
+The library cuts a checkpoint about once per 100 records, and only after a witness is named. On a shorter log, `push()`, imported from `capsule_evidence`, forces one now.
 
 No outside witness was contacted for this guide, so the step against the public witness was not run. What was run is the same step against the open-source witness, `capsule-anchor` 0.4.0, on the same machine, with a hand-written `witnesses.json`. The witness logged the request, and the verifier's last line became:
 
@@ -148,6 +150,4 @@ whoever can delete records can delete a checkpoint too.
 
 That line reports the checkpoint, not the receipt. `capsule-evidence status` counts verified receipts, but it refused the local witness because its address was not `https`. A witness on your own machine is not independent of you.
 
-## Next
-
-[Ask and answer](/docs/guide/ask): how another party asks for these records, and what your endpoint does when it is asked.
+<div className="callout">Next: <a className="ln" href="/docs/guide/ask">Ask and answer</a>, how another party asks for these records, and what your endpoint does when it is asked.</div>
