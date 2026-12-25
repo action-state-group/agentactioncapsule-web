@@ -37,7 +37,7 @@ A request is a small JSON map. These are the bytes one ask in [Your first reques
 </tbody>
 </table></div>
 
-`profile` is not a request member that the posted draft defines. `capsulectl` adds it to name its own profile, and a responder ignores fields it does not know. The draft does list `profile` as an optional member of the reply, in [the table below](#how-the-asker-verifies-offline). Only the `record` form was run for this guide. The `exchange` form is from the posted draft and was not run.
+`profile` is not a request member that the posted draft defines. `capsulectl` adds it to name its own profile, and a responder ignores fields it does not know. Only the `record` form was run for this guide. The `exchange` form is from the posted draft and was not run.
 
 Subjects are digests, positions and opaque identifiers, never display names. A subject that does not resolve exactly is refused. A reply names the request by the SHA-256 of the request bytes as received, so the requester keeps the exact bytes it sent.
 
@@ -94,6 +94,8 @@ The envelope is one map. These are its members in the posted draft (revision -04
 
 The artifact and the proofs are outside the signature and still bound by it: the signed members hold the digest of each. A reply that carries `artifact_digest` is an envelope, and one that carries `reason` is a refusal.
 
+The signing input is one JSON object made of the signed members that are present, serialized with JCS (RFC 8785), as UTF-8 bytes. `sig` is an Ed25519 signature over those bytes, written as 128 hexadecimal characters. A digest is SHA-256 as 64 hexadecimal characters. In JSON, a bytes member is base64url without padding (Sections 5.1 and 5.3).
+
 The requester checks an envelope in this order, with no further round trip.
 
 1. Every required member is present.
@@ -103,7 +105,7 @@ The requester checks an envelope in this order, with no further round trip.
 5. The subject is the one it asked for, and the checkpoint is the pinned one or is fresh enough.
 6. The proofs tie the artifact to the checkpoint.
 
-A refusal is a smaller map (Section 5.6). Its signature covers three required members: `request_digest`, `reason` and `issued_at`. Two more are required and outside the signature: `key_id`, the identifier of the signing key, where an envelope has `responder`, and `sig`. `detail` is optional text for a person, also outside it. The requester checks that every required member is present, that `request_digest` is the digest of the bytes it sent, that `sig` verifies under `key_id` and that key is one it accepts for the responder, and that `reason` is exactly one token from the list.
+A refusal is a smaller map (Section 5.6). Its signature covers three required members: `request_digest`, `reason` and `issued_at`. Two more are required and outside the signature: `key_id`, the identifier of the signing key, where an envelope has `responder`, and `sig`. `detail` is optional text for a person, also outside it. The requester makes the envelope's first three checks, with `key_id` in place of `responder`, and one more: `reason` is exactly one token from the list. The signing input is built the same way.
 
 Two keys are in play: the reply verifies under the responder's key, and the checkpoint under the key of the log it comes from. The requester must hold both independently of the reply: from an earlier exchange it recorded, handed over through a channel the parties already trust, or, for a checkpoint key only, from a witness. A key read from the manifest or from a reply is self-asserted. It does not show whose key it is.
 

@@ -11,6 +11,8 @@ import { FigVerbs } from "../../components/guide-figures";
 
 Your agent issues a refund or calls a paid API. Later someone outside your team asks what it did. Your logs are your own word: they can be edited, and an outsider cannot check them.
 
+Adoption starts with one call at each action that matters and a log file on your disk: no service, no network, nobody else's cooperation. [What it costs](#what-it-costs) lists every step.
+
 Sealed means the record's identifier is computed from its content and then signed. The glossary has the [full definition](/docs/glossary#agent-action-capsule). A trimmed capsule is below. [Record](/docs/guide/record) has it whole.
 
 <div className="wrapcode">
@@ -24,8 +26,6 @@ Sealed means the record's identifier is computed from its content and then signe
 
 </div>
 
-Adoption starts with one call at each action that matters and a log file on your disk: no service, no network, nobody else's cooperation. [What it costs](#what-it-costs) lists every step.
-
 ## What you get that logs do not
 
 - A record an outsider can check offline: unchanged since sealing, signed by a given key.
@@ -36,8 +36,6 @@ Adoption starts with one call at each action that matters and a log file on your
 A capsule does not show that it is true, who holds its key, or that every action was recorded. [Limits](/docs/guide/limits) says what else it does not do.
 
 ## What it costs
-
-Adoption comes in steps.
 
 <div className="tw"><table className="t wrap" id="guide-cost">
 <thead><tr><th>Step</th><th>Code you write</th><th>What you then operate</th></tr></thead>
@@ -55,8 +53,8 @@ The time and size are one run on one laptop, not a benchmark. [Record](/docs/gui
 
 - **RECORD.** Seal a capsule at each action that matters, refusals included. See [Record](/docs/guide/record).
 - **ASK.** Ask another party for the records you need, or answer such a request. See [Ask and answer](/docs/guide/ask).
-- **VERIFY.** Check records offline, without trusting the sender. The file handed over is an Evidence Bundle, or bundle. See [what a check shows](/docs/guide/use-cases#what-a-check-shows).
-- **SHOW.** Let a person read the same records.
+- **VERIFY.** Check records offline, without trusting the sender. The file handed over is an Evidence Bundle, or bundle.
+- **SHOW.** Let a person read the same records. [What a check shows](/docs/guide/use-cases#what-a-check-shows) covers both.
 
 <FigVerbs />
 
