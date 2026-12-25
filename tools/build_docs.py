@@ -888,19 +888,35 @@ ledger: INCOMPLETE: no signed checkpoint; deletion and reordering were not check
 <p>Example output from a pinned run of <code>capsule-evidence</code> 0.23.0 on a one-record store sealed with <code>CAPSULE_WITNESS=off</code>. The ledger line reads <code>INCOMPLETE</code> because that store has no signed checkpoint yet; the record itself is <code>VALID</code>. The thumbprint is that run&rsquo;s key and differs on yours.</p>
 <p><code>capsule-evidence verify</code> recomputes every capsule's digest and chain link with the reference verifier from <code>agent-action-capsule</code> (which ships as a dependency, and whose own <code>agent-action-capsule verify</code> runs that structural check alone) <em>and</em> checks each producer signature it finds. A tampered record prints <code>INVALID</code> and the command exits 1. Neither check needs the network.</p>
 
-<h2>With the Go CLI: <code>capsulectl</code></h2>
-<p>If you would rather not run Python, <code>capsulectl</code> is a standalone Go binary (released from the capsule-evidence repository) that seals and verifies its own artifact records &mdash; it does not read the Python ledger store above, so use it end to end. The <a class="ln" href="https://github.com/action-state-group/capsule-evidence/releases">capsulectl releases</a> (tags that start with <code>capsulectl/v</code>) have binaries for Linux (amd64, arm64) and macOS (arm64), with a <code>SHA256SUMS</code> file and a Sigstore bundle. Or install it from source with Go 1.27 or later (the command below). Then create a profile that pins the producer's public key, seal a request (format in the <a class="ln" href="https://github.com/action-state-group/capsule-evidence/blob/3701084bcce719e0d4fed2eac449727e1c95d61e/capsulectl/skills/capsulectl/references/capsule-cli.md#publish">capsulectl command reference</a>), and verify:</p>
-<pre class="code"><code>go install github.com/action-state-group/capsule-evidence/capsulectl/cmd/capsulectl@v0.1.23
-capsulectl key generate --output producer.seed        <span class="c"># prints the public key</span>
+<h2 id="capsulectl">With the Go CLI: <code>capsulectl</code></h2>
+<p>If you would rather not run Python, <code>capsulectl</code> is a standalone Go binary (released from the capsule-evidence repository) that seals and verifies its own artifact records &mdash; it does not read the Python ledger store above, so use it end to end. The <a class="ln" href="https://github.com/action-state-group/capsule-evidence/releases">capsulectl releases</a> (tags that start with <code>capsulectl/v</code>) have binaries for Linux (amd64, arm64) and macOS (arm64), with a <code>SHA256SUMS</code> file and a Sigstore bundle. Or install it from source with Go 1.27 or later (the command below). Then create a profile that pins the producer's public key (the commands read it with <code>jq</code>), seal a request (format in the <a class="ln" href="https://github.com/action-state-group/capsule-evidence/blob/3701084bcce719e0d4fed2eac449727e1c95d61e/capsulectl/skills/capsulectl/references/capsule-cli.md#publish">capsulectl command reference</a>), and verify:</p>
+<pre class="code"><code>go install github.com/action-state-group/capsule-evidence/capsulectl/cmd/capsulectl@v0.1.27
+KEY=$(capsulectl key generate --output producer.seed | jq -r .public_key)   <span class="c"># keeps the public key it prints</span>
 capsulectl profile create --name local --type jsonl --jsonl-path ./capsules \\
-  --signing-key-file producer.seed --trusted-key PRODUCER_PUBLIC_KEY_HEX
-echo '{"spec_version":"capsule-seal-request/v1","capsule":{"ActionID":"demo-1","ActionType":"fyi","Operator":"example-operator","Developer":"example-developer","Timestamp":"2026-09-27T12:00:00Z"},"payload":{"case":1}}' > request.json   <span class="c"># the README's example request</span>
+  --signing-key-file producer.seed --trusted-key "$KEY"
+echo '{"spec_version":"capsule-seal-request/v1","capsule":{"ActionID":"demo-1","ActionType":"fyi","Operator":"example-operator","Developer":"example-developer","Timestamp":"2026-09-27T12:00:00Z"},"payload":{"case":1}}' > request.json   <span class="c"># an example request</span>
 capsulectl seal --profile local --request request.json --output artifact.json
 capsulectl verify --profile local --capsule artifact.json
 
 {"artifacts":{"payload":{"State":"present","Bound":true,"Verified":true}},
  "capsule_identity":"<span class="ok">passed</span>", &hellip;, "producer_signature_and_trust":"<span class="ok">passed</span>", &hellip;}</code></pre>
 <p><code>capsulectl verify</code> recomputes the capsule's identity, checks the producer signature against the key your profile pins, and checks each bound original. A changed byte, or a producer key the profile does not trust, fails the check and the command exits non-zero. No network is needed.</p>
+
+<h3 id="make-a-bundle">Make a bundle from your own records, and check it in this page</h3>
+<p>In the same shell, a second profile keeps a log (SQLite here) and a checkpoint key. It records the same request, signs a checkpoint over the log and writes an Evidence Bundle, <code>bundle.json</code>. Choose that file in <a class="ln" href="#verify-a-bundle">the verifier at the top of this page</a>, or check it on the command line:</p>
+<pre class="code"><code>CKEY=$(capsulectl key generate --output checkpoint.seed | jq -r .public_key)
+capsulectl profile create --name book --type sqlite --sqlite-path ./book.db \\
+  --namespace demo --log-id demo --operator example-operator \\
+  --trusted-key "$KEY" --signing-key-file producer.seed \\
+  --checkpoint-signing-key-file checkpoint.seed --checkpoint-trusted-key "$CKEY"
+capsulectl store init --profile book
+ID=$(capsulectl publish --profile book --request request.json | jq -r .capsule_id)
+capsulectl cll checkpoint create --profile book
+capsulectl bundle --profile book --root "$ID" --out bundle.json
+capsulectl verify --bundle bundle.json
+
+{"bundle_digest":"&hellip;", &hellip;, "verdict":"<span class="ok">VALID</span>"}</code></pre>
+<p>The commands are the ones capsulectl&rsquo;s own <a class="ln" href="https://github.com/action-state-group/capsule-evidence/blob/3701084bcce719e0d4fed2eac449727e1c95d61e/capsulectl/skills/capsulectl/scripts/run-scripted-demo.sh#L47-L60">scripted demo</a> runs (<code>bundle</code> at <a class="ln" href="https://github.com/action-state-group/capsule-evidence/blob/3701084bcce719e0d4fed2eac449727e1c95d61e/capsulectl/skills/capsulectl/scripts/run-scripted-demo.sh#L194">line 194</a>). This page reads the same bundle as <em>verified</em>. The bundle carries no originals, so the payload itself is not in it.</p>
 
 <h2>As a library</h2>
 <p>With <a class="ln" href="https://github.com/action-state-group/scitt-cose">scitt-cose</a>: <code>receipt</code> is the receipt bytes, <code>leaf</code> the hex entry it covers, and <code>log_key</code> the log's public key (PEM). The scitt-cose README builds all three end to end.</p>

@@ -7,7 +7,7 @@ import { readFileSync, mkdtempSync, mkdirSync, writeFileSync, chmodSync, existsS
 import { spawnSync } from "node:child_process";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
-import { namedVersion, newestRelease, stamp } from "../tools/stamp_capsulectl.mjs";
+import { checkFile, namedVersion, newestRelease, stamp, versionsIn } from "../tools/stamp_capsulectl.mjs";
 
 const read = (p) => readFileSync(new URL(`../${p}`, import.meta.url), "utf8");
 const pages = ["index.html", "docs/verify-a-capsule.html"];
@@ -120,4 +120,36 @@ test("quickstart shows the full verify --store output", () => {
 
 test("README does not call the Cloud Run deploy gated", () => {
   assert.doesNotMatch(read("README.md"), /gated|Steven only/);
+});
+
+test("the build check passes only a file whose every capsulectl version is the newest release", () => {
+  const home = read("index.html");
+  const v = namedVersion(home);
+  checkFile(home, v);
+  checkFile(read("docs/verify-a-capsule.html"), v);
+  assert.throws(() => checkFile(stamp(home, "v0.0.1"), v), /names capsulectl v0\.0\.1; the newest release is/);
+  assert.throws(() => checkFile("<p>no install text</p>", v), /names no capsulectl version/);
+  // a version the stamp does not rewrite still counts: a release URL, a tag, an asset, a bare @version
+  for (const stray of ["releases/download/capsulectl%2Fv0.0.1/SHA256SUMS", "tree/capsulectl/v0.0.1/", "capsulectl-v0.0.1-linux-amd64", "capsulectl@v0.0.1"])
+    assert.throws(() => checkFile(home + stray, v), /v0\.0\.1/, stray);
+  // a pre-release, or another project's v-number, is not a capsulectl release
+  assert.deepEqual(versionsIn("capsulectl v1.2.3-rc1 capsules-plugin v1.2.3"), []);
+});
+
+test("the verify page's capsulectl commands run as pasted: no placeholder key, no archived repository", () => {
+  const t = read("docs/verify-a-capsule.html");
+  assert.doesNotMatch(t, /PRODUCER_PUBLIC_KEY_HEX/);
+  assert.doesNotMatch(t, /github\.com\/action-state-group\/capsule-cli[#"/]/);
+  assert.match(t, /KEY=\$\(capsulectl key generate --output producer\.seed \| jq -r \.public_key\)/);
+  assert.equal(t.split('--trusted-key "$KEY"').length - 1, 2, "the jsonl profile and the bundle profile both pin $KEY");
+  assert.match(t, /capsulectl bundle --profile book --root "\$ID" --out bundle\.json/);
+  assert.match(t, /capsulectl verify --bundle bundle\.json/);
+});
+
+test("home's Claude Code block records one action and verifies it", () => {
+  const t = read("index.html");
+  const panel = t.match(/<div class="tpanel[^"]*" role="tabpanel" id="panel-skill"[\s\S]*?<div class="tside">/)[0];
+  assert.match(panel, /capsulectl seal --profile local --request request\.json --output artifact\.json/);
+  assert.match(panel, /capsulectl verify --profile local --capsule artifact\.json/);
+  assert.doesNotMatch(panel, /PRODUCER_PUBLIC_KEY_HEX/);
 });

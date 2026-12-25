@@ -5,6 +5,9 @@
 //
 //   node tools/stamp_capsulectl.mjs <file>...           rewrite the version in each file
 //   node tools/stamp_capsulectl.mjs --check <URL>...    fail if a served page names another version
+//   node tools/stamp_capsulectl.mjs --check-files <file>...
+//                                    fail if a built file (a page, its .md twin, llms-full.txt) names
+//                                    no capsulectl version, or any version but the newest release
 //
 // CAPSULE_EVIDENCE overrides the release repository's URL (tests).
 import { readFileSync, writeFileSync } from "node:fs";
@@ -50,6 +53,22 @@ export function namedVersion(page) {
   return found.flat()[0];
 }
 
+// Every capsulectl version a built file names, wherever it sits: the stamped places and any other
+// capsulectl version token (a release URL, a tag, a go install line), so a version the stamp did not
+// reach still fails the build.
+// A release asset name (capsulectl-v1.2.3-linux-amd64) counts; a pre-release (v1.2.3-rc1) is not v1.2.3.
+const ANY = [...PATTERNS, /(capsulectl(?:\/|%2F| |-|@))v\d+\.\d+\.\d+(?![\w.+]|-(?:rc|alpha|beta|pre))/g];
+export function versionsIn(text) {
+  return [...new Set(ANY.flatMap((re) => [...text.matchAll(re)].map((m) => m[0].match(/v[\d.]+$/)[0])))];
+}
+
+export function checkFile(text, newest) {
+  const found = versionsIn(text);
+  if (!found.length) throw new Error("names no capsulectl version");
+  const other = found.filter((v) => v !== newest);
+  if (other.length) throw new Error(`names capsulectl ${other.join(", ")}; the newest release is ${newest}`);
+}
+
 export function stamp(page, version) {
   namedVersion(page);
   return PATTERNS.reduce((p, re) => p.replace(re, `$1${version}`), page);
@@ -57,11 +76,19 @@ export function stamp(page, version) {
 
 async function main(args) {
   const check = args[0] === "--check";
-  const targets = check ? args.slice(1) : args;
+  const checkFiles = args[0] === "--check-files";
+  const targets = check || checkFiles ? args.slice(1) : args;
   if (!targets.length) throw new Error("name at least one file or, after --check, one URL");
   const newest = await newestRelease(process.env.CAPSULE_EVIDENCE || REPO);
   for (const target of targets) {
-    if (check) {
+    if (checkFiles) {
+      try {
+        checkFile(readFileSync(target, "utf8"), newest);
+      } catch (e) {
+        throw new Error(`${target} ${e.message}`);
+      }
+      console.log(`${target} names the newest capsulectl release, ${newest}`);
+    } else if (check) {
       const res = await get(globalThis.fetch, target);
       if (!res.ok) throw new Error(`${target} answered ${res.status}`);
       const live = namedVersion(await res.text());

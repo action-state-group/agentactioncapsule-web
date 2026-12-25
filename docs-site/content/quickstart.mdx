@@ -50,7 +50,7 @@ Each `seal()` also writes the sealed capsule to a ledger store directory, `./cap
 agent-action-capsule verify --store ./capsule-ledger
 ```
 
-It checks that each record’s `capsule_id` matches its contents; it does not show that the action itself happened. `capsule-evidence verify --store ./capsule-ledger` also checks producer signatures ([capsule-evidence README](https://github.com/action-state-group/capsule-evidence/blob/35be6da6aea1ae0e30bebe759abc3e2c6b418881/README.md#L190)). Its output, from a pinned run:
+It checks that each record’s `capsule_id` matches its contents; it does not show that the action itself happened. `capsule-evidence verify --store ./capsule-ledger` also checks producer signatures ([capsule-evidence README](https://github.com/action-state-group/capsule-evidence/blob/b2107c854ce274da04b65dc100676d08600e1000/README.md#L190)). Its output, from a pinned run:
 
 ```
 # verify the ledger store and producer signatures, offline — no keys or network needed
