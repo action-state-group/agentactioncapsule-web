@@ -692,7 +692,7 @@ li.run dd a {
 /* Output a page then explains line by line (the Adopter guide): long lines wrap, so no part of them
    sits behind a sideways scroll. The bytes, and what the copy button copies, are unchanged. */
 .wrapcode {
-  margin-top: 1.25em;
+  margin-block: 1.25em;
 }
 .wrapcode pre code,
 .wrapcode pre code span {
