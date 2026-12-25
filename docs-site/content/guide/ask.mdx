@@ -54,7 +54,7 @@ The manifest and the A2A and MCP bindings are from the posted draft. They were n
 ## Three outcomes
 
 1. **The evidence.** A signed envelope. It holds the evidence (the artifact) and its digest, the digest of the checkpoint it verifies against, the proofs needed to check that offline, the digest of the request, and the time of issue.
-2. **A signed refusal.** An answer, not an error. It names the request by digest, gives exactly one reason from a fixed list, carries its time of issue, and is signed.
+2. **A signed refusal.** An answer, not an error. It names the request by digest and gives exactly one reason from a fixed list.
 3. **A recorded absence.** No reply arrives in the requester's waiting window. Nobody sends an absence. The requester records it: the digest of its request, the route it tried, and the window.
 
 Until the window closes the request is pending, a state and not an outcome. The ten refusal reasons are `not_authorized`, `no_such_subject`, `coverage_unsatisfiable`, `derivation_unsupported`, `policy_declined`, `deadline_unmet`, `request_malformed`, `retention_expired`, `capacity_exceeded` and `request_unauthenticated`. [Your first request](/docs/guide/first-request#5-get-a-signed-refusal) shows a refusal from a run.
@@ -103,6 +103,8 @@ The requester checks an envelope in this order, with no further round trip.
 5. The subject is the one it asked for, and the checkpoint is the pinned one or is fresh enough.
 6. The proofs tie the artifact to the checkpoint.
 
+A refusal is a smaller map (Section 5.6). Its signature covers three required members: `request_digest`, `reason` and `issued_at`. Two more are required and outside the signature: `key_id`, the identifier of the signing key, where an envelope has `responder`, and `sig`. `detail` is optional text for a person, also outside it. The requester checks that every required member is present, that `request_digest` is the digest of the bytes it sent, that `sig` verifies under `key_id` and that key is one it accepts for the responder, and that `reason` is exactly one token from the list.
+
 Two keys are in play: the reply verifies under the responder's key, and the checkpoint under the key of the log it comes from. The requester must hold both independently of the reply: from an earlier exchange it recorded, handed over through a channel the parties already trust, or, for a checkpoint key only, from a witness. A key read from the manifest or from a reply is self-asserted. It does not show whose key it is.
 
 ## What the responder controls
@@ -127,7 +129,7 @@ capsulectl --profile NAME respond --request BODY_FILE --request-head HEAD_FILE \
   --target-uri PUBLIC_URL --output REPLY_FILE
 ```
 
-`PUBLIC_URL` is the address requesters were given, which their signature covers. The command accepts a signature made in the last five minutes, and gives the same request bytes the same reply for 24 hours. The example's server around this command is 77 lines of Python. It is a sample with two known gaps: it serves no manifest, and it does not send the `Cache-Control: no-store` header that the posted draft requires on every reply.
+`PUBLIC_URL` is the address requesters were given, which their signature covers. The command accepts a signature made in the last five minutes, and gives the same request bytes the same reply for 24 hours. The example's server around this command is a sample, and [Your first request](/docs/guide/first-request#what-the-sample-leaves-out) names its two gaps.
 
 ## What the ask does not do
 

@@ -709,3 +709,14 @@ html:not(.dark) .nextra-code > pre {
   background-repeat: no-repeat;
   background-attachment: local, scroll;
 }
+
+/* On a phone the theme's "Copy page" button floats beside the page title and squeezes it to half the
+   column. Below 640px it takes its own line, at the right, and the title gets the full width. */
+@media (max-width: 640px) {
+  article .x\:float-end {
+    float: none;
+    display: flex;
+    width: fit-content;
+    margin-inline-start: auto;
+  }
+}
