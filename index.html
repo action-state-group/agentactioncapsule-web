@@ -832,7 +832,8 @@ mkdir -p ~/.claude/skills &amp;&amp; cp -r capsule-evidence/capsulectl/skills/ca
           <pre class="term" data-source="https://github.com/action-state-group/capsule-evidence/blob/3701084bcce719e0d4fed2eac449727e1c95d61e/capsulectl/skills/capsulectl/SKILL.md" aria-label="Commands that add the skill to a Codex project"><code>cp -r capsule-evidence/capsulectl/skills/capsulectl /path/to/project/capsulectl-skill
 echo 'Before calling capsulectl, read and follow capsulectl-skill/AGENTS.md.' &gt;&gt; /path/to/project/AGENTS.md</code></pre>
           <p class="st">Record one action, then <a class="ln" href="/docs/verify-a-capsule#capsulectl">verify it</a></p>
-          <pre class="term" data-source="https://github.com/action-state-group/capsule-evidence/blob/3701084bcce719e0d4fed2eac449727e1c95d61e/capsulectl/skills/capsulectl/references/capsule-cli.md" data-adapted aria-label="Commands that record one action and verify it"><code>KEY=$(capsulectl key generate --output producer.seed | jq -r .public_key)
+          <pre class="term" data-source="https://github.com/action-state-group/capsule-evidence/blob/3701084bcce719e0d4fed2eac449727e1c95d61e/capsulectl/skills/capsulectl/references/capsule-cli.md" data-adapted aria-label="Commands that record one action and verify it"><code>command -v jq &gt;/dev/null || { sudo apt-get update &amp;&amp; sudo apt-get install -y jq; }   # jq reads the key; on a Mac without it: brew install jq
+KEY=$(capsulectl key generate --output producer.seed | jq -r .public_key)
 capsulectl profile create --name local --type jsonl --jsonl-path ./capsules \
   --signing-key-file producer.seed --trusted-key "$KEY"
 echo '{"spec_version":"capsule-seal-request/v1","capsule":{"ActionID":"demo-1","ActionType":"fyi","Operator":"example-operator","Developer":"example-developer","Timestamp":"2026-09-27T12:00:00Z"},"payload":{"case":1}}' &gt; request.json

@@ -890,6 +890,8 @@ ledger: INCOMPLETE: no signed checkpoint; deletion and reordering were not check
 
 <h2 id="capsulectl">With the Go CLI: <code>capsulectl</code></h2>
 <p>If you would rather not run Python, <code>capsulectl</code> is a standalone Go binary (released from the capsule-evidence repository) that seals and verifies its own artifact records &mdash; it does not read the Python ledger store above, so use it end to end. The <a class="ln" href="https://github.com/action-state-group/capsule-evidence/releases">capsulectl releases</a> (tags that start with <code>capsulectl/v</code>) have binaries for Linux (amd64, arm64) and macOS (arm64), with a <code>SHA256SUMS</code> file and a Sigstore bundle. Or install it from source with Go 1.27 or later (the command below). Then create a profile that pins the producer's public key (the commands read it with <code>jq</code>), seal a request (format in the <a class="ln" href="https://github.com/action-state-group/capsule-evidence/blob/3701084bcce719e0d4fed2eac449727e1c95d61e/capsulectl/skills/capsulectl/references/capsule-cli.md#publish">capsulectl command reference</a>), and verify:</p>
+<p>The commands read keys with <code>jq</code>. macOS 15 and later include it; on an older Mac run <code>brew install jq</code>. On Debian or Ubuntu:</p>
+<pre class="code" aria-label="Command that installs jq on Debian or Ubuntu"><code>sudo apt-get update &amp;&amp; sudo apt-get install -y jq</code></pre>
 <pre class="code"><code>go install github.com/action-state-group/capsule-evidence/capsulectl/cmd/capsulectl@v0.1.27
 KEY=$(capsulectl key generate --output producer.seed | jq -r .public_key)   <span class="c"># keeps the public key it prints</span>
 capsulectl profile create --name local --type jsonl --jsonl-path ./capsules \\

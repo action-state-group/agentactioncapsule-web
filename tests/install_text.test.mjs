@@ -163,3 +163,14 @@ test("home's Claude Code block records one action and verifies it", () => {
   assert.match(panel, /capsulectl verify --profile local --capsule artifact\.json/);
   assert.doesNotMatch(panel, /PRODUCER_PUBLIC_KEY_HEX/);
 });
+
+test("jq is named, with its install command, before the first command that uses it", () => {
+  for (const page of ["index.html", "docs/verify-a-capsule.html"]) {
+    const html = read(page);
+    const install = html.indexOf("sudo apt-get update &amp;&amp; sudo apt-get install -y jq");
+    const firstUse = html.indexOf("| jq ");
+    assert.ok(install > 0, `${page}: the Debian/Ubuntu jq install line`);
+    assert.ok(firstUse > install, `${page}: jq is used before its install line`);
+    assert.match(html.slice(Math.max(0, install - 400), install + 400), /brew install jq/, `${page}: the Mac route beside it`);
+  }
+});
