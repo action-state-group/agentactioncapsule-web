@@ -22,6 +22,10 @@ ADD ${CAPSULE_EVIDENCE}/releases.atom /tmp/capsulectl-releases.atom
 COPY tools/stamp_capsulectl.mjs /src/tools/
 RUN CAPSULE_EVIDENCE=${CAPSULE_EVIDENCE} node /src/tools/stamp_capsulectl.mjs /src/index.html /src/docs/verify-a-capsule.html
 RUN npm run build && node scripts/check-site.mjs --no-git
+# Fail the build unless every capsulectl version the served pages, their .md twins and llms-full.txt
+# name is the newest published release (a version the stamp did not reach fails here, not on the site).
+RUN CAPSULE_EVIDENCE=${CAPSULE_EVIDENCE} node /src/tools/stamp_capsulectl.mjs --check-files \
+    /src/index.html /src/docs/verify-a-capsule.html out/_site/index.md out/verify-a-capsule.md out/llms-full.txt
 
 FROM nginx:alpine
 COPY nginx.conf /etc/nginx/conf.d/default.conf

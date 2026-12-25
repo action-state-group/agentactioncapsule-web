@@ -7,7 +7,7 @@ import { readFileSync, mkdtempSync, mkdirSync, writeFileSync, chmodSync, existsS
 import { spawnSync } from "node:child_process";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
-import { namedVersion, newestRelease, stamp } from "../tools/stamp_capsulectl.mjs";
+import { checkFile, namedVersion, newestRelease, stamp, versionsIn } from "../tools/stamp_capsulectl.mjs";
 
 const read = (p) => readFileSync(new URL(`../${p}`, import.meta.url), "utf8");
 const pages = ["index.html", "docs/verify-a-capsule.html"];
@@ -120,4 +120,58 @@ test("quickstart shows the full verify --store output", () => {
 
 test("README does not call the Cloud Run deploy gated", () => {
   assert.doesNotMatch(read("README.md"), /gated|Steven only/);
+});
+
+test("the build check passes only a file whose every capsulectl version is the newest release", () => {
+  const home = read("index.html");
+  const v = namedVersion(home);
+  checkFile(home, v);
+  checkFile(read("docs/verify-a-capsule.html"), v);
+  assert.throws(() => checkFile(stamp(home, "v0.0.1"), v), /names capsulectl v0\.0\.1; the newest release is/);
+  assert.throws(() => checkFile("<p>no install text</p>", v), /names no capsulectl version/);
+  // a version the stamp does not rewrite still counts: a release URL, a tag, an asset, a bare @version
+  for (const stray of ["releases/download/capsulectl%2Fv0.0.1/SHA256SUMS", "tree/capsulectl/v0.0.1/", "capsulectl-v0.0.1-linux-amd64", "capsulectl@v0.0.1",
+                       "Install capsulectl v0.0.1.", "releases/download/capsulectl%2fv0.0.1/SHA256SUMS"])
+    assert.throws(() => checkFile(home + stray, v), /v0\.0\.1/, stray);
+  // a pre-release, or another project's v-number, is not a capsulectl release
+  assert.deepEqual(versionsIn("capsulectl v1.2.3-rc1 capsules-plugin v1.2.3 capsulectl v1.2.3.4"), []);
+});
+
+test("the verify page's capsulectl commands run as pasted: no placeholder key, no archived repository", () => {
+  const t = read("docs/verify-a-capsule.html");
+  assert.doesNotMatch(t, /PRODUCER_PUBLIC_KEY_HEX/);
+  assert.doesNotMatch(t, /github\.com\/action-state-group\/capsule-cli[#"/]/);
+  assert.match(t, /KEY=\$\(capsulectl key generate --output producer\.seed \| jq -r \.public_key\)/);
+  assert.equal(t.split('--trusted-key "$KEY"').length - 1, 2, "the jsonl profile and the bundle profile both pin $KEY");
+  assert.match(t, /capsulectl bundle --profile book --root "\$ID" --out bundle\.json/);
+  assert.match(t, /capsulectl verify --bundle bundle\.json/);
+});
+
+test("the verify page's capsulectl command boxes hold commands only; their sample output has its own box", () => {
+  const boxes = [...read("docs/verify-a-capsule.html").matchAll(/<pre[^>]*>([\s\S]*?)<\/pre>/g)]
+    .map((m) => m[1].replace(/<[^>]+>/g, ""));
+  const commands = boxes.filter((b) => /^(go install|KEY=|CKEY=)/m.test(b));
+  assert.equal(commands.length, 2, "block 1 and the bundle step");
+  for (const b of commands) assert.doesNotMatch(b, /\n\s*\n|^\{/m, "a blank line or a JSON line in a command box");
+  for (const out of ['{"artifacts"', '{"bundle_digest"'])
+    assert.ok(boxes.some((b) => b.startsWith(out)), `${out} sample output in a box of its own`);
+});
+
+test("home's Claude Code block records one action and verifies it", () => {
+  const t = read("index.html");
+  const panel = t.match(/<div class="tpanel[^"]*" role="tabpanel" id="panel-skill"[\s\S]*?<div class="tside">/)[0];
+  assert.match(panel, /capsulectl seal --profile home --request request\.json --output artifact\.json/);
+  assert.match(panel, /capsulectl verify --profile home --capsule artifact\.json/);
+  assert.doesNotMatch(panel, /PRODUCER_PUBLIC_KEY_HEX/);
+});
+
+test("jq is named, with its install command, before the first command that uses it", () => {
+  for (const page of ["index.html", "docs/verify-a-capsule.html"]) {
+    const html = read(page);
+    const install = html.indexOf("sudo apt-get update &amp;&amp; sudo apt-get install -y jq");
+    const firstUse = html.indexOf("| jq ");
+    assert.ok(install > 0, `${page}: the Debian/Ubuntu jq install line`);
+    assert.ok(firstUse > install, `${page}: jq is used before its install line`);
+    assert.match(html.slice(Math.max(0, install - 400), install + 400), /brew install jq/, `${page}: the Mac route beside it`);
+  }
 });

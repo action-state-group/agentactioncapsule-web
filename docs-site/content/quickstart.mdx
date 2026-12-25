@@ -9,7 +9,7 @@ description: "Seal an agent action as a verifiable capsule with one seal() call,
 
 ## 1\. Install
 
-```
+```bash
 pip install capsule-evidence
 ```
 
@@ -19,7 +19,7 @@ pip install capsule-evidence
 
 Call `seal()` once at each consequential action — the payload is the first positional argument, never a keyword. `action`, `operator`, `developer`, and `agent_output` are what you'll always pass; `model`, `verdict`, and `effect` are optional (adapters fill in what they can — the MCP adapter, for example, sees the tool boundary, not the LLM, so pass `model` explicitly there if you want it sealed).
 
-```
+```python
 from capsule_evidence import seal
 
 def place(vendor, total, po_number):  # stand-in for your tool logic
@@ -46,16 +46,19 @@ print(cap.capsule_id, cap.signature)   # sealed and signed; recorded in ./capsul
 
 Each `seal()` also writes the sealed capsule to a ledger store directory, `./capsule-ledger/` by default (its signing key sits beside it as `capsule-ledger.signing_key.pem`) — that’s what you verify, offline, with the independent verifier that `pip install capsule-evidence` installed:
 
-```
+```bash
 agent-action-capsule verify --store ./capsule-ledger
 ```
 
-It checks that each record’s `capsule_id` matches its contents; it does not show that the action itself happened. `capsule-evidence verify --store ./capsule-ledger` also checks producer signatures ([capsule-evidence README](https://github.com/action-state-group/capsule-evidence/blob/35be6da6aea1ae0e30bebe759abc3e2c6b418881/README.md#L190)). Its output, from a pinned run:
+It checks that each record’s `capsule_id` matches its contents; it does not show that the action itself happened. `capsule-evidence verify --store ./capsule-ledger` also checks producer signatures ([capsule-evidence README](https://github.com/action-state-group/capsule-evidence/blob/b2107c854ce274da04b65dc100676d08600e1000/README.md#L190)). It runs offline, with no keys or network needed:
 
-```
-# verify the ledger store and producer signatures, offline — no keys or network needed
+```bash
 capsule-evidence verify --store ./capsule-ledger
+```
 
+Its output, from a pinned run:
+
+```text
   VALID  [contemporaneous; provenance not declared]
 
 1/1 VALID
