@@ -268,6 +268,11 @@ CSS = site_pages.PALETTE + """
 # (group, index heading, [(key, href, sidebar title, card title, card description)])
 # ---------------------------------------------------------------------------
 TOC = [
+    ("Adopter guide", "Adopt it", [
+        ("guide", "/docs/guide.html", "Start here", "Adopter guide",
+         "For developers: what to record, how to ask another party for its records and answer, three use cases, "
+         "a first request between two organizations, and the limits."),
+    ]),
     ("Walkthroughs", "Walkthroughs: real examples, slot by slot", [
         ("how-it-works", "/docs/how-it-works.html", "A record, then a check", "A record, then a check",
          "Record at the moment of the action; later, someone who wasn't there asks and checks."),
