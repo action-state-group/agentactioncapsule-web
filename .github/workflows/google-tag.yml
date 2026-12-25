@@ -1,0 +1,33 @@
+# SPDX-License-Identifier: Apache-2.0
+# The Google tag on every served page: build the image, copy out the tree nginx serves and fail if
+# any HTML page has no tag, two, or a container ID but this site's. Pages kept untagged are the
+# UNTAGGED list in tools/google_tag.mjs, each with its reason. No secrets.
+name: google-tag
+
+on:
+  pull_request:
+  push:
+    branches: [main]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: ${{ github.workflow }}-${{ github.event.pull_request.number || github.run_id }}
+  cancel-in-progress: ${{ startsWith(github.event_name, 'pull_request') }}
+
+jobs:
+  google-tag:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683  # v4.2.2
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@v4
+        with:
+          node-version: "22"
+      - name: The checker's own tests (a page untagged, doubled, or with another site's ID fails)
+        run: node --test tests/google_tag.test.mjs
+      - name: Build the image and check every page it serves
+        run: scripts/check-google-tag.sh

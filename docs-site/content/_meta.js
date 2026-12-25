@@ -24,4 +24,5 @@ export default {
   "post-quantum": "Post-quantum position",
   // "/ip" becomes /docs/ip, which nginx.conf redirects to the root /ip page
   ip: { title: "Patent posture", href: "/ip" },
+  privacy: "Privacy",
 };
