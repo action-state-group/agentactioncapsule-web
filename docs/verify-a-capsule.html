@@ -266,10 +266,11 @@
 <div class="callout">Open <a class="ln" href="https://verify.agentactioncapsule.org">verify.agentactioncapsule.org</a>. Action State Group runs it as a free community service. The page runs the identical library you can install locally; for maximal privacy, verify locally instead.</div>
 
 <h2>On the command line</h2>
+<p><code>./capsule-ledger</code> is the ledger store <code>seal()</code> writes by default.</p>
 <pre class="code"><code>pip install capsule-evidence
-capsule-evidence verify --store ./capsule-ledger   <span class="c"># the ledger store seal() writes by default</span>
-
-  <span class="ok">VALID</span>  [contemporaneous; provenance not declared]
+capsule-evidence verify --store ./capsule-ledger</code></pre>
+<p>It prints:</p>
+<pre class="code" aria-label="Example output"><code>  <span class="ok">VALID</span>  [contemporaneous; provenance not declared]
 
 1/1 <span class="ok">VALID</span>
 by provenance mode:
@@ -282,16 +283,18 @@ ledger: INCOMPLETE: no signed checkpoint; deletion and reordering were not check
 <p><code>capsule-evidence verify</code> recomputes every capsule's digest and chain link with the reference verifier from <code>agent-action-capsule</code> (which ships as a dependency, and whose own <code>agent-action-capsule verify</code> runs that structural check alone) <em>and</em> checks each producer signature it finds. A tampered record prints <code>INVALID</code> and the command exits 1. Neither check needs the network.</p>
 
 <h2 id="capsulectl">With the Go CLI: <code>capsulectl</code></h2>
-<p>If you would rather not run Python, <code>capsulectl</code> is a standalone Go binary (released from the capsule-evidence repository) that seals and verifies its own artifact records &mdash; it does not read the Python ledger store above, so use it end to end. The <a class="ln" href="https://github.com/action-state-group/capsule-evidence/releases">capsulectl releases</a> (tags that start with <code>capsulectl/v</code>) have binaries for Linux (amd64, arm64) and macOS (arm64), with a <code>SHA256SUMS</code> file and a Sigstore bundle. Or install it from source with Go 1.27 or later (the command below). Then create a profile that pins the producer's public key (the commands read it with <code>jq</code>), seal a request (format in the <a class="ln" href="https://github.com/action-state-group/capsule-evidence/blob/3701084bcce719e0d4fed2eac449727e1c95d61e/capsulectl/skills/capsulectl/references/capsule-cli.md#publish">capsulectl command reference</a>), and verify:</p>
+<p>If you would rather not run Python, <code>capsulectl</code> is a standalone Go binary (released from the capsule-evidence repository) that seals and verifies its own artifact records &mdash; it does not read the Python ledger store above, so use it end to end. The <a class="ln" href="https://github.com/action-state-group/capsule-evidence/releases">capsulectl releases</a> (tags that start with <code>capsulectl/v</code>) have binaries for Linux (amd64, arm64) and macOS (arm64), with a <code>SHA256SUMS</code> file and a Sigstore bundle. Or install it from source with Go 1.27 or later (the command below). Then create a profile that pins the producer's public key (the commands read it with <code>jq</code>), seal a request (format in the <a class="ln" href="https://github.com/action-state-group/capsule-evidence/blob/3701084bcce719e0d4fed2eac449727e1c95d61e/capsulectl/skills/capsulectl/references/capsule-cli.md#publish">capsulectl command reference</a>), and verify. The commands make a folder, <code>capsulectl-verify</code>, and a profile named <code>verify</code>; the bundle step below adds <code>book</code>. A profile name or a key file that already exists stops a command, so to run them again, change the folder and the profile names. <code>KEY</code> keeps the public key that <code>key generate</code> prints, and <code>request.json</code> is an example request. With a release binary installed, leave out the first two lines (<code>go install</code> and the <code>PATH</code> line after it).</p>
 <p>The commands read keys with <code>jq</code>. macOS 15 and later include it; on an older Mac run <code>brew install jq</code>. On Debian or Ubuntu:</p>
 <pre class="code" aria-label="Command that installs jq on Debian or Ubuntu"><code>sudo apt-get update &amp;&amp; sudo apt-get install -y jq</code></pre>
 <pre class="code"><code>go install github.com/action-state-group/capsule-evidence/capsulectl/cmd/capsulectl@v0.1.27
-KEY=$(capsulectl key generate --output producer.seed | jq -r .public_key)   <span class="c"># keeps the public key it prints</span>
-capsulectl profile create --name local --type jsonl --jsonl-path ./capsules \
+export PATH="$(go env GOPATH)/bin:$PATH"
+mkdir -p capsulectl-verify &amp;&amp; cd capsulectl-verify
+KEY=$(capsulectl key generate --output producer.seed | jq -r .public_key)
+capsulectl profile create --name verify --type jsonl --jsonl-path ./capsules \
   --signing-key-file producer.seed --trusted-key "$KEY"
-echo '{"spec_version":"capsule-seal-request/v1","capsule":{"ActionID":"demo-1","ActionType":"fyi","Operator":"example-operator","Developer":"example-developer","Timestamp":"2026-09-27T12:00:00Z"},"payload":{"case":1}}' > request.json   <span class="c"># an example request</span>
-capsulectl seal --profile local --request request.json --output artifact.json
-capsulectl verify --profile local --capsule artifact.json</code></pre>
+echo '{"spec_version":"capsule-seal-request/v1","capsule":{"ActionID":"demo-1","ActionType":"fyi","Operator":"example-operator","Developer":"example-developer","Timestamp":"2026-09-27T12:00:00Z"},"payload":{"case":1}}' > request.json
+capsulectl seal --profile verify --request request.json --output artifact.json
+capsulectl verify --profile verify --capsule artifact.json</code></pre>
 <p>The last command prints, in part:</p>
 <pre class="code" aria-label="Example output"><code>{"artifacts":{"payload":{"State":"present","Bound":true,"Verified":true}},
  "capsule_identity":"<span class="ok">passed</span>", &hellip;, "producer_signature_and_trust":"<span class="ok">passed</span>", &hellip;}</code></pre>

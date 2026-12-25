@@ -57,7 +57,8 @@ export function namedVersion(page) {
 // capsulectl version token (a release URL, a tag, a go install line), so a version the stamp did not
 // reach still fails the build.
 // A release asset name (capsulectl-v1.2.3-linux-amd64) counts; a pre-release (v1.2.3-rc1) is not v1.2.3.
-const ANY = [...PATTERNS, /(capsulectl(?:\/|%2F| |-|@))v\d+\.\d+\.\d+(?![\w.+]|-(?:rc|alpha|beta|pre))/g];
+// A version that ends a sentence (v1.2.3.) counts, and so does a lowercase %2f in a release URL.
+const ANY = [...PATTERNS, /(capsulectl(?:\/|%2[Ff]| |-|@))v\d+\.\d+\.\d+(?![\w+]|\.\d|-(?:rc|alpha|beta|pre))/g];
 export function versionsIn(text) {
   return [...new Set(ANY.flatMap((re) => [...text.matchAll(re)].map((m) => m[0].match(/v[\d.]+$/)[0])))];
 }

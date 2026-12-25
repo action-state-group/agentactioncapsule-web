@@ -831,18 +831,19 @@ mkdir -p ~/.claude/skills &amp;&amp; cp -r capsule-evidence/capsulectl/skills/ca
           <p class="st">Codex: add it to a project</p>
           <pre class="term" data-source="https://github.com/action-state-group/capsule-evidence/blob/3701084bcce719e0d4fed2eac449727e1c95d61e/capsulectl/skills/capsulectl/SKILL.md" aria-label="Commands that add the skill to a Codex project"><code>cp -r capsule-evidence/capsulectl/skills/capsulectl /path/to/project/capsulectl-skill
 echo 'Before calling capsulectl, read and follow capsulectl-skill/AGENTS.md.' &gt;&gt; /path/to/project/AGENTS.md</code></pre>
-          <p class="st">Record one action, then <a class="ln" href="/docs/verify-a-capsule#capsulectl">verify it</a></p>
-          <pre class="term" data-source="https://github.com/action-state-group/capsule-evidence/blob/3701084bcce719e0d4fed2eac449727e1c95d61e/capsulectl/skills/capsulectl/references/capsule-cli.md" data-adapted aria-label="Commands that record one action and verify it"><code>command -v jq &gt;/dev/null || { sudo apt-get update &amp;&amp; sudo apt-get install -y jq; }   # jq reads the key; on a Mac without it: brew install jq
+          <p class="st">Record one action, then <a class="ln" href="/docs/verify-a-capsule#capsulectl">verify it</a> (Mac without jq: <code>brew install jq</code>)</p>
+          <pre class="term" data-source="https://github.com/action-state-group/capsule-evidence/blob/3701084bcce719e0d4fed2eac449727e1c95d61e/capsulectl/skills/capsulectl/references/capsule-cli.md" data-adapted aria-label="Commands that record one action and verify it"><code>command -v jq &gt;/dev/null || { sudo apt-get update &amp;&amp; sudo apt-get install -y jq; }
+mkdir -p capsulectl-home &amp;&amp; cd capsulectl-home
 KEY=$(capsulectl key generate --output producer.seed | jq -r .public_key)
-capsulectl profile create --name local --type jsonl --jsonl-path ./capsules \
+capsulectl profile create --name home --type jsonl --jsonl-path ./capsules \
   --signing-key-file producer.seed --trusted-key "$KEY"
 echo '{"spec_version":"capsule-seal-request/v1","capsule":{"ActionID":"demo-1","ActionType":"fyi","Operator":"example-operator","Developer":"example-developer","Timestamp":"2026-09-27T12:00:00Z"},"payload":{"case":1}}' &gt; request.json
-capsulectl seal --profile local --request request.json --output artifact.json
-capsulectl verify --profile local --capsule artifact.json</code></pre>
+capsulectl seal --profile home --request request.json --output artifact.json
+capsulectl verify --profile home --capsule artifact.json</code></pre>
           <p class="from">Adapted from the <a class="ln" href="https://github.com/action-state-group/capsule-evidence/blob/3701084bcce719e0d4fed2eac449727e1c95d61e/capsulectl/docs/RELEASING.md">capsulectl release guide</a>. Binaries: linux/amd64, linux/arm64, darwin/arm64.</p>
         </div>
         <div class="tside">
-          <div class="tk"><h4>What your agent learns</h4><p>The four verbs as capsulectl commands: SKILL.md for Claude Code, AGENTS.md for Codex. To seal tool calls automatically, add an adapter.</p></div>
+          <div class="tk"><h4>What your agent learns</h4><p>The four verbs as capsulectl commands: SKILL.md for Claude Code, AGENTS.md for Codex.</p></div>
           <div class="tk"><h4 id="l-adapters">Adapters</h4><ul class="hn" aria-labelledby="l-adapters">
             <li><a href="https://github.com/action-state-group/capsule-evidence/blob/b2107c854ce274da04b65dc100676d08600e1000/docs/adapters/goose.md">Goose</a></li>
             <li><a href="https://github.com/action-state-group/capsule-evidence/blob/b2107c854ce274da04b65dc100676d08600e1000/docs/adapters/mcp.md">MCP</a></li>
@@ -932,7 +933,7 @@ result = issue_refund.invoke(
           <p class="st">Start the capsule service</p>
           <pre class="term" data-source="https://github.com/action-state-group/capsule-evidence/blob/b2107c854ce274da04b65dc100676d08600e1000/docs/adapters/agentgateway.md#quick-start" data-adapted aria-label="Commands that start the service"><code>export CAPSULE_OPERATOR=acme-co
 export CAPSULE_DEVELOPER=agentgateway-agent@v1
-capsule-evidence-agentgateway        # listens on :50051 by default</code></pre>
+capsule-evidence-agentgateway</code></pre>
           <p class="st">Add it to the route in agentgateway&rsquo;s config.yaml</p>
           <pre class="term" data-source="https://github.com/action-state-group/capsule-evidence/blob/b2107c854ce274da04b65dc100676d08600e1000/docs/adapters/agentgateway.md#quick-start" data-adapted aria-label="agentgateway policy that calls the capsule service"><code>policies:
   mcpGuardrails:
