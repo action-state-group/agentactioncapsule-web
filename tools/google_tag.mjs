@@ -2,7 +2,8 @@
 // SPDX-License-Identifier: Apache-2.0
 // The Google tag: one copy, stamped into every served HTML page by the image build (Dockerfile,
 // "tagged" stage), never written into a page by hand. The check enumerates the served tree and
-// fails if a page has no tag, more than one, or any container ID but this site's.
+// fails if a page has no tag, more than one, a loader without its inline snippet, or any container
+// ID but this site's.
 //
 //   node tools/google_tag.mjs stamp <root>   insert the tag right after <head> in every .html under root
 //   node tools/google_tag.mjs check <root>   fail unless every .html under root carries it exactly once
@@ -13,14 +14,16 @@ import { join, relative, sep } from "node:path";
 import { pathToFileURL } from "node:url";
 
 export const SITE_ID = "GTM-KCTX9NSD";
-// Another property's container. Listed so the check fails if it is ever served here.
-export const OTHER_IDS = ["GTM-WZCJBHPB"];
 
 // Served paths (relative to the web root) that carry no tag.
 export const UNTAGGED = [
   {
     path: "docs/verify-a-capsule.html",
-    reason: "The in-page verifier promises no network requests (Content-Security-Policy connect-src 'none', asserted by tests/verify_bundle.test.mjs).",
+    reason: "The in-page verifier sends nothing: its Content-Security-Policy is connect-src 'none' (asserted by tests/verify_bundle.test.mjs); everything it loads (fonts, icons, two scripts from docs/vendor/) is same-origin.",
+  },
+  {
+    path: "docs/explore.html",
+    reason: "The explorer's own text promises \"nothing is sent anywhere\" (docs-site/content/explore.mdx).",
   },
 ];
 
@@ -64,7 +67,7 @@ export function problems(rel, html) {
   const loaders = (html.match(LOADER) || []).length;
   const ids = html.match(ANY_ID) || [];
   for (const id of new Set(ids)) {
-    if (id !== SITE_ID) out.push(`${OTHER_IDS.includes(id) ? "another site's" : "unknown"} container ID ${id}`);
+    if (id !== SITE_ID) out.push(`container ID ${id} is not this site's (${SITE_ID})`);
   }
   if (untagged.has(rel)) {
     if (loaders || ids.length) out.push("listed in UNTAGGED but carries a Google tag");
@@ -78,6 +81,7 @@ export function problems(rel, html) {
   if (loaders === 1 && m && !html.slice(m.index + m[0].length).trimStart().startsWith(TAG.split("\n")[0])) {
     out.push("the tag is not the first thing after <head>");
   }
+  if (loaders === 1 && !html.includes(TAG)) out.push("the loader line is not followed by the tag's inline snippet");
   return out;
 }
 

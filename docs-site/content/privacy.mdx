@@ -5,9 +5,13 @@ description: "This site uses Google Analytics, which sets cookies. What it colle
 
 # Privacy
 
+{/* STEVEN: who runs the analytics property is not named here (review P2, privacy.mdx:8). Name an operator, or not, together with the consent-banner decision. */}
+
 This site uses Google Analytics to count visits to its pages. Google Analytics sets cookies in your browser.
 
 ## What it collects
+
+{/* STEVEN: this list must match the published container GTM-KCTX9NSD (review P1). Today the container also has enhanced measurement and automatic user-provided data detection (email, phone, address) on. Turn those off in the Google property, or say which stay, and this list is updated to match before merge. */}
 
 For each page you open, Google Analytics receives the page's address, the page that linked you to it, your browser and device type, your screen size, your language, an approximate location derived from your IP address, and the time. The cookies let it tell a returning browser from a new one.
 
@@ -15,11 +19,14 @@ Google's own description of what it does with this data: [How Google uses inform
 
 ## Pages without it
 
-The in-page verifier, [Verify a capsule](/docs/verify-a-capsule.html), carries no analytics. It makes no network requests.
+Two pages carry no analytics:
+
+- [Verify a capsule](/docs/verify-a-capsule.html). Your bundle is checked in your browser and is not sent anywhere: the page's content security policy allows no network connections. Everything it loads (fonts, icons and, when you first verify, two verifier scripts) comes from this site.
+- [Explore a capsule](/docs/explore.html). Nothing you enter there is sent anywhere.
 
 ## Turning it off
 
-Block cookies for agentactioncapsule.org in your browser's settings, or install Google's [opt-out browser add-on](https://tools.google.com/dlpage/gaoptout).
+Blocking cookies is not enough: without them the tag still loads and Google Analytics still receives each page view. To stop it, block `googletagmanager.com` and `google-analytics.com` in your browser or with a content blocker, or install Google's [opt-out browser add-on](https://tools.google.com/dlpage/gaoptout).
 
 ## Questions
 

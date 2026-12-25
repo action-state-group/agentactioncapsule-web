@@ -1,13 +1,18 @@
 // Run: node --test tests/*.test.mjs
 // tools/google_tag.mjs: stamp a small served tree, check it passes, then break one page at a time
-// (tag removed, tag doubled, another site's ID, an untagged page tagged, a stale UNTAGGED entry)
-// and check each fails on that page.
+// (tag removed, tag doubled, another container ID, loader without its snippet, an untagged page
+// tagged, a stale UNTAGGED entry) and check each fails on that page.
 import test from "node:test";
 import assert from "node:assert/strict";
 import { mkdtempSync, mkdirSync, readFileSync, rmSync, writeFileSync } from "node:fs";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
-import { OTHER_IDS, SITE_ID, TAG, UNTAGGED, check, stamp } from "../tools/google_tag.mjs";
+import * as googleTag from "../tools/google_tag.mjs";
+import { SITE_ID, TAG, UNTAGGED, check, stamp } from "../tools/google_tag.mjs";
+
+// A made-up container ID: the repository names no other property's real one.
+const OTHER = "GTM-TEST0000";
+const wrongId = (rel) => `${rel}: container ID ${OTHER} is not this site's (${SITE_ID})`;
 
 const PAGE = '<!DOCTYPE html><html lang="en"><head><meta charset="utf-8"><title>t</title></head><body>x</body></html>';
 
@@ -53,18 +58,45 @@ test("a page with the tag doubled fails", () => {
   rmSync(root, { recursive: true });
 });
 
-test("a page with another site's ID fails", () => {
+test("a page with another container ID fails", () => {
   const root = stamped();
-  edit(root, "index.html", (h) => h.replace(SITE_ID, OTHER_IDS[0]));
+  edit(root, "index.html", (h) => h.replace(SITE_ID, OTHER));
   const { failed } = check(root);
-  assert.ok(failed.includes(`index.html: another site's container ID ${OTHER_IDS[0]}`), failed.join("\n"));
+  assert.ok(failed.includes(wrongId("index.html")), failed.join("\n"));
   rmSync(root, { recursive: true });
 });
 
 test("a page with the other ID beside its own fails", () => {
   const root = stamped();
-  edit(root, "index.html", (h) => h.replace("</body>", `<!-- ${OTHER_IDS[0]} --></body>`));
-  assert.deepEqual(check(root).failed, [`index.html: another site's container ID ${OTHER_IDS[0]}`]);
+  edit(root, "index.html", (h) => h.replace("</body>", `<!-- ${OTHER} --></body>`));
+  assert.deepEqual(check(root).failed, [wrongId("index.html")]);
+  rmSync(root, { recursive: true });
+});
+
+test("a page with the loader line but not the inline snippet fails", () => {
+  const root = stamped();
+  const snippet = TAG.slice(TAG.indexOf("\n") + 1);
+  edit(root, "docs/index.html", (h) => h.replace(snippet, ""));
+  assert.deepEqual(check(root).failed, ["docs/index.html: the loader line is not followed by the tag's inline snippet"]);
+  rmSync(root, { recursive: true });
+});
+
+test("the module publishes no other container ID", () => {
+  assert.equal("OTHER_IDS" in googleTag, false);
+  const src = readFileSync(new URL("../tools/google_tag.mjs", import.meta.url), "utf8");
+  assert.deepEqual([...new Set(src.match(/\bGTM-[A-Z0-9]{4,}\b/g))], [SITE_ID]);
+});
+
+test("the verifier and the explorer stay untagged", () => {
+  const paths = UNTAGGED.map((u) => u.path);
+  assert.ok(paths.includes("docs/verify-a-capsule.html"));
+  assert.ok(paths.includes("docs/explore.html"));
+  const root = stamped();
+  for (const rel of ["docs/verify-a-capsule.html", "docs/explore.html"]) {
+    assert.equal(readFileSync(join(root, rel), "utf8"), PAGE, rel);
+    edit(root, rel, (h) => h.replace("<head>", `<head>\n${TAG}`));
+    assert.ok(check(root).failed.includes(`${rel}: listed in UNTAGGED but carries a Google tag`), rel);
+  }
   rmSync(root, { recursive: true });
 });
 
