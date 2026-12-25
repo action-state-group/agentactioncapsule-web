@@ -259,6 +259,20 @@ table.t .dep {
   white-space: normal;
   overflow-wrap: anywhere;
 }
+/* a row that is a link target (the glossary's terms) clears the fixed header */
+table.t tr[id] {
+  scroll-margin-top: 6rem;
+}
+/* a table whose row headings are phrases (the Adopter guide): they wrap, so the table fits a phone */
+table.t.wrap tbody th {
+  white-space: normal;
+}
+@media (max-width: 640px) {
+  table.t.wrap th,
+  table.t.wrap td {
+    padding: 10px 8px;
+  }
+}
 table.legs th {
   white-space: nowrap;
 }
@@ -368,6 +382,43 @@ table.legs th {
   }
   .fig {
     padding: 14px 12px 12px;
+  }
+}
+
+/* Adopter guide figures (components/guide-figures.tsx): a wide drawing and a narrow one of each; the
+   window width picks, so a phone gets a figure it can read without scrolling sideways. */
+.fig svg .sm {
+  font-size: 13px;
+}
+.fig svg .vb {
+  font-family: var(--mono);
+  font-size: 12.5px;
+  font-weight: 600;
+  letter-spacing: 0.6px;
+}
+.fig svg .la {
+  stroke: var(--accent);
+  stroke-width: 1.5;
+  fill: none;
+}
+.fig svg .aha {
+  fill: var(--accent);
+}
+.fig svg .ahm {
+  fill: var(--muted-2);
+}
+.fig svg.fn {
+  display: none;
+}
+@media (max-width: 640px) {
+  .fig svg.fw {
+    display: none;
+  }
+  .fig svg.fn {
+    display: block;
+    min-width: 0;
+    max-width: 420px;
+    margin-inline: auto;
   }
 }
 
@@ -638,6 +689,16 @@ li.run dd a {
   }
 }
 
+/* Output a page then explains line by line (the Adopter guide): long lines wrap, so no part of them
+   sits behind a sideways scroll. The bytes, and what the copy button copies, are unchanged. */
+.wrapcode {
+  margin-block: 1.25em;
+}
+.wrapcode pre code,
+.wrapcode pre code span {
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
+}
 /* A code line that runs past the edge shows a shadow at the right edge until it is scrolled to the end: the white
    cover moves with the text (local), the shadow stays put (scroll). Light theme, whose code background is white. */
 html:not(.dark) .nextra-code > pre {
@@ -647,4 +708,15 @@ html:not(.dark) .nextra-code > pre {
   background-size: 36px 100%, 16px 100%;
   background-repeat: no-repeat;
   background-attachment: local, scroll;
+}
+
+/* On a phone the theme's "Copy page" button floats beside the page title and squeezes it to half the
+   column. Below 640px it takes its own line, at the right, and the title gets the full width. */
+@media (max-width: 640px) {
+  article .x\:float-end {
+    float: none;
+    display: flex;
+    width: fit-content;
+    margin-inline-start: auto;
+  }
 }

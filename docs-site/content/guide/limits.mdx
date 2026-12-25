@@ -1,0 +1,46 @@
+---
+title: "Adopter guide: limits"
+description: "What an Agent Action Capsule does not show: truth, completeness, the state of the world, identity, and what asking and showing leak."
+---
+
+# Limits
+
+<p className="lede">A capsule shows what was recorded, by which key, and that it was not changed afterwards. This page lists what it does not show.</p>
+
+## A signature shows which key signed, not that the statement is true
+
+A party can seal a false record, and it will verify. What changes is that the false statement is signed and can be laid next to a counterparty's half or a witness's receipt. Where no second copy exists, it stands.
+
+## An agent can still not record
+
+"A capsule on every verdict" binds the party that records, and a reader cannot check it from the records alone. Only a counterparty that recorded its own half can show that a record was left out.
+
+## `confirmed` is not the state of the world
+
+It means the recorder bound the response it observed. If that response was wrong or forged on the way, the record is an accurate account of what the recorder saw.
+
+## A witness vouches for little
+
+Its receipt covers a checkpoint and a time, nothing else. A witness that only records checkpoints does not stop a log from showing different histories to different readers. That takes a witness that checks each checkpoint extends the last, and readers who rely on that same witness. Without any witness, time is the author's claim: a party can write any timestamp into a new capsule.
+
+The [glossary](/docs/glossary#witness) says what "witness" means on this site, and the [witness directory](/docs/witnesses) lists witnesses you can name.
+
+## Identity is out of scope
+
+A record does not say which person or company holds the key, or that the key was not stolen. Credentials, registries and your own key exchange answer that.
+
+## Asking and showing leak
+
+A request reveals what the requester cares about. A checkpoint reveals the size of a log, and two checkpoints reveal how fast it grows. A recipient can forward what it received.
+
+## The record decides nothing
+
+It does not approve, block, score or judge an action: your own rules do that. It does not move money, assign fault or enforce a result.
+
+## Not run for this guide
+
+These parts are described from the posted drafts or from documentation, and were not run: the manifest, the A2A and MCP bindings, the `exchange` subject and the two-way ask, derivations and the history card, retention commitments, per-field selective disclosure, the step against the public witness, the `capsulectl record action` wrapper and the framework adapters. Nothing was run on Linux.
+
+## See also
+
+[Attacks](/attacks) walks through what a check catches and what it cannot. [Back to the guide's first page](/docs/guide).
