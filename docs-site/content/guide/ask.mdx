@@ -11,7 +11,7 @@ import { FigAsk } from "../../components/guide-figures";
 
 Asking another party for its records has had no standard shape. Silence, an error and a stale cache look the same, and the asker has nothing to show for having asked.
 
-The evidence request draft standardizes the exchange, not the evidence. The requester asks. The responder holds records and answers. The draft defines the request, the reply and an HTTP API, and no new wire protocol. [How it works](/how-it-works#ask) has the short version. The draft is [draft-mih-agent-evidence-request](https://datatracker.ietf.org/doc/draft-mih-agent-evidence-request/) on the IETF Datatracker, and it has the member names this page leaves out. [Specifications](/docs/specifications) lists its current revision.
+The evidence request draft standardizes the exchange, not the evidence. The requester asks. The responder holds records and answers. The draft defines the request, the reply and an HTTP API, and no new wire protocol. [How it works](/how-it-works#ask) has the short version. The draft is [draft-mih-agent-evidence-request](https://datatracker.ietf.org/doc/draft-mih-agent-evidence-request/) on the IETF Datatracker, and it has the exact form of every member. [Specifications](/docs/specifications) lists its current revision.
 
 ## The request
 
@@ -37,7 +37,7 @@ A request is a small JSON map. These are the bytes one ask in [Your first reques
 </tbody>
 </table></div>
 
-`profile` is not a field of the posted draft. `capsulectl` adds it to name its own profile, and a responder ignores fields it does not know. Only the `record` form was run for this guide. The `exchange` form is from the posted draft and was not run.
+`profile` is not a request member that the posted draft defines. `capsulectl` adds it to name its own profile, and a responder ignores fields it does not know. The draft does list `profile` as an optional member of the reply, in [the table below](#how-the-asker-verifies-offline). Only the `record` form was run for this guide. The `exchange` form is from the posted draft and was not run.
 
 Subjects are digests, positions and opaque identifiers, never display names. A subject that does not resolve exactly is refused. A reply names the request by the SHA-256 of the request bytes as received, so the requester keeps the exact bytes it sent.
 
@@ -70,6 +70,29 @@ A responder may refuse one requester and answer another: access control is its p
 The draft states the limit. A responder that keeps two histories and steers each asker to one is caught only when two of its checkpoints are compared, by askers who share them or by an outside witness.
 
 ## How the asker verifies offline
+
+The envelope is one map. These are its members in the posted draft (revision -04, Section 5.5). The signature covers each of them except the four marked "not signed".
+
+<div className="tw"><table className="t wrap" id="guide-envelope">
+<thead><tr><th>Member</th><th>Presence and value</th></tr></thead>
+<tbody>
+<tr><th><code>request_digest</code></th><td>Required, signed. The digest of the request bytes.</td></tr>
+<tr><th><code>subject</code></th><td>Required, signed. The request's subject, by value.</td></tr>
+<tr><th><code>anchor</code></th><td>Required, signed. A map. Its <code>digest</code> is the digest of the checkpoint the answer verifies against, which the draft calls the anchor. Under <code>min_freshness</code> it also has <code>freshness</code>, the log size or time that checkpoint reaches.</td></tr>
+<tr><th><code>artifact_digest</code></th><td>Required, signed. The digest of the artifact bytes.</td></tr>
+<tr><th><code>responder</code></th><td>Required, signed. The key identifier of the signing key.</td></tr>
+<tr><th><code>issued_at</code></th><td>Required, signed. The time the envelope was issued.</td></tr>
+<tr><th><code>sig</code></th><td>Required, not signed. The signature by <code>responder</code> over the signed members.</td></tr>
+<tr><th><code>artifact</code></th><td>Required, not signed. The artifact, as bytes.</td></tr>
+<tr><th><code>derivation</code></th><td>Present when the request has one, signed. The request's derivation.</td></tr>
+<tr><th><code>verification</code></th><td>Present when proofs are sent, signed. An array with one map per proof: <code>kind</code>, which names its format, and <code>digest</code>, the digest of its bytes.</td></tr>
+<tr><th><code>verification_content</code></th><td>Present when <code>verification</code> is, not signed. An array of bytes: each proof, in the order of <code>verification</code>.</td></tr>
+<tr><th><code>profile</code></th><td>Optional, signed. The identifier of a profile the request named, when the responder answers under it.</td></tr>
+<tr><th><code>retention</code></th><td>Optional, not signed. A retention commitment, signed by its own issuer.</td></tr>
+</tbody>
+</table></div>
+
+The artifact and the proofs are outside the signature and still bound by it: the signed members hold the digest of each. A reply that carries `artifact_digest` is an envelope, and one that carries `reason` is a refusal.
 
 The requester checks an envelope in this order, with no further round trip.
 

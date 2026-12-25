@@ -7,11 +7,11 @@ import { FigVerbs } from "../../components/guide-figures";
 
 # Adopter guide: record, ask, verify
 
-<p className="lede">Record what an agent did, ask another party for its records, and check both offline. This guide is for the developer who has to build it.</p>
+<p className="lede">An Agent Action Capsule, or capsule, is a signed JSON record of one action an agent took, tried or refused, sealed at the time of the action. This guide is for the developer who has to record them, ask another party for its records, and check both offline.</p>
 
 Your agent issues a refund or calls a paid API. Later someone outside your team asks what it did. Your logs are your own word: they can be edited, and an outsider cannot check them.
 
-An [Agent Action Capsule](/docs/glossary#agent-action-capsule), or capsule, is a signed JSON record of one action an agent took, tried or refused, sealed at the time of the action. Sealed means the record's identifier is computed from its content and then signed. A trimmed one is below. [Record](/docs/guide/record) has it whole.
+Sealed means the record's identifier is computed from its content and then signed. The glossary has the [full definition](/docs/glossary#agent-action-capsule). A trimmed capsule is below. [Record](/docs/guide/record) has it whole.
 
 <div className="wrapcode">
 

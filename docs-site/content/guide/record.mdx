@@ -52,6 +52,8 @@ What each part says:
 
 The `capsule_id` is the SHA-256 of the record's canonical JSON, computed without three members: `capsule_id` itself, `signature` and `key_id`. The canonical form is JCS, the JSON Canonicalization Scheme of RFC 8785. Change one character and the identifier no longer matches.
 
+The `signature` value is hexadecimal text. Decoded, it is a Producer Envelope: a [COSE_Sign1](/docs/glossary#cose-sign1) object, a standard signed container (RFC 9052), whose payload is the raw bytes of the `capsule_id`. So the signature is over the identifier, not over the JSON (capsule draft -07, Section 3.1).
+
 The record's `spec_version` names revision -05 of the capsule draft. Revision -07, posted in December 2026, tells a producer to write that string: it selects no algorithm. [Specifications](/docs/specifications) lists the current revision.
 
 To click through a record field by field, use [Explore a capsule](/docs/explore).
@@ -123,7 +125,7 @@ A short value can be recovered from its digest by trying candidates. Use an allo
 
 ## Where the log and the key live
 
-With nothing configured, the first `seal()` creates the log, `capsule-ledger/`, which holds one SQLite file. Beside it the library writes a new private key, `capsule-ledger.signing_key.pem`, readable only by your user, and the public key, `capsule-ledger.signing_key.pub.pem`. Whoever holds the private key can sign records as you. `ledger=` or `CAPSULE_LEDGER` names another directory.
+With nothing configured, the first `seal()` creates the log, `capsule-ledger/`, which holds one SQLite file. Beside it the library writes a new private key, `capsule-ledger.signing_key.pem`, readable only by your user, and the public key, `capsule-ledger.signing_key.pub.pem`. Whoever holds the private key can sign records as you. `ledger=` or `CAPSULE_LEDGER` names another directory. The first `seal()` in a process also prints a notice on stderr that no witness is configured. That is expected: nothing has left your machine.
 
 Measured on one Apple M4 laptop with the Python library's defaults, over 200 calls: about 4 milliseconds per `seal()` and about 10 KB per record on disk. Most of that is the signature: the library's new keys are ML-DSA-65, a post-quantum scheme. One run, not a benchmark. The project's [post-quantum position](/docs/post-quantum) has the plan for signature schemes.
 
