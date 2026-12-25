@@ -259,6 +259,20 @@ table.t .dep {
   white-space: normal;
   overflow-wrap: anywhere;
 }
+/* a row that is a link target (the glossary's terms) clears the fixed header */
+table.t tr[id] {
+  scroll-margin-top: 6rem;
+}
+/* a table whose row headings are phrases (the Adopter guide): they wrap, so the table fits a phone */
+table.t.wrap tbody th {
+  white-space: normal;
+}
+@media (max-width: 640px) {
+  table.t.wrap th,
+  table.t.wrap td {
+    padding: 10px 8px;
+  }
+}
 table.legs th {
   white-space: nowrap;
 }
@@ -368,6 +382,43 @@ table.legs th {
   }
   .fig {
     padding: 14px 12px 12px;
+  }
+}
+
+/* Adopter guide figures (components/guide-figures.tsx): a wide drawing and a narrow one of each; the
+   window width picks, so a phone gets a figure it can read without scrolling sideways. */
+.fig svg .sm {
+  font-size: 13px;
+}
+.fig svg .vb {
+  font-family: var(--mono);
+  font-size: 12.5px;
+  font-weight: 600;
+  letter-spacing: 0.6px;
+}
+.fig svg .la {
+  stroke: var(--accent);
+  stroke-width: 1.5;
+  fill: none;
+}
+.fig svg .aha {
+  fill: var(--accent);
+}
+.fig svg .ahm {
+  fill: var(--muted-2);
+}
+.fig svg.fn {
+  display: none;
+}
+@media (max-width: 640px) {
+  .fig svg.fw {
+    display: none;
+  }
+  .fig svg.fn {
+    display: block;
+    min-width: 0;
+    max-width: 420px;
+    margin-inline: auto;
   }
 }
 
