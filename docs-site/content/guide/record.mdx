@@ -11,7 +11,7 @@ description: "RECORD for developers: what a capsule holds, three ways to write o
 
 ## The record
 
-A capsule is one JSON object. This is a whole record, laid out for the page, with the signature cut short. It is the record the [guide's first page](/docs/guide) shows trimmed.
+A capsule is one JSON object. This is the record the [guide's first page](/docs/guide) shows trimmed, here whole, with the signature cut short.
 
 ```json
 {
@@ -42,11 +42,11 @@ What each part says:
 <div className="tw"><table className="t wrap" id="guide-parts">
 <thead><tr><th>Part</th><th>What it says</th></tr></thead>
 <tbody>
-<tr><th>Identity</th><td>Which action, for which accountable party (<code>operator</code>), by which agent and version (<code>developer</code>), at the time the recorder states.</td></tr>
+<tr><th>Identity</th><td>Which action, for which accountable party (<code>operator</code>), by which agent and version (<code>developer</code>), at the time the recorder states. <code>action_type</code> is <code>decide</code> when a disposition was required and <code>fyi</code> for an informational record (capsule draft -07, Section 5.1).</td></tr>
 <tr><th><code>disposition</code></th><td>How the decision ended (<code>verdict_class</code>) and who decided: a person, a policy or the counterparty. The glossary lists <a className="ln" href="/docs/glossary#disposition">every value</a>.</td></tr>
 <tr><th><code>effect</code></th><td>What side effect was planned, sent, confirmed, failed or undone.</td></tr>
 <tr><th><code>assurance</code></th><td>What the record claims about itself. This one claims the least: self-attested, sent and not confirmed, standing alone.</td></tr>
-<tr><th>Digests</th><td>A digest is a SHA-256 fingerprint of content. The refund amount and the order number are not in the record. Only the digest of the input is.</td></tr>
+<tr><th>Digests</th><td>A digest is a SHA-256 fingerprint of content. The refund amount and the order number are not in the record. Only the digest of the input is, as <code>agent_input_digest</code> inside <code>model_attestation</code>.</td></tr>
 </tbody>
 </table></div>
 
@@ -54,7 +54,7 @@ The `capsule_id` is the SHA-256 of the record's canonical JSON, computed without
 
 The `signature` value is hexadecimal text. Decoded, it is a Producer Envelope: a [COSE_Sign1](/docs/glossary#cose-sign1) object, a standard signed container (RFC 9052), whose payload is the raw bytes of the `capsule_id`. So the signature is over the identifier, not over the JSON (capsule draft -07, Section 3.1).
 
-The record's `spec_version` names revision -05 of the capsule draft. Revision -07, posted in December 2026, tells a producer to write that string: it selects no algorithm. [Specifications](/docs/specifications) lists the current revision.
+The record's `spec_version` names revision -05 of the capsule draft. Revision -07 tells a producer to write that string: it selects no algorithm. [Specifications](/docs/specifications) lists the current revision.
 
 To click through a record field by field, use [Explore a capsule](/docs/explore).
 
