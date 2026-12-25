@@ -106,7 +106,7 @@ seal(reply, action="issue_refund", decision_id="refund-7f3a", **who,
 seal(request, action="issue_refund", **who, verdict="blocked")
 ```
 
-The first argument is the action's input. It is digested, not stored. `decision_id` is an id you make up to group the steps of one refund. A record sealed with one carries it in clear, as a top-level `decision_id` member, so never make it from a user, account or session identifier (capsule draft -07, Section 5.1). The record at the top of this page has none: its call passed none.
+The first argument is the payload. The library seals it as `agent_input`: digested, not stored. In the confirming call the payload is the reply. `decision_id` is an id you make up to group the steps of one refund. A record sealed with one carries it in clear, as a top-level `decision_id` member, so never make it from a user, account or session identifier (capsule draft -07, Section 5.1). The record at the top of this page has none: its call passed none.
 
 `confirms=` names the earlier record that this one follows up. `agent_output=` is the reply the agent observed: its digest becomes the response digest that a `confirmed` effect must carry. Amounts are strings: the library refuses a float, so that every program computes the same hash.
 
