@@ -896,9 +896,9 @@ capsulectl profile create --name local --type jsonl --jsonl-path ./capsules \\
   --signing-key-file producer.seed --trusted-key "$KEY"
 echo '{"spec_version":"capsule-seal-request/v1","capsule":{"ActionID":"demo-1","ActionType":"fyi","Operator":"example-operator","Developer":"example-developer","Timestamp":"2026-09-27T12:00:00Z"},"payload":{"case":1}}' > request.json   <span class="c"># an example request</span>
 capsulectl seal --profile local --request request.json --output artifact.json
-capsulectl verify --profile local --capsule artifact.json
-
-{"artifacts":{"payload":{"State":"present","Bound":true,"Verified":true}},
+capsulectl verify --profile local --capsule artifact.json</code></pre>
+<p>The last command prints, in part:</p>
+<pre class="code" aria-label="Example output"><code>{"artifacts":{"payload":{"State":"present","Bound":true,"Verified":true}},
  "capsule_identity":"<span class="ok">passed</span>", &hellip;, "producer_signature_and_trust":"<span class="ok">passed</span>", &hellip;}</code></pre>
 <p><code>capsulectl verify</code> recomputes the capsule's identity, checks the producer signature against the key your profile pins, and checks each bound original. A changed byte, or a producer key the profile does not trust, fails the check and the command exits non-zero. No network is needed.</p>
 
@@ -913,9 +913,9 @@ capsulectl store init --profile book
 ID=$(capsulectl publish --profile book --request request.json | jq -r .capsule_id)
 capsulectl cll checkpoint create --profile book
 capsulectl bundle --profile book --root "$ID" --out bundle.json
-capsulectl verify --bundle bundle.json
-
-{"bundle_digest":"&hellip;", &hellip;, "verdict":"<span class="ok">VALID</span>"}</code></pre>
+capsulectl verify --bundle bundle.json</code></pre>
+<p>The last command prints, in part:</p>
+<pre class="code" aria-label="Example output"><code>{"bundle_digest":"&hellip;", &hellip;, "verdict":"<span class="ok">VALID</span>"}</code></pre>
 <p>The commands are the ones capsulectl&rsquo;s own <a class="ln" href="https://github.com/action-state-group/capsule-evidence/blob/3701084bcce719e0d4fed2eac449727e1c95d61e/capsulectl/skills/capsulectl/scripts/run-scripted-demo.sh#L47-L60">scripted demo</a> runs (<code>bundle</code> at <a class="ln" href="https://github.com/action-state-group/capsule-evidence/blob/3701084bcce719e0d4fed2eac449727e1c95d61e/capsulectl/skills/capsulectl/scripts/run-scripted-demo.sh#L194">line 194</a>). This page reads the same bundle as <em>verified</em>. The bundle carries no originals, so the payload itself is not in it.</p>
 
 <h2>As a library</h2>

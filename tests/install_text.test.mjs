@@ -146,6 +146,16 @@ test("the verify page's capsulectl commands run as pasted: no placeholder key, n
   assert.match(t, /capsulectl verify --bundle bundle\.json/);
 });
 
+test("the verify page's capsulectl command boxes hold commands only; their sample output has its own box", () => {
+  const boxes = [...read("docs/verify-a-capsule.html").matchAll(/<pre[^>]*>([\s\S]*?)<\/pre>/g)]
+    .map((m) => m[1].replace(/<[^>]+>/g, ""));
+  const commands = boxes.filter((b) => /^(go install|KEY=|CKEY=)/m.test(b));
+  assert.equal(commands.length, 2, "block 1 and the bundle step");
+  for (const b of commands) assert.doesNotMatch(b, /\n\s*\n|^\{/m, "a blank line or a JSON line in a command box");
+  for (const out of ['{"artifacts"', '{"bundle_digest"'])
+    assert.ok(boxes.some((b) => b.startsWith(out)), `${out} sample output in a box of its own`);
+});
+
 test("home's Claude Code block records one action and verifies it", () => {
   const t = read("index.html");
   const panel = t.match(/<div class="tpanel[^"]*" role="tabpanel" id="panel-skill"[\s\S]*?<div class="tside">/)[0];
