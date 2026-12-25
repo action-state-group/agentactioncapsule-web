@@ -1,0 +1,101 @@
+---
+title: "Adopter guide: three use cases"
+description: "What to build for an auditor, for another agent, and inside a closed ecosystem: one diagram and a build list each, with what a reader can and cannot conclude from a check."
+---
+
+import { FigAuditor, FigAgents, FigEcosystem } from "../../components/guide-figures";
+
+# Three use cases
+
+<p className="lede">An auditor, another agent, and one platform that runs every agent. Each has one diagram, a build list, and a plain statement of what a reader may conclude.</p>
+
+## What you build
+
+<div className="tw"><table className="t wrap" id="guide-build">
+<thead><tr><th>Besides recording, you build</th><th>(a) An auditor</th><th>(b) Another agent</th><th>(c) A closed ecosystem</th></tr></thead>
+<tbody>
+<tr><th>A witness you do not run</th><td>Yes</td><td>Optional</td><td>Yes, before a record leaves</td></tr>
+<tr><th>An export of bundles</th><td>Yes</td><td>No</td><td>Yes, before a record leaves</td></tr>
+<tr><th>An endpoint that answers requests</th><td>Only if the auditor asks</td><td>Yes</td><td>No</td></tr>
+<tr><th>Public keys to hand over</th><td>Yours</td><td>Two each way</td><td>Yours</td></tr>
+</tbody>
+</table></div>
+
+## What a check shows
+
+Verification has four layers. Each answers a different question.
+
+<div className="tw"><table className="t wrap" id="guide-layers">
+<thead><tr><th>Check</th><th>Needs</th><th>Shows</th></tr></thead>
+<tbody>
+<tr><th>Identifier</th><td>The record's bytes only: no keys, no network, no clock</td><td>The record matches its <code>capsule_id</code>, and its claims are consistent (a <code>confirmed</code> effect has its digest)</td></tr>
+<tr><th>Signature</th><td>The signer's public key</td><td>The bytes are unaltered since that key signed. Not who holds the key</td></tr>
+<tr><th>Place in the log</th><td>A signed checkpoint and an <a className="ln" href="/docs/glossary#inclusion-proof">inclusion proof</a></td><td>The record is in the log at the position it claims</td></tr>
+<tr><th>Witness receipt</th><td>The witness's public key</td><td>The checkpoint existed by the receipt's time</td></tr>
+</tbody>
+</table></div>
+
+The first layer has verifiers in Python, TypeScript, Go and Rust, tested against the same public vectors, so a reader who distrusts one tool can run another. A verifier reports three things separately: checked and passed, checked and failed, and not checked. [Conformance vectors](/docs/conformance) has the vectors and the command for each language.
+
+A bundle holds capsules, the checkpoint of their log, the proofs that tie each record to that checkpoint, and any content the sender chose to disclose. A verifier recomputes the digest of disclosed content and compares it with the digest in the record. Content that was not disclosed is reported as withheld, never as blank or failed. Per-field concealment inside a record is a separate draft.
+
+For a person, `capsule-evidence ledger view` draws a log as a table in the terminal. Viewer pages for a browser were not run for this guide. On this site, [Verify a capsule](/docs/verify-a-capsule) checks a bundle in the page, and [Explore a capsule](/docs/explore) walks through an illustrative record field by field.
+
+## (a) An auditor [#auditor]
+
+Quillmere runs a support agent that issues refunds. An auditor wants the records behind last quarter's refunds, checked without trusting Quillmere's tooling.
+
+<FigAuditor />
+
+Quillmere exports a bundle for the records in scope: one record, one `decision_id`, a time window or the whole log. It sends its public key by a separate channel. A bundle needs a checkpoint, and the library cuts one only after a witness is named. Before that, `bundle` stops and says the log has no checkpoint. This is the output for a one-record bundle from a log with one record, after the local witness step described in [Record](/docs/guide/record#the-log-the-checkpoint-and-the-witness), with detail lines removed. `$ID` is the record's `capsule_id`.
+
+```console
+$ capsule-evidence bundle ./capsule-ledger --record $ID -o bundle.json
+$ capsule-evidence verify --bundle bundle.json --public-key-file capsule-ledger.signing_key.pub.pem
+  PASS       Every record is intact: its id recomputes from its content.
+  –          Every record is signed, and every signature checks.
+  PASS       Every record the file's records cite, to the stated depth, is in the file.
+  PASS       The log's checkpoint is signed, and the file's copy of it matches what was signed.
+  NOT SHOWN  Producer-selected file; this verifier cannot check its selection. Each record's own place in the log is checked below.
+  PASS       Each record is proven to be in the log at the position it claims.
+  NOT SHOWN  No witness receipt is checked: the file carries none, or no key is known for its witness.
+INCOMPLETE
+```
+
+The verdict is `INCOMPLETE`, and the output names why: Quillmere chose which records to include, and the verifier had no key for the witness. The signature line carries a dash, not `PASS`, because a supplied key does not show who signed. With the operator's name changed in the file, the same command prints `FAIL  At least one record does not match its own id` and `INVALID`.
+
+The auditor may conclude that these records are unaltered and sit where they claim in a log whose checkpoint Quillmere's key signed. It may not conclude that the bundle holds every refund.
+
+## (b) Another agent [#another-agent]
+
+Quillmere's agent issues a refund through Dunmarrow Pay, a payment provider with its own agent. Neither can read the other's log.
+
+<FigAgents />
+
+To build it, each side seals its own half, and the two halves cite each other by digest. Each side gives the other two public keys, one for replies and one for checkpoints, and decides what each outcome means to it. The draft defines no consequence.
+
+The two-way ask and the `exchange` subject are from the posted draft and were not run for this guide. [Your first request](/docs/guide/first-request) runs the ask one way, for one `record`, on one machine.
+
+Before dealing, one agent can ask the other for a history card. The posted draft defines it as a derivation answered with commitments only: checkpoints, outside receipts over them, and proofs that each checkpoint extends an earlier one. It holds no record content. The history card was not run for this guide.
+
+After dealing, either side can ask the other for its record of the exchange. A counterparty that sealed its own half can show an omission: it holds a signed reply citing a half that the responder now says it does not have.
+
+An exchange that both sides left out stays invisible. And a counterparty's half shows that an exchange existed and what each side committed to, not that either record is true.
+
+## (c) Inside a closed ecosystem [#closed-ecosystem]
+
+Tarnwick Marketplace runs every agent on its platform and holds every log. Why record in this form at all?
+
+<FigEcosystem />
+
+- **One form.** Every agent, whatever its framework, writes the same record. One verifier reads all of them.
+- **Order that is hard to rewrite quietly.** If checkpoints go to a witness the operator does not run, a later rewrite can be shown against a receipt someone else holds.
+- **Separate keys.** If each accountable party signs with its own key, a record shows which key signed, even though the platform stores it.
+
+A reader may not count two agents of one operator that "confirm" each other as independent. With one operator, one key and no outside witness, every record is self-attested.
+
+A record may later have to leave, for a dispute, a regulator or a partner. The figure lists what changes then and what does not: what entered a record cannot be removed. This case is reasoning from the drafts and the tools, not a description of a deployment.
+
+## Next
+
+[Your first request](/docs/guide/first-request) runs use case (b) one way. [Limits](/docs/guide/limits) says what none of this shows.

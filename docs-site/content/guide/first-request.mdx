@@ -1,0 +1,132 @@
+---
+title: "Adopter guide: your first request"
+description: "Run an evidence request between two organizations on one machine with capsulectl: an envelope that verifies, a signed refusal, and a recorded absence."
+---
+
+# Ask, and answer, your first request
+
+<p className="lede">Two directories stand for two organizations. One asks the other for a record over HTTP and gets each of the three outcomes: the evidence, a signed refusal, and an absence it records itself.</p>
+
+<div className="callout"><strong>What was run.</strong> Every block here was run on 25 December 2026, on macOS, in bash and in zsh. Nothing here was run on Linux. The ask goes one way, for one <code>record</code>, on one machine: the two-way ask is from the posted draft and was not run.</div>
+
+This runs [use case (b)](/docs/guide/use-cases#another-agent) one way, in one terminal, with `capsulectl` v0.1.27 and the two-organization example in the recording repository. `quillmere` asks and `dunmarrow-pay` answers. The example's sample booking stands in for the refund.
+
+You need `git`, `curl`, `openssl` and Python. To seal a first record with the Python library instead, use the [quickstart](/docs/quickstart).
+
+## 1\. Get the tool and the example
+
+Get the tool, check it against the release's checksums, and get the example. The first line names the platform: `darwin-arm64` here, or `linux-amd64` or `linux-arm64`. Where there is no `shasum`, use `sha256sum`.
+
+```bash
+VERSION=v0.1.27 PLATFORM=darwin-arm64
+URL=https://github.com/action-state-group/capsule-evidence/releases/download/capsulectl/$VERSION
+curl -fsSLO "$URL/capsulectl-$VERSION-$PLATFORM" && curl -fsSLO "$URL/SHA256SUMS"
+grep " capsulectl-$VERSION-$PLATFORM\$" SHA256SUMS | shasum -a 256 -c - &&
+  mkdir -p bin && mv "capsulectl-$VERSION-$PLATFORM" bin/capsulectl && chmod +x bin/capsulectl
+export PATH="$PWD/bin:$PATH"
+git clone -q --depth 1 --branch "capsulectl/$VERSION" \
+  https://github.com/action-state-group/capsule-evidence
+cd capsule-evidence/examples/two-organizations
+```
+
+## 2\. Make keys and a profile for each organization
+
+One key signs records, requests and replies, and the other signs checkpoints. The `exchange` directory stands for the channel the two already trust: only public keys go in it.
+
+```bash
+key() { capsulectl key generate --output "$1" |
+  python3 -c 'import json,sys; print(json.load(sys.stdin)["public_key"])'; }
+org() { ORG=$1; shift; XDG_CONFIG_HOME="$PWD/$ORG/config" "$@"; }
+mkdir -p exchange quillmere dunmarrow-pay
+for ORG in quillmere dunmarrow-pay; do
+  key $ORG/signing.seed > exchange/$ORG.pub
+  key $ORG/checkpoint.seed > exchange/$ORG.checkpoint.pub
+  org $ORG capsulectl profile create --name $ORG --type jsonl --jsonl-path "$PWD/$ORG/book" \
+    --namespace $ORG --log-id $ORG-log --log store --operator $ORG \
+    --signing-key-file "$PWD/$ORG/signing.seed" --trusted-key "$(cat exchange/$ORG.pub)" \
+    --checkpoint-signing-key-file "$PWD/$ORG/checkpoint.seed" \
+    --checkpoint-trusted-key "$(cat exchange/$ORG.checkpoint.pub)"
+  org $ORG capsulectl --profile $ORG store init
+done
+```
+
+## 3\. The responder records and serves
+
+Dunmarrow Pay records the exchange for Quillmere's key, cuts a checkpoint, and starts the sample server:
+
+```bash
+org dunmarrow-pay capsulectl --profile dunmarrow-pay publish --request booking.json \
+  --counterparty "$(cat exchange/quillmere.pub)" > dunmarrow-pay/publish.json
+org dunmarrow-pay capsulectl --profile dunmarrow-pay cll checkpoint create > /dev/null
+XDG_CONFIG_HOME="$PWD/dunmarrow-pay/config" python3 serve.py --profile dunmarrow-pay --port 8002 &
+SERVER=$!
+```
+
+## 4\. Ask, and verify the evidence
+
+Quillmere asks for that record by its id, signs the HTTP request, and verifies the reply under the two keys it already holds. The `ask` function takes a name for this ask's files. Any further arguments go to `http ask`.
+
+```bash
+field() { python3 -c 'import json,sys; print(json.load(open(sys.argv[1]))[sys.argv[2]])' "$@"; }
+ask() {
+  echo '{"subject":{"record":"'$(field dunmarrow-pay/publish.json capsule_id)'"},
+    "coverage":{"min_freshness":1},"nonce":"'$(openssl rand -hex 16)'"}' > quillmere/$1.ask.json
+  org quillmere capsulectl --profile quillmere request --request quillmere/$1.ask.json \
+    --responder dunmarrow-pay --output quillmere/$1.request.json > quillmere/$1.asked.json
+  capsulectl http ask --request quillmere/$1.request.json "${@:2}" \
+    --request-url http://127.0.0.1:8002/evidence --allow-private-network \
+    --output quillmere/$1.reply.json
+}
+
+ask first --signing-key-file quillmere/signing.seed
+org quillmere capsulectl --profile quillmere request \
+  --for "$(field quillmere/first.asked.json record_id)" --response quillmere/first.reply.json \
+  --responder-key "$(cat exchange/dunmarrow-pay.pub)" \
+  --responder-checkpoint-key "$(cat exchange/dunmarrow-pay.checkpoint.pub)"
+```
+
+The bytes sent are in `quillmere/first.request.json`. The first command prints `"outcome":"envelope"`. The second prints the record with `"outcome":"artifact"` and `"witness":"unwitnessed"`. [Ask and answer](/docs/guide/ask#how-the-asker-verifies-offline) lists what that verification checks.
+
+## 5\. Get a signed refusal
+
+The same ask without a signature gets a signed refusal, because the record was published for Quillmere's key only.
+
+```bash
+ask second
+cat quillmere/second.reply.json
+```
+
+The refusal from the run, laid out here with the signature cut short:
+
+```json
+{"issued_at":"2026-12-25T09:41:17Z",
+ "key_id":"00dbab6327efb1b3a4cd2eab045ef856585eb576004c72fbd36307e1ad9b518f",
+ "reason":"request_unauthenticated",
+ "request_digest":"03d051773a9fb6b657765e1fa918beac5a5be167e42747fb3197969958137f1c",
+ "sig":"485576de02ca8074..."}
+```
+
+Your key id, digest and time differ.
+
+## 6\. Record an absence
+
+Stop the responder and ask again. Once the waiting window has closed, at least a minute later, Quillmere records the absence itself:
+
+```bash
+kill $SERVER
+ask third --signing-key-file quillmere/signing.seed
+sleep 61
+org quillmere capsulectl --profile quillmere request \
+  --for "$(field quillmere/third.asked.json record_id)" \
+  --absent-until "$(date -u +%Y-%m-%dT%H:%M:%SZ)"
+```
+
+The ask prints `"status":"pending"`, and the last command prints `"outcome":"recorded_absence"`. No outside witness was used, so nothing here shows when a record was made. To clean up, delete the directory you started in.
+
+## What the sample leaves out
+
+The sample server is 77 lines of Python around one command, `capsulectl respond`. It serves no manifest, and it does not send the `Cache-Control: no-store` header that the posted draft requires on every reply. [Ask and answer](/docs/guide/ask#what-each-side-builds) says what a responder builds.
+
+## Next
+
+[Limits](/docs/guide/limits): what a verified answer does not show.
