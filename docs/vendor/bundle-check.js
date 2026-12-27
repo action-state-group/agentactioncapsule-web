@@ -2,17 +2,65 @@
 // Pure logic with no DOM and no network, so Node tests and the page run the same code.
 //
 //   verified      strict verdict VALID and the signatures claim passed
+//   earlier-form  as verified, but the log's checkpoint is in the draft -01 form, so what rests on
+//                 it is not independently verified (Evidence Bundle draft -05, Completeness)
 //   failed        strict verdict INVALID for an Evidence Bundle
 //   incomplete    strict verdict INCOMPLETE (nothing failed, something could not be shown)
 //   cannot-check  this browser cannot do Ed25519 (or SHA-256), so no strict verdict exists;
 //                 never a failure
 //   not-a-bundle  the input is not JSON, or is JSON but not an Evidence Bundle: nothing to
 //                 verify, not a verdict (`detail` says which)
+//   other-key     nothing failed, but the public key given signed nothing in the bundle
+//   bad-key       the text given as the public key is not one (`detail`: "private" or
+//                 "unreadable"): nothing was checked
 //
 // `lib` is the vendored module: { verifyBundle, Ed25519UnavailableError, decodeFragment,
-// categoryCoverageFails, CATEGORY_COVERAGE_PROPERTIES }.
+// categoryCoverageFails, CATEGORY_COVERAGE_PROPERTIES, coseKeyThumbprint }.
 
-export async function checkBundleText(text, lib) {
+// The DER that comes before the key bytes in the "BEGIN PUBLIC KEY" file of each key type a record
+// can be signed with, and the verifier's own fields for that key (COSE key type, algorithm, curve).
+const PUBLIC_KEYS = [
+  { prefix: "302a300506032b6570032100", size: 32, kty: 1, alg: -8, crv: 6 }, // Ed25519
+  { prefix: "308207b2300b0609608648016503040312038207a100", size: 1952, kty: 7, alg: -49, crv: 0 }, // ML-DSA-65
+  { prefix: "30820a32300b060960864801650304031303820a2100", size: 2592, kty: 7, alg: -50, crv: 0 }, // ML-DSA-87
+];
+const hex = (bytes) => Array.from(bytes, (b) => b.toString(16).padStart(2, "0")).join("");
+
+// True for the text, or the first bytes, of a private key file. Callers drop the text when it is.
+export const isPrivateKey = (text) => /-----BEGIN [A-Z0-9 ]*PRIVATE KEY/.test(text);
+
+// A PEM public key as { kty, alg, crv, pub }; null for empty text; "private" or "unreadable" otherwise.
+export function readPublicKey(text) {
+  if (isPrivateKey(text)) return "private";
+  if (!text.trim()) return null;
+  const pem = text.trim().match(/^-----BEGIN PUBLIC KEY-----([A-Za-z0-9+/=\s]+)-----END PUBLIC KEY-----$/);
+  if (!pem) return "unreadable";
+  let der;
+  try {
+    der = Uint8Array.from(atob(pem[1].replace(/\s/g, "")), (c) => c.charCodeAt(0));
+  } catch {
+    return "unreadable";
+  }
+  for (const { prefix, size, kty, alg, crv } of PUBLIC_KEYS) {
+    const start = prefix.length / 2;
+    if (der.length === start + size && hex(der.subarray(0, start)) === prefix) return { kty, alg, crv, pub: der.slice(start) };
+  }
+  return "unreadable";
+}
+
+// The ids a record or a checkpoint can name this key by: the key itself for Ed25519, else its
+// COSE Key Thumbprint.
+async function keyIds(key, lib) {
+  if (key.kty === 1) return [hex(key.pub)];
+  const prints = await Promise.all((key.alg === -50 ? ["SHA-256", "SHA-384"] : ["SHA-256"]).map((h) => lib.coseKeyThumbprint(key, h)));
+  return prints.filter(Boolean).map(hex);
+}
+
+const claim = (result, name) => result.strict.claims.find((c) => c.name === name);
+
+export async function checkBundleText(text, lib, keyText = "") {
+  const key = readPublicKey(keyText);
+  if (typeof key === "string") return { state: "bad-key", detail: key };
   let bundle;
   try {
     // The package's own reader (the one behind its bundle URL fragments): it keeps number spelling,
@@ -27,8 +75,18 @@ export async function checkBundleText(text, lib) {
     return { state: "not-a-bundle", detail: text.startsWith("\uFEFF") ? "byte-order-mark" : "not-json" };
   }
   let result;
+  let ids = [];
+  const stated = bundle?.checkpoint;
   try {
-    result = await lib.verifyBundle(bundle, { strict: true });
+    if (key) ids = await keyIds(key, lib);
+    const options = { strict: true, ...(key?.kty === 7 ? { candidateKeys: [key] } : {}) };
+    result = await lib.verifyBundle(bundle, options);
+    // The checkpoint is checked under the given key only when it did not check without it: with any
+    // key given, the verifier no longer checks an Ed25519 checkpoint under the key it carries.
+    if (key?.kty === 7 && claim(result, "checkpoint")?.findings.includes("checkpoint_unverified")) {
+      const again = await lib.verifyBundle(bundle, { ...options, checkpointKeys: [{ logId: stated.log_id, publicKey: key.pub }] });
+      if (claim(again, "checkpoint").status !== "withheld") result = again;
+    }
   } catch (error) {
     if (error instanceof lib.Ed25519UnavailableError || error?.name === "Ed25519UnavailableError") {
       return { state: "cannot-check", detail: "ed25519" };
@@ -63,12 +121,28 @@ export async function checkBundleText(text, lib) {
     });
   }
   const signatures = claims.find((c) => c.name === "signatures");
+  // Which key each signature held under, for the words beside the rows. An ML-DSA record names its
+  // key only by thumbprint, so without the key nothing can be said about it (`missing`).
+  const keys = { given: Boolean(key), byGiven: 0, byCarried: 0, missing: [], checkpointMissing: null };
+  for (const r of strict.records) {
+    if (r.signature === "authored") {
+      if (r.keySource === "caller" || (!r.keySource && ids.includes(r.keyId?.toLowerCase()))) keys.byGiven++;
+      else keys.byCarried++;
+    } else if (r.signature === "unchecked" && r.kid && !keys.missing.includes(r.kid)) keys.missing.push(r.kid);
+  }
+  if (claim(result, "checkpoint")?.findings.includes("checkpoint_unverified") && /^[0-9a-f]{64,96}$/i.test(stated?.key_id)) keys.checkpointMissing = stated.key_id;
+  // The signed checkpoint's own key id, present only when its signature held.
+  const givenUsed = keys.byGiven > 0 || ids.includes(strict.signedCheckpoint?.key_id);
   let state;
   if (strict.verdict === "INVALID") state = "failed";
-  else if (strict.verdict === "VALID" && signatures?.status === "pass") state = "verified";
+  else if (strict.verdict === "VALID" && signatures?.status === "pass") {
+    state = claims.some((c) => c.findings.includes("checkpoint_earlier_form")) ? "earlier-form" : "verified";
+  }
   else state = "incomplete";
+  if (key && !givenUsed && state !== "failed") state = "other-key";
   return {
     state,
+    keys,
     claims,
     beside,
     records: strict.records.map((r) => ({
