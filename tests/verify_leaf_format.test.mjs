@@ -56,6 +56,8 @@ test("no named format means the older one", async () => {
 test("a byte-order mark is refused, pasted or uploaded", async () => {
   const r = await checkBundleText("\ufeff" + JSON.stringify(older), lib);
   assert.equal(r.state, "not-a-bundle");
+  assert.equal(r.detail, "byte-order-mark");
+  assert.equal((await checkBundleText("{", lib)).detail, "not-json");
   const page = readFileSync(new URL("../docs/verify-a-capsule.html", import.meta.url), "utf8");
   assert.match(page, /new TextDecoder\("utf-8", \{ ignoreBOM: true \}\)\.decode\(await f\.arrayBuffer\(\)\)/);
 });
