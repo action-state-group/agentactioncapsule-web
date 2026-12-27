@@ -423,6 +423,7 @@ const GLOSS = {
   membership_verifier_unavailable: UNCHECKABLE,
   completeness_evidence_absent: "The file does not carry both a checkpoint and the proofs that place its records in the log.",
   completeness_malformed: "The file’s statement of what it covers cannot be read.",
+  leaf_format_invalid: "The file names a log entry format that this verifier does not know.",
   range_proof_invalid: "The proof that these records are an unbroken run of the log does not hold.",
   membership_proof_invalid: "The proof that record … is in the log does not hold.",
   membership_record_missing: "Nothing in this file accounts for log position ….",
@@ -535,7 +536,8 @@ file.addEventListener("change", async () => {
   run.disabled = true;
   const mine = current;
   try {
-    const t = await f.text();
+    // Keep a byte-order mark, which f.text() drops: the verifier refuses a file that starts with one.
+    const t = new TextDecoder("utf-8", { ignoreBOM: true }).decode(await f.arrayBuffer());
     if (mine === current) text.value = t;
   } finally {
     if (mine === current) run.disabled = false;

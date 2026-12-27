@@ -25,3 +25,37 @@ for (const name of ["leaf-mmr-profile-01-bundle", "leaf-cll-02-bundle"]) {
     assert.equal(membership(r), "fail");
   });
 }
+
+const load = (name) => JSON.parse(readFileSync(new URL(`./fixtures/${name}.json`, import.meta.url), "utf8"));
+const named = load("leaf-mmr-profile-01-bundle");
+const older = load("leaf-cll-02-bundle");
+const run = (bundle) => checkBundleText(JSON.stringify(bundle), lib);
+const findings = (r) => r.claims.flatMap((c) => c.findings);
+const withLeaf = (bundle, leaf) => {
+  const copy = structuredClone(bundle);
+  if (leaf === undefined) delete copy.completeness_certificate.leaf;
+  else copy.completeness_certificate.leaf = leaf;
+  return copy;
+};
+
+test("an unknown entry format fails with leaf_format_invalid", async () => {
+  const r = await run(withLeaf(named, "something-else"));
+  assert.equal(r.state, "failed");
+  assert.ok(findings(r).some((f) => f.startsWith("leaf_format_invalid")), findings(r).join());
+});
+
+test("the wrong known format fails", async () => {
+  assert.equal((await run(withLeaf(named, "cll-02"))).state, "failed");
+  assert.equal((await run(withLeaf(older, "mmr-profile-01"))).state, "failed");
+});
+
+test("no named format means the older one", async () => {
+  assert.equal((await run(withLeaf(older, undefined))).state, "verified");
+});
+
+test("a byte-order mark is refused, pasted or uploaded", async () => {
+  const r = await checkBundleText("\ufeff" + JSON.stringify(older), lib);
+  assert.equal(r.state, "not-a-bundle");
+  const page = readFileSync(new URL("../docs/verify-a-capsule.html", import.meta.url), "utf8");
+  assert.match(page, /new TextDecoder\("utf-8", \{ ignoreBOM: true \}\)\.decode\(await f\.arrayBuffer\(\)\)/);
+});
