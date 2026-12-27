@@ -29,10 +29,11 @@ async function banner(input, src = script, key = "") {
 }
 
 const NO_RECEIPT = "No outside witness has vouched for this log: the bundle carries no witness receipt.";
+const EARLIER = "The log’s checkpoint is in an earlier form. Its signature checks, but coverage and place in the log are not independently verified.";
 const HAS_RECEIPT = /^<strong>A witness receipt came with this log, but this page could not check it\. A bad receipt would look the same here\. To check it, use <code>capsulectl verify --bundle<\/code> with <code>--witness-directory<\/code>\.<\/strong> /;
 
 test("a bundle with no witness receipt says no outside witness vouched, and the title lists what was not checked", async () => {
-  const b = await banner(fx("strict-valid-bundle.json"));
+  const b = await banner(fx("strict-valid-current-form.json"));
   assert.equal(b.cls, "verified");
   assert.equal(b.title, "Verified: intact, and signed by the keys it carries. Not checked: Witness receipts");
   assert.ok(b.body.startsWith(`<strong>${NO_RECEIPT}</strong> Every check that ran passed, and each record`));
@@ -60,7 +61,7 @@ test("an incomplete bundle says which rows are not shown to hold, and says Incom
   const b = await banner(fx("strict-incomplete-unsigned-record.json"));
   assert.equal(b.cls, "incomplete");
   assert.equal(b.title, "Incomplete: nothing failed, but part of it could not be checked");
-  assert.match(b.body, /^<strong>No outside witness has vouched[^<]*Passed: Record identity, [^<]*Not shown to hold: Producer signatures\.<\/strong> /);
+  assert.match(b.body, /^<strong>The log’s checkpoint is in an earlier form\.[^<]*No outside witness has vouched[^<]*Passed: Record identity, Graph closure\. Not shown to hold: Producer signatures\.<\/strong> /);
 });
 
 test("a failed bundle with a withheld row names it in the banner", async () => {
@@ -70,7 +71,7 @@ test("a failed bundle with a withheld row names it in the banner", async () => {
   assert.equal(b.cls, "failed");
   assert.equal(b.title, "Failed");
   assert.ok(b.body.startsWith("At least one check failed"), "the failure comes first");
-  assert.ok(b.body.endsWith(`<strong>${NO_RECEIPT}</strong>`));
+  assert.ok(b.body.endsWith(`<strong>${EARLIER} ${NO_RECEIPT}</strong>`));
 });
 
 test("without a witness directory the page does not look inside a receipt: only a missing, empty or non-base64 one fails", async () => {
@@ -122,10 +123,9 @@ const producer = fx("mldsa-producer.pub.pem"), other = fx("mldsa-other.pub.pem")
 test("a default record with its producer's key reads as the command line does: only the selection and the witness are open", async () => {
   const b = await banner(fx("mldsa-carried-key.json"), script, producer);
   assert.equal(b.title, "Incomplete: nothing failed, but part of it could not be checked");
-  assert.match(b.body, /Passed: Record identity, Producer signatures, Graph closure, Signed checkpoint, Per-record membership\. Not shown to hold: Interval coverage\.<\/strong>/);
+  assert.match(b.body, /Passed: Record identity, Producer signatures, Graph closure\. Not shown to hold: Interval coverage\.<\/strong>/);
   assert.ok(row(b.out, "Producer signatures").includes(GIVEN));
-  assert.match(row(b.out, "Signed checkpoint"), /^<td class="pass">.*earlier form of draft -01/s);
-  assert.equal(b.out.split("checkpoint_earlier_form").length, 2, "said once");
+  assert.match(row(b.out, "Signed checkpoint"), /^<td class="withheld">earlier form.*earlier form of draft -01/s);
 });
 
 test("without the key, the row says whose public key is missing, and never that the browser cannot check", async () => {
@@ -137,13 +137,13 @@ test("without the key, the row says whose public key is missing, and never that 
   assert.ok(row((await banner(fx("mldsa-no-key.json"), script, producer)).out, "Producer signatures").includes(GIVEN));
 });
 
-test("another producer's key is named in the title, and does not take a pass away from an Ed25519 checkpoint", async () => {
+test("another producer's key is named in the title, and does not take the result away from an Ed25519 checkpoint", async () => {
   for (const f of ["mldsa-carried-key.json", "mldsa-no-key.json", "ed25519-checkpoint.json"]) {
     const b = await banner(fx(f), script, other);
     assert.equal(b.title, "Not signed under the public key you gave", f);
     assert.ok(!b.out.includes(GIVEN), f);
   }
-  assert.match(row((await banner(fx("ed25519-checkpoint.json"), script, other)).out, "Signed checkpoint"), /^<td class="pass">/);
+  assert.match(row((await banner(fx("ed25519-checkpoint.json"), script, other)).out, "Signed checkpoint"), /^<td class="withheld">earlier form/);
   assert.equal((await banner(fx("strict-valid-bundle.json"), script, other)).title, "Not signed under the public key you gave");
 });
 
@@ -157,7 +157,24 @@ test("when only some records are signed under the given key, the title and both 
   const stubbed = script.replace(/const \[v, c\] = await[^\n]*\n\s*lib = \{[^\n]*\n/, () => `lib = { check: async () => ({ state: "verified", keys: { given: true, byGiven: 1, byCarried: 2, missing: [], checkpointMissing: null }, claims: [{ name: "signatures", status: "pass", findings: [] }], beside: [], records: [] }) };\n`);
   assert.notEqual(stubbed, script, "stub patch applied");
   const b = await banner("{}", stubbed);
-  assert.equal(b.title, "Verified: intact, and signed, but only some records under the public key you gave");
+  assert.equal(b.title, "Verified: intact and signed; only some records are under the public key you gave");
   assert.match(b.body, /holds under the public key you gave or a key this file brings with it/);
   assert.ok(b.out.includes(`1 of 3 records: ${GIVEN}`) && b.out.includes(`2 of 3 records: ${CARRIED}`));
+});
+
+// What the newcomer starter kit exports: one whole stretch of a log, under a checkpoint in the form
+// of draft -01, which capsule-evidence 0.26.0 writes. The command says VALID.
+test("a whole stretch under an earlier-form checkpoint is Valid, never Verified, and its three rows carry the label", async () => {
+  const b = await banner(fx("kit-original.json"), script, fx("kit-producer.pub.pem"));
+  assert.equal(b.title, "Valid: intact, and signed under the public key you gave. Not independently verified: Interval coverage, Per-record membership. Not checked: Witness receipts");
+  assert.equal(b.cls, "incomplete");
+  assert.ok(b.body.startsWith(`<strong>${EARLIER} `), b.body);
+  for (const label of ["Signed checkpoint", "Interval coverage", "Per-record membership"]) {
+    assert.match(row(b.out, label), /^<td class="withheld">earlier form<\/td><td>.*<code>checkpoint_earlier_form<\/code>/s, label);
+  }
+  for (const label of ["Interval coverage", "Per-record membership"]) assert.match(row(b.out, label), /so it is not independently verified\./, label);
+  assert.doesNotMatch(b.out, /[Vv]erified: intact/);
+  const changed = fx("kit-original.json").replace('"developer":"agent-shop-chat-01"', '"developer":"agent-shop-chat-02"');
+  assert.notEqual(changed, fx("kit-original.json"));
+  assert.equal((await banner(changed, script, fx("kit-producer.pub.pem"))).title, "Failed");
 });

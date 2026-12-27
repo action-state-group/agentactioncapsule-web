@@ -8,7 +8,9 @@ import * as lib from "../docs/vendor/aac-bundle-verifier.js";
 import { checkBundleText, readPublicKey } from "../docs/vendor/bundle-check.js";
 
 const read = (p) => readFileSync(new URL(p, import.meta.url), "utf8");
-const valid = read("./fixtures/strict-valid-bundle.json");
+const valid = read("./fixtures/strict-valid-current-form.json");
+// The same kind of bundle under a checkpoint in the form of draft -01; it carries a number.
+const earlier = read("./fixtures/strict-valid-bundle.json");
 const check = (text) => checkBundleText(text, lib);
 
 async function withoutCrypto(replacement, fn) {
@@ -26,6 +28,7 @@ test("a strict-valid bundle is verified, signatures claim passing", async () => 
   assert.equal(r.state, "verified");
   assert.equal(r.claims.find((c) => c.name === "signatures").status, "pass");
   assert.ok(r.records.length > 0 && r.records.every((x) => x.signature === "authored" && x.identityOk));
+  assert.equal((await check(earlier)).state, "earlier-form");
 });
 
 test("a one-byte change to any record signature fails", async () => {
@@ -86,8 +89,8 @@ test("JSON that is not an evidence bundle is nothing to verify, not failed", asy
 });
 
 test("a changed number spelling is not normalised away (1 -> 1.0 must not verify)", async () => {
-  const respelled = valid.replace('"seq": 1,', '"seq": 1.0,');
-  assert.notEqual(respelled, valid);
+  const respelled = earlier.replace('"seq": 1,', '"seq": 1.0,');
+  assert.notEqual(respelled, earlier);
   const r = await check(respelled);
   assert.notEqual(r.state, "verified");
 });
@@ -181,8 +184,8 @@ test("the page drops a private key from either field and file button, and never 
     assert.equal(el("vb-key-note").hidden, false, what);
     for (const e of Object.values(els)) assert.ok(!`${e.value}${e.textContent}${e.innerHTML}`.includes(body), what);
   };
-  for (const id of ["vb-key", "vb-text"]) {
-    el(id).value = secret;
+  for (const [id, before] of [["vb-key", ""], ["vb-text", ""], ["vb-key", "{ "], ["vb-key", "{\"a\":1}\n"]]) {
+    el(id).value = before + secret;
     el(id).handlers.input();
     clean(id);
     assert.equal(el(id).value, "");

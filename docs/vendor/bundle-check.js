@@ -2,6 +2,8 @@
 // Pure logic with no DOM and no network, so Node tests and the page run the same code.
 //
 //   verified      strict verdict VALID and the signatures claim passed
+//   earlier-form  as verified, but the log's checkpoint is in the draft -01 form, so what rests on
+//                 it is not independently verified (Evidence Bundle draft -05, Completeness)
 //   failed        strict verdict INVALID for an Evidence Bundle
 //   incomplete    strict verdict INCOMPLETE (nothing failed, something could not be shown)
 //   cannot-check  this browser cannot do Ed25519 (or SHA-256), so no strict verdict exists;
@@ -133,7 +135,9 @@ export async function checkBundleText(text, lib, keyText = "") {
   const givenUsed = keys.byGiven > 0 || ids.includes(strict.signedCheckpoint?.key_id);
   let state;
   if (strict.verdict === "INVALID") state = "failed";
-  else if (strict.verdict === "VALID" && signatures?.status === "pass") state = "verified";
+  else if (strict.verdict === "VALID" && signatures?.status === "pass") {
+    state = claims.some((c) => c.findings.includes("checkpoint_earlier_form")) ? "earlier-form" : "verified";
+  }
   else state = "incomplete";
   if (key && !givenUsed && state !== "failed") state = "other-key";
   return {
