@@ -23,7 +23,8 @@ export async function checkBundleText(text, lib) {
     for (let i = 0; i < bytes.length; i += 0x8000) binary += String.fromCharCode(...bytes.subarray(i, i + 0x8000));
     bundle = lib.decodeFragment(btoa(binary).replace(/\+/g, "-").replace(/\//g, "_").replace(/=+$/, ""));
   } catch (error) {
-    return { state: "not-a-bundle", detail: "not-json" };
+    // The reader refuses a leading byte-order mark; say so, since the reader of the page cannot see it.
+    return { state: "not-a-bundle", detail: text.startsWith("\uFEFF") ? "byte-order-mark" : "not-json" };
   }
   let result;
   try {
