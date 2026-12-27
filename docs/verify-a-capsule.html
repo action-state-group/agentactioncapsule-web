@@ -282,11 +282,12 @@ ledger: INCOMPLETE: no signed checkpoint; deletion and reordering were not check
 <p><code>capsule-evidence verify</code> recomputes every capsule's digest and chain link with the reference verifier from <code>agent-action-capsule</code> (which ships as a dependency, and whose own <code>agent-action-capsule verify</code> runs that structural check alone) <em>and</em> checks each producer signature it finds. A tampered record prints <code>INVALID</code> and the command exits 1. Neither check needs the network.</p>
 
 <h2>With the Go CLI: <code>capsulectl</code></h2>
-<p>If you would rather not run Python, <code>capsulectl</code> is a standalone Go binary (released from the capsule-evidence repository) that seals and verifies its own artifact records &mdash; it does not read the Python ledger store above, so use it end to end. The <a class="ln" href="https://github.com/action-state-group/capsule-evidence/releases">capsulectl releases</a> (tags that start with <code>capsulectl/v</code>) have binaries for Linux (amd64, arm64) and macOS on Apple silicon (arm64), with a <code>SHA256SUMS</code> file and a Sigstore bundle. The commands below install the newest release after checking it against <code>SHA256SUMS</code>, then make two keys and a profile that keeps its own log, record one action, and write and verify a bundle:</p>
+<p>If you would rather not run Python, <code>capsulectl</code> is a standalone Go binary (released from the capsule-evidence repository) that seals and verifies its own artifact records &mdash; it does not read the Python ledger store above, so use it end to end. The <a class="ln" href="https://github.com/action-state-group/capsule-evidence/releases">capsulectl releases</a> (tags that start with <code>capsulectl/v</code>) have binaries for Linux (amd64, arm64) and macOS on Apple silicon (arm64), with a <code>SHA256SUMS</code> file and a Sigstore bundle. The commands below work in a new <code>capsule-demo</code> directory and leave your own <code>capsulectl</code> and its profiles alone: they download the newest release there, check it against <code>SHA256SUMS</code>, then make two keys and a profile that keeps its own log, record one action, and write and verify a bundle:</p>
 <pre class="code"><code>(
 set -e
-mkdir -p capsule-demo
+mkdir capsule-demo
 cd capsule-demo
+export XDG_CONFIG_HOME="$PWD/config"
 
 RELEASES=$(curl -fsSL "https://api.github.com/repos/action-state-group/capsule-evidence/releases?per_page=100")
 TAG=$(printf '%s\n' "$RELEASES" |
@@ -298,9 +299,8 @@ curl -fsSLO "$URL/SHA256SUMS"
 awk -v f="$BIN" '$2 == f { print; n = 1 } END { exit !n }' SHA256SUMS &gt; capsulectl.sha256
 if command -v sha256sum &gt; /dev/null; then sha256sum -c capsulectl.sha256; else shasum -a 256 -c capsulectl.sha256; fi
 chmod +x "$BIN"
-mkdir -p ~/.local/bin
-mv "$BIN" ~/.local/bin/capsulectl
-export PATH="$HOME/.local/bin:$PATH"
+mv "$BIN" capsulectl
+export PATH="$PWD:$PATH"
 
 SIGNING_PUBLIC_KEY=$(capsulectl key generate -o signing.seed | sed -n 's/.*"public_key":"\([0-9a-f]*\)".*/\1/p')
 CHECKPOINT_PUBLIC_KEY=$(capsulectl key generate -o checkpoint.seed | sed -n 's/.*"public_key":"\([0-9a-f]*\)".*/\1/p')

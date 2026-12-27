@@ -111,6 +111,44 @@ test("verify page's capsulectl block looks up the newest tag, fills its own keys
   assert.match(t, /ledger: INCOMPLETE: no signed checkpoint/);
 });
 
+// Run the verify page's block as a reader pastes it, with curl, the checksum tools and capsulectl stubbed.
+function runDemo(shell, { checksum }) {
+  const html = read("docs/verify-a-capsule.html");
+  const code = [...html.matchAll(/<pre class="code"><code>([\s\S]*?)<\/code><\/pre>/g)].map((m) => m[1]).find((c) => c.includes("RELEASES="));
+  assert.ok(code, "capsulectl block not found");
+  const block = code.replace(/&lt;/g, "<").replace(/&gt;/g, ">").replace(/&amp;/g, "&");
+  const dir = mkdtempSync(join(tmpdir(), "demo-"));
+  try {
+    const bin = join(dir, "bin");
+    mkdirSync(bin);
+    const stub = (name, body) => { writeFileSync(join(bin, name), `#!/bin/sh\n${body}\n`); chmodSync(join(bin, name), 0o755); };
+    stub("shasum", `exit ${checksum}`);
+    stub("sha256sum", `exit ${checksum}`);
+    stub("curl", `for a; do :; done
+case "$a" in
+  *api.github.com*) echo '  "tag_name": "capsulectl/v9.8.7",' ;;
+  */SHA256SUMS) for p in darwin-arm64 linux-amd64 linux-arm64 darwin-amd64; do echo "0  capsulectl-v9.8.7-$p"; done > SHA256SUMS ;;
+  *) printf '#!/bin/sh\\necho "$XDG_CONFIG_HOME $*" >> "${dir}/calls"\\n' > "$(basename "$a")" ;;
+esac`);
+    const r = spawnSync(shell, ["-c", block + "\n"], { cwd: dir, encoding: "utf8", env: { PATH: `${bin}:/usr/bin:/bin`, HOME: dir } });
+    const calls = existsSync(join(dir, "calls")) ? readFileSync(join(dir, "calls"), "utf8") : "";
+    return { ...r, calls, demo: join(dir, "capsule-demo") };
+  } finally {
+    rmSync(dir, { recursive: true, force: true });
+  }
+}
+
+for (const sh of shells) {
+  test(`${sh}: the verify page's block ends in verify --bundle with its own config, and runs nothing on a checksum mismatch`, () => {
+    const ok = runDemo(sh, { checksum: 0 });
+    assert.equal(ok.status, 0, ok.stderr);
+    assert.match(ok.calls, /capsule-demo\/config bundle --profile demo .*--out bundle\.json\n.*verify --bundle bundle\.json\n$/);
+    const bad = runDemo(sh, { checksum: 1 });
+    assert.notEqual(bad.status, 0);
+    assert.equal(bad.calls, "");
+  });
+}
+
 test("quickstart shows the full verify --store output", () => {
   const t = read("docs-site/content/quickstart.mdx");
   assert.match(t, /by provenance mode:/);
