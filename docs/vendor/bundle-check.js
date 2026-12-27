@@ -54,6 +54,8 @@ async function keyIds(key, lib) {
   return prints.filter(Boolean).map(hex);
 }
 
+const claim = (result, name) => result.strict.claims.find((c) => c.name === name);
+
 export async function checkBundleText(text, lib, keyText = "") {
   const key = readPublicKey(keyText);
   if (typeof key === "string") return { state: "bad-key", detail: key };
@@ -74,17 +76,15 @@ export async function checkBundleText(text, lib, keyText = "") {
   let ids = [];
   const stated = bundle?.checkpoint;
   try {
-    const options = { strict: true };
-    if (key) {
-      ids = await keyIds(key, lib);
-      if (key.kty === 7) {
-        options.candidateKeys = [key];
-        // Only for a checkpoint that names this key: with any key given, the verifier no longer
-        // checks an Ed25519 checkpoint under the key it carries.
-        if (ids.includes(stated?.key_id)) options.checkpointKeys = [{ logId: stated.log_id, publicKey: key.pub }];
-      }
-    }
+    if (key) ids = await keyIds(key, lib);
+    const options = { strict: true, ...(key?.kty === 7 ? { candidateKeys: [key] } : {}) };
     result = await lib.verifyBundle(bundle, options);
+    // The checkpoint is checked under the given key only when it did not check without it: with any
+    // key given, the verifier no longer checks an Ed25519 checkpoint under the key it carries.
+    if (key?.kty === 7 && claim(result, "checkpoint")?.findings.includes("checkpoint_unverified")) {
+      const again = await lib.verifyBundle(bundle, { ...options, checkpointKeys: [{ logId: stated.log_id, publicKey: key.pub }] });
+      if (claim(again, "checkpoint").status !== "withheld") result = again;
+    }
   } catch (error) {
     if (error instanceof lib.Ed25519UnavailableError || error?.name === "Ed25519UnavailableError") {
       return { state: "cannot-check", detail: "ed25519" };
@@ -124,13 +124,13 @@ export async function checkBundleText(text, lib, keyText = "") {
   const keys = { given: Boolean(key), byGiven: 0, byCarried: 0, missing: [], checkpointMissing: null };
   for (const r of strict.records) {
     if (r.signature === "authored") {
-      if (r.keySource === "caller" || (!r.keySource && ids.includes(r.keyId))) keys.byGiven++;
+      if (r.keySource === "caller" || (!r.keySource && ids.includes(r.keyId?.toLowerCase()))) keys.byGiven++;
       else keys.byCarried++;
     } else if (r.signature === "unchecked" && r.kid && !keys.missing.includes(r.kid)) keys.missing.push(r.kid);
   }
-  const checkpoint = claims.find((c) => c.name === "checkpoint");
-  if (checkpoint?.findings.includes("checkpoint_unverified") && /^[0-9a-f]{64,96}$/.test(stated?.key_id)) keys.checkpointMissing = stated.key_id;
-  const givenUsed = keys.byGiven > 0 || (checkpoint?.status === "pass" && ids.includes(stated?.key_id));
+  if (claim(result, "checkpoint")?.findings.includes("checkpoint_unverified") && /^[0-9a-f]{64,96}$/i.test(stated?.key_id)) keys.checkpointMissing = stated.key_id;
+  // The signed checkpoint's own key id, present only when its signature held.
+  const givenUsed = keys.byGiven > 0 || ids.includes(strict.signedCheckpoint?.key_id);
   let state;
   if (strict.verdict === "INVALID") state = "failed";
   else if (strict.verdict === "VALID" && signatures?.status === "pass") state = "verified";

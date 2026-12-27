@@ -147,6 +147,11 @@ test("an Ed25519 public key is matched with the key the record names", async () 
   const r = await checkBundleText(valid, lib, own);
   assert.equal(r.state, "verified");
   assert.ok(r.keys.byGiven > 0);
+  const upper = structuredClone(bundle);
+  for (const x of upper.records) x.key_id = x.key_id.toUpperCase();
+  const spelled = await checkBundleText(JSON.stringify(upper), lib, own);
+  assert.notEqual(spelled.state, "other-key");
+  assert.equal(spelled.keys.byGiven, r.keys.byGiven);
   const another = pem(generateKeyPairSync("ed25519").publicKey, "spki");
   assert.equal((await checkBundleText(valid, lib, another)).state, "other-key");
 });
@@ -200,4 +205,63 @@ test("the page drops a private key from either field and file button, and never 
   await el("vb-key-file").handlers.change();
   assert.equal(el("vb-key").value, pub);
   assert.equal(el("vb-key-note").hidden, true);
+});
+
+test("a checkpoint is matched by the key that signed it, also when the file's copy names none", async () => {
+  const bundle = JSON.parse(read("./fixtures/mldsa-carried-key.json"));
+  delete bundle.checkpoint.key_id;
+  const r = await checkBundleText(JSON.stringify(bundle), lib, read("./fixtures/mldsa-producer.pub.pem"));
+  assert.equal(r.claims.find((c) => c.name === "checkpoint").status, "pass");
+  // Only the checkpoint, here Ed25519 and with no key id beside it, is under the given key.
+  const ed = JSON.parse(read("./fixtures/ed25519-checkpoint.json"));
+  const id = Buffer.from(ed.checkpoint.key_id, "hex");
+  delete ed.checkpoint.key_id;
+  const stub = { ...lib, verifyBundle: async (b, o) => {
+    const out = await lib.verifyBundle(b, o);
+    return { ...out, strict: { ...out.strict, records: out.strict.records.map((x) => ({ ...x, keyId: "0".repeat(64) })) } };
+  } };
+  const own = `-----BEGIN PUBLIC KEY-----\n${Buffer.concat([Buffer.from("302a300506032b6570032100", "hex"), id]).toString("base64")}\n-----END PUBLIC KEY-----\n`;
+  const e = await checkBundleText(JSON.stringify(ed), stub, own);
+  assert.equal(e.keys.byGiven, 0);
+  assert.equal(e.state, "incomplete");
+});
+
+test("a file still being read for one field survives a change to the other, and Verify waits for it", async () => {
+  const page = read("../docs/verify-a-capsule.html").match(/<script type="module" id="bundle-verify">([\s\S]*?)<\/script>/)[1];
+  const els = {};
+  const el = (id) => (els[id] ??= { value: "", textContent: "", hidden: false, innerHTML: "", disabled: false, handlers: {}, files: [], addEventListener(t, f) { this.handlers[t] = f; } });
+  await new (Object.getPrototypeOf(async () => {}).constructor)("document", page)({ getElementById: el });
+  const slow = (body) => {
+    let go;
+    const gate = new Promise((ok) => { go = ok; });
+    const blob = new Blob([body]);
+    return { go, size: blob.size, slice: (a, b) => blob.slice(a, b), arrayBuffer: () => gate.then(() => blob.arrayBuffer()), text: () => gate.then(() => blob.text()) };
+  };
+  const pub = pem(generateKeyPairSync("ed25519").publicKey, "spki");
+  const [bundle, key] = [slow("{\"new\":1}"), slow(pub)];
+  el("vb-text").value = "old";
+  el("vb-file").files = [bundle];
+  el("vb-key-file").files = [key];
+  const first = el("vb-file").handlers.change();
+  assert.equal(el("vb-text").value, "", "the old bundle is not left to be verified");
+  el("vb-key").handlers.input();
+  assert.equal(el("vb-run").disabled, true);
+  const second = el("vb-key-file").handlers.change();
+  bundle.go();
+  await first;
+  assert.equal(el("vb-text").value, '{"new":1}');
+  assert.equal(el("vb-run").disabled, true, "the key is still being read");
+  key.go();
+  await second;
+  assert.equal(el("vb-key").value, pub);
+  assert.equal(el("vb-run").disabled, false);
+  // A later change to the same field, or Clear, wins over a read under way.
+  const late = slow("{\"late\":1}");
+  el("vb-file").files = [late];
+  const third = el("vb-file").handlers.change();
+  el("vb-clear").handlers.click();
+  late.go();
+  await third;
+  assert.equal(el("vb-text").value, "");
+  assert.equal(el("vb-run").disabled, false);
 });

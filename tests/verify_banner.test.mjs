@@ -152,3 +152,12 @@ test("a changed record fails, whichever key is given", async () => {
   assert.notEqual(changed, fx("mldsa-carried-key.json"));
   for (const k of ["", producer, other]) assert.equal((await banner(changed, script, k)).title, "Failed");
 });
+
+test("when only some records are signed under the given key, the title and both rows say so", async () => {
+  const stubbed = script.replace(/const \[v, c\] = await[^\n]*\n\s*lib = \{[^\n]*\n/, () => `lib = { check: async () => ({ state: "verified", keys: { given: true, byGiven: 1, byCarried: 2, missing: [], checkpointMissing: null }, claims: [{ name: "signatures", status: "pass", findings: [] }], beside: [], records: [] }) };\n`);
+  assert.notEqual(stubbed, script, "stub patch applied");
+  const b = await banner("{}", stubbed);
+  assert.equal(b.title, "Verified: intact, and signed, but only some records under the public key you gave");
+  assert.match(b.body, /holds under the public key you gave or a key this file brings with it/);
+  assert.ok(b.out.includes(`1 of 3 records: ${GIVEN}`) && b.out.includes(`2 of 3 records: ${CARRIED}`));
+});

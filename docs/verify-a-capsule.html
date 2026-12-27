@@ -269,7 +269,7 @@
   </div>
   <div class="vb-out" id="vb-out" role="status" aria-live="polite" hidden></div>
 </div>
-<p><strong>What this checks.</strong> Each record&rsquo;s identity (its digest recomputed from its bytes), each record&rsquo;s producer signature and the signed checkpoint, under the public key you give or a key the file brings with it, graph closure, interval coverage and per-record membership proofs, the disclosures overlay, and category coverage where the bundle carries what it needs (otherwise shown as not checked, not passed). A bundle that passes all of them is <em>verified</em>; one that fails any is <em>failed</em>; one where nothing failed but something could not be shown is <em>incomplete</em>. Witness receipts, the parent-log witness and category coverage can be left unchecked without making a bundle incomplete. Any other row that is not checked makes it incomplete. Rows that are not checked are named at the top of the result.</p>
+<p><strong>What this checks.</strong> Each record&rsquo;s identity (its digest recomputed from its bytes), each record&rsquo;s producer signature and the signed checkpoint, under the public key you give or a key the file brings with it, graph closure, interval coverage and per-record membership proofs, the disclosures overlay, and category coverage where the bundle carries what it needs (otherwise shown as not checked, not passed). A bundle that passes all of them is <em>verified</em>; one that fails any is <em>failed</em>; one where nothing failed but something could not be shown is <em>incomplete</em>. If you give a public key and nothing in the bundle is signed under it, the result says that instead, even when every check passes. Witness receipts and category coverage can be left unchecked without making a bundle incomplete, and so can the parent-log witness, unless what is missing is the key of its checkpoint. Any other row that is not checked makes it incomplete. Rows that are not checked are named at the top of the result.</p>
 <p><strong>What it does not check.</strong> That the signing key belongs to anyone you trust: this page says whether a signature holds under a key, never whose key it is. Bound original artifacts, which are not in the bundle. Witness receipts against trusted witness keys: this page supplies no witness directory, so no witness is trusted. A witness entry whose receipt is missing, empty or not base64 still fails the bundle. Any other receipt, even one with a bad signature or one that is not a receipt at all, cannot be told from a good one here, which is why the result names witness receipts as not checked. And whether what the records say is true or the agent did the right thing.</p>
 <p><strong>When this browser cannot check signatures.</strong> Signature checking needs Ed25519 from the browser&rsquo;s own crypto, which is available only on secure pages (https) in a current browser. Where it is missing &mdash; a page opened from a file, or an in-app viewer on a phone &mdash; the result is <em>Can&rsquo;t check signatures in this browser</em>, never <em>failed</em>. The bundle may be fine; this page just cannot tell. ML-DSA signatures, which capsule-evidence makes by default, are checked with the browser&rsquo;s own ML-DSA where it has one, and otherwise with <code>@noble/post-quantum</code>, a JavaScript library inside this page&rsquo;s verifier that has not been independently audited.</p>
 
@@ -535,7 +535,10 @@ function show(state, result) {
   let [title, body] = COPY[state];
   const keys = result && result.keys;
   if (state === "bad-key" && result.detail === "private") body = PRIVATE_KEY;
-  if (state === "verified" && keys && keys.byGiven && !keys.byCarried) {
+  if (state === "verified" && keys && keys.byGiven && keys.byCarried) {
+    title = "Verified: intact, and signed, but only some records under the public key you gave";
+    body = body.replace("the key the record carries", "the public key you gave or a key this file brings with it");
+  } else if (state === "verified" && keys && keys.byGiven) {
     title = "Verified: intact, and signed under the public key you gave";
     body = body.replace("the key the record carries", "the public key you gave").replace("Whether those keys belong to who you expect is not checked here; use <code>capsulectl verify</code> with a pinned key.", "That shows who signed only if you know whose key it is.");
   }
@@ -583,8 +586,9 @@ function show(state, result) {
   out.innerHTML = html + "</div>";
   out.hidden = false;
 }
-let lib, current = 0;
-function reset() { current++; out.hidden = true; out.innerHTML = ""; }
+let lib, current = 0, reading = 0;
+const turn = new Map([[text, 0], [keyText, 0]]);
+function reset() { current++; out.hidden = true; out.innerHTML = ""; run.disabled = reading > 0; }
 async function load() {
   if (!lib) {
     const [v, c] = await Promise.all([import("./vendor/aac-bundle-verifier.js"), import("./vendor/bundle-check.js")]);
@@ -606,7 +610,7 @@ run.addEventListener("click", async () => {
     out.innerHTML = '<div class="vb-state not-a-bundle"><h3>The verifier did not run</h3><p>This page could not load or run its verifier (' + esc((e && e.message) || e) + '). That is not a verdict on your bundle. Use <code>capsulectl verify</code> instead.</p></div>';
     out.hidden = false;
   } finally {
-    if (mine === current) run.disabled = false;
+    if (mine === current) run.disabled = reading > 0;
   }
 });
 // A private key is never kept or shown, whichever field it lands in. Of a file, only the start is
@@ -615,49 +619,50 @@ const startsPrivate = (t) => /^[^{]*-----BEGIN [A-Z0-9 ]*PRIVATE KEY/.test(t);
 const startOf = async (f) => new TextDecoder().decode(await f.slice(0, 32).arrayBuffer());
 function tell(words) { keyNote.textContent = words; keyNote.hidden = !words; }
 function onText(field, picker) {
-  reset(); run.disabled = false; tell("");
+  turn.set(field, turn.get(field) + 1);
+  reset(); tell("");
   if (startsPrivate(field.value)) { field.value = ""; picker.value = ""; tell(PRIVATE_KEY); }
 }
 text.addEventListener("input", () => onText(text, file));
 keyText.addEventListener("input", () => onText(keyText, keyFile));
-keyFile.addEventListener("change", async () => {
-  const f = keyFile.files && keyFile.files[0];
+// Put a chosen file's text in its field. Each field has its own turn, so a change to one never drops
+// a file still being read for the other, and Verify waits for every read.
+async function onFile(field, picker, read) {
+  const f = picker.files && picker.files[0];
   if (!f) return;
+  const mine = turn.get(field) + 1;
+  turn.set(field, mine);
+  field.value = "";
+  reading++;
   reset(); tell("");
-  keyText.value = "";
-  run.disabled = true;
-  const mine = current;
+  let t = "", refusal = "";
   try {
-    // A public key file is at most a few kB; anything larger is another file.
-    const secret = startsPrivate(await startOf(f));
-    const t = secret || f.size > 20000 ? "" : await f.text();
-    if (mine !== current) return;
-    if (secret || startsPrivate(t)) { keyFile.value = ""; tell(PRIVATE_KEY); }
-    else if (!/^\s*-----BEGIN PUBLIC KEY-----/.test(t)) { keyFile.value = ""; tell(NOT_A_KEY); }
-    else keyText.value = t;
+    if (startsPrivate(await startOf(f))) refusal = PRIVATE_KEY;
+    else [t, refusal] = await read(f);
+    if (startsPrivate(t)) [t, refusal] = ["", PRIVATE_KEY];
+  } catch {
+    refusal = "This page could not read that file.";
   } finally {
-    if (mine === current) run.disabled = false;
-  }
-});
-file.addEventListener("change", async () => {
-  const f = file.files && file.files[0];
-  if (!f) return;
-  reset(); tell("");
-  run.disabled = true;
-  const mine = current;
-  try {
-    if (startsPrivate(await startOf(f))) {
-      if (mine === current) { file.value = ""; tell(PRIVATE_KEY); }
-      return;
+    reading--;
+    if (mine === turn.get(field)) {
+      field.value = refusal ? "" : t;
+      if (refusal) { picker.value = ""; tell(refusal); }
     }
-    // Keep a byte-order mark, which f.text() drops: the verifier refuses a file that starts with one.
-    const t = new TextDecoder("utf-8", { ignoreBOM: true }).decode(await f.arrayBuffer());
-    if (mine === current) text.value = t;
-  } finally {
-    if (mine === current) run.disabled = false;
+    run.disabled = reading > 0;
   }
+}
+// A public key file is at most a few kB; anything larger is another file.
+keyFile.addEventListener("change", () => onFile(keyText, keyFile, async (f) => {
+  const t = f.size > 20000 ? "" : await f.text();
+  return /^\s*-----BEGIN PUBLIC KEY-----/.test(t) ? [t, ""] : ["", NOT_A_KEY];
+}));
+// Keep a byte-order mark, which f.text() drops: the verifier refuses a file that starts with one.
+file.addEventListener("change", () => onFile(text, file, async (f) =>
+  [new TextDecoder("utf-8", { ignoreBOM: true }).decode(await f.arrayBuffer()), ""]));
+$("vb-clear").addEventListener("click", () => {
+  for (const field of turn.keys()) { turn.set(field, turn.get(field) + 1); field.value = ""; }
+  file.value = ""; keyFile.value = ""; tell(""); reset();
 });
-$("vb-clear").addEventListener("click", () => { text.value = ""; file.value = ""; keyText.value = ""; keyFile.value = ""; tell(""); reset(); run.disabled = false; });
 $("vb-form").hidden = false;
 </script>
 
