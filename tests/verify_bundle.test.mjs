@@ -92,7 +92,7 @@ test("a changed number spelling is not normalised away (1 -> 1.0 must not verify
   const respelled = earlier.replace('"seq": 1,', '"seq": 1.0,');
   assert.notEqual(respelled, earlier);
   const r = await check(respelled);
-  assert.notEqual(r.state, "verified");
+  assert.equal(r.state, "failed");
 });
 
 test("a failure outside the seven claims is shown, so a failed verdict is never above an all-pass table", async () => {
