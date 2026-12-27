@@ -2,10 +2,10 @@
 // Fixtures are cases from vectors/bundle/strict in agent-action-capsule (ts/v0.14.0 era; the witness cases are from ts/v0.23.1).
 import test from "node:test";
 import assert from "node:assert/strict";
-import { createHash } from "node:crypto";
+import { createHash, generateKeyPairSync } from "node:crypto";
 import { readFileSync } from "node:fs";
 import * as lib from "../docs/vendor/aac-bundle-verifier.js";
-import { checkBundleText } from "../docs/vendor/bundle-check.js";
+import { checkBundleText, readPublicKey } from "../docs/vendor/bundle-check.js";
 
 const read = (p) => readFileSync(new URL(p, import.meta.url), "utf8");
 const valid = read("./fixtures/strict-valid-bundle.json");
@@ -136,4 +136,68 @@ test("nothing that reads the bundle can send it anywhere", () => {
   const inline = [...page.matchAll(/<script type="module" id="bundle-verify">([\s\S]*?)<\/script>/g)].map((m) => m[1]).join("\n");
   assert.ok(inline.length > 0, "page verify script present");
   assert.doesNotMatch(inline, /\bfetch\s*\(|XMLHttpRequest|sendBeacon|WebSocket|EventSource/);
+});
+
+const pem = (key, type) => key.export({ type, format: "pem" });
+
+test("an Ed25519 public key is matched with the key the record names", async () => {
+  const bundle = JSON.parse(valid);
+  const raw = Buffer.from(bundle.records[0].key_id, "hex");
+  const own = `-----BEGIN PUBLIC KEY-----\n${Buffer.concat([Buffer.from("302a300506032b6570032100", "hex"), raw]).toString("base64")}\n-----END PUBLIC KEY-----\n`;
+  const r = await checkBundleText(valid, lib, own);
+  assert.equal(r.state, "verified");
+  assert.ok(r.keys.byGiven > 0);
+  const another = pem(generateKeyPairSync("ed25519").publicKey, "spki");
+  assert.equal((await checkBundleText(valid, lib, another)).state, "other-key");
+});
+
+test("a private key is refused by its first line, and text that is no public key stops the check", async () => {
+  const secret = pem(generateKeyPairSync("ed25519").privateKey, "pkcs8");
+  for (const t of [secret, secret.slice(0, 40), "-----BEGIN ENCRYPTED PRIVATE KEY-----\nx", `note\n${secret}`]) {
+    assert.equal(readPublicKey(t), "private");
+    assert.deepEqual(await checkBundleText(valid, lib, t), { state: "bad-key", detail: "private" });
+  }
+  const der = pem(generateKeyPairSync("ed25519").publicKey, "spki");
+  for (const t of ["abc", der.replace("MCow", "MCox"), der + der, "-----BEGIN PUBLIC KEY-----\n%%\n-----END PUBLIC KEY-----"]) {
+    assert.deepEqual(await checkBundleText(valid, lib, t), { state: "bad-key", detail: "unreadable" });
+  }
+  assert.equal(readPublicKey(" \n"), null);
+});
+
+test("the page drops a private key from either field and file button, and never shows it", async () => {
+  const page = read("../docs/verify-a-capsule.html").match(/<script type="module" id="bundle-verify">([\s\S]*?)<\/script>/)[1];
+  const secret = pem(generateKeyPairSync("ed25519").privateKey, "pkcs8");
+  const body = secret.split("\n")[1];
+  const els = {};
+  const el = (id) => (els[id] ??= { value: "", textContent: "", hidden: false, innerHTML: "", disabled: false, handlers: {}, files: [], addEventListener(t, f) { this.handlers[t] = f; } });
+  await new (Object.getPrototypeOf(async () => {}).constructor)("document", page)({ getElementById: el });
+  const clean = (what) => {
+    assert.match(el("vb-key-note").textContent, /^That is a private key\./, what);
+    assert.equal(el("vb-key-note").hidden, false, what);
+    for (const e of Object.values(els)) assert.ok(!`${e.value}${e.textContent}${e.innerHTML}`.includes(body), what);
+  };
+  for (const id of ["vb-key", "vb-text"]) {
+    el(id).value = secret;
+    el(id).handlers.input();
+    clean(id);
+    assert.equal(el(id).value, "");
+  }
+  for (const id of ["vb-key-file", "vb-file"]) {
+    const sizes = [];
+    const blob = new Blob([secret]);
+    const f = { size: blob.size, slice: (a, b) => (sizes.push(b), blob.slice(a, b)), text: () => assert.fail("read whole"), arrayBuffer: () => assert.fail("read whole") };
+    el("vb-key-note").textContent = "";
+    el(id).files = [f];
+    el(id).value = "C:\\fakepath\\key.pem";
+    await el(id).handlers.change();
+    clean(id);
+    assert.deepEqual(sizes, [32]);
+    assert.equal(el(id).value, "");
+    assert.equal(el("vb-run").disabled, false);
+  }
+  const pub = pem(generateKeyPairSync("ed25519").publicKey, "spki");
+  el("vb-key-file").files = [new Blob([pub])];
+  await el("vb-key-file").handlers.change();
+  assert.equal(el("vb-key").value, pub);
+  assert.equal(el("vb-key-note").hidden, true);
 });

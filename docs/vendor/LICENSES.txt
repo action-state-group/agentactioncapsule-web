@@ -36,10 +36,11 @@ Copyright Action State Group, Inc. Licensed under the Apache License, Version 2.
 == cborg (Apache-2.0) ==
 Copyright 2020 Rod Vagg. Licensed under the Apache License, Version 2.0: https://www.apache.org/licenses/LICENSE-2.0
 
-== @noble/hashes (MIT) and @noble/curves (MIT) ==
+== @noble/hashes (MIT), @noble/curves (MIT) and @noble/post-quantum (MIT) ==
 The MIT License (MIT)
 
 Copyright (c) 2022 Paul Miller (https://paulmillr.com)
+Copyright (c) 2024 Paul Miller (https://paulmillr.com) (@noble/post-quantum)
 
 Permission is hereby granted, free of charge, to any person obtaining a copy
 of this software and associated documentation files (the “Software”), to deal

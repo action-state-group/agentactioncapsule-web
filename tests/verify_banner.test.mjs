@@ -14,12 +14,13 @@ const fx = (n) => readFileSync(new URL(`./fixtures/${n}`, import.meta.url), "utf
 const witnessCases = JSON.parse(fx("strict-witness-cases.json")).cases;
 
 // Run the page script with `input` in the textarea; returns the banner { title, body, cls }.
-async function banner(input, src = script) {
+async function banner(input, src = script, key = "") {
   const els = {};
   const el = (id) => (els[id] ??= { id, value: "", hidden: false, innerHTML: "", disabled: false, handlers: {}, files: [], addEventListener(t, f) { this.handlers[t] = f; } });
   const document = { getElementById: el };
   await new (Object.getPrototypeOf(async () => {}).constructor)("document", src)(document);
   el("vb-text").value = input;
+  el("vb-key").value = key;
   await el("vb-run").handlers.click();
   const out = el("vb-out").innerHTML;
   const m = out.match(/^<div class="vb-state ([^"]+)"><h3>(.*?)<\/h3><p>(.*?)<\/p>/s);
@@ -55,11 +56,11 @@ test("the bad-signature -19 receipt looks like a good one on this page, and the 
   assert.doesNotMatch(b.body, /Every strict check passed/);
 });
 
-test("an incomplete bundle says which rows are not shown to hold, and keeps its Incomplete title", async () => {
+test("an incomplete bundle says which rows are not shown to hold, and says Incomplete in the title", async () => {
   const b = await banner(fx("strict-incomplete-unsigned-record.json"));
   assert.equal(b.cls, "incomplete");
-  assert.equal(b.title, "Incomplete");
-  assert.match(b.body, /^<strong>No outside witness has vouched[^<]*Not shown to hold: Producer signatures\.<\/strong> /);
+  assert.equal(b.title, "Incomplete: nothing failed, but part of it could not be checked");
+  assert.match(b.body, /^<strong>No outside witness has vouched[^<]*Passed: Record identity, [^<]*Not shown to hold: Producer signatures\.<\/strong> /);
 });
 
 test("a failed bundle with a withheld row names it in the banner", async () => {
@@ -109,4 +110,45 @@ test("a bundle with no withheld row keeps the plain banner", async () => {
   assert.equal(b.cls, "verified");
   assert.equal(b.title, "Verified: intact, and signed by the keys it carries");
   assert.doesNotMatch(b.body, /Withheld, not checked/);
+});
+
+// The next four use a record that the published capsule-evidence 0.26.0 made with its defaults (an
+// ML-DSA key, `capsule-evidence bundle --record`): what a newcomer brings to this page (AAC issue 1207).
+const GIVEN = "Pass, under the public key you gave. That shows who signed only if you know whose key it is.";
+const CARRIED = "Pass, under a key this file brings with it. That shows nothing was changed since it was signed, not who signed it.";
+const row = (out, label) => out.match(new RegExp(`<tr><td>${label}</td>(.*?)</tr>`, "s"))[1];
+const producer = fx("mldsa-producer.pub.pem"), other = fx("mldsa-other.pub.pem");
+
+test("a default record with its producer's key reads as the command line does: only the selection and the witness are open", async () => {
+  const b = await banner(fx("mldsa-carried-key.json"), script, producer);
+  assert.equal(b.title, "Incomplete: nothing failed, but part of it could not be checked");
+  assert.match(b.body, /Passed: Record identity, Producer signatures, Graph closure, Signed checkpoint, Per-record membership\. Not shown to hold: Interval coverage\.<\/strong>/);
+  assert.ok(row(b.out, "Producer signatures").includes(GIVEN));
+  assert.match(row(b.out, "Signed checkpoint"), /^<td class="pass">.*earlier form of draft -01/s);
+  assert.equal(b.out.split("checkpoint_earlier_form").length, 2, "said once");
+});
+
+test("without the key, the row says whose public key is missing, and never that the browser cannot check", async () => {
+  const carried = await banner(fx("mldsa-carried-key.json"));
+  assert.ok(row(carried.out, "Producer signatures").includes(CARRIED));
+  assert.match(row(carried.out, "Signed checkpoint"), /not given the producer’s public key \(key id 7e913d61[0-9a-f]{56}\)\. Add the producer’s public key file \(the one ending in \.pub\.pem\)/);
+  const none = await banner(fx("mldsa-no-key.json"));
+  assert.match(row(none.out, "Producer signatures"), /^<td class="withheld">not checked.*not given the producer’s public key \(key id 7e913d61/s);
+  assert.ok(row((await banner(fx("mldsa-no-key.json"), script, producer)).out, "Producer signatures").includes(GIVEN));
+});
+
+test("another producer's key is named in the title, and does not take a pass away from an Ed25519 checkpoint", async () => {
+  for (const f of ["mldsa-carried-key.json", "mldsa-no-key.json", "ed25519-checkpoint.json"]) {
+    const b = await banner(fx(f), script, other);
+    assert.equal(b.title, "Not signed under the public key you gave", f);
+    assert.ok(!b.out.includes(GIVEN), f);
+  }
+  assert.match(row((await banner(fx("ed25519-checkpoint.json"), script, other)).out, "Signed checkpoint"), /^<td class="pass">/);
+  assert.equal((await banner(fx("strict-valid-bundle.json"), script, other)).title, "Not signed under the public key you gave");
+});
+
+test("a changed record fails, whichever key is given", async () => {
+  const changed = fx("mldsa-carried-key.json").replace('"developer":"agent-refund-desk-01"', '"developer":"agent-refund-desk-99"');
+  assert.notEqual(changed, fx("mldsa-carried-key.json"));
+  for (const k of ["", producer, other]) assert.equal((await banner(changed, script, k)).title, "Failed");
 });

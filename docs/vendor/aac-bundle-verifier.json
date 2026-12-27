@@ -1,9 +1,9 @@
 {
   "package": "@action-state-group/agent-action-capsule",
-  "version": "0.24.0",
-  "cll": "0.12.0",
+  "version": "0.27.0",
+  "cll": "0.17.0",
   "esbuild": "0.28.2",
-  "sha256": "8fbe2c83a457dded6a4ab5e23d89e6a00458a1ef432069dc5b88afb5b07fb031",
-  "source": "https://github.com/action-state-group/agent-action-capsule/tree/ts/v0.24.0/ts",
+  "sha256": "acbbad20f75fa31e432f95428a5e802c62f0d3aa6527137b7d5a7f622197a52a",
+  "source": "https://github.com/action-state-group/agent-action-capsule/tree/ts/v0.27.0/ts",
   "build": "tools/vendor_verifier.sh"
 }

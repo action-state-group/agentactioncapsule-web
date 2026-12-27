@@ -95,6 +95,9 @@
   @media(max-width:900px){ .cards{grid-template-columns:1fr} }
 
 .vb textarea{width:100%;min-height:150px;font-family:var(--mono);font-size:12.5px;line-height:1.5;padding:12px;border:1px solid var(--line);border-radius:10px;background:#fff;color:var(--ink);resize:vertical}
+.vb textarea.key{min-height:64px}
+.vb-label{display:block;font-size:14.5px;font-weight:600;margin:14px 0 2px}
+.vb-key-note{font-size:14px;color:#B42318;margin:8px 0}
 .vb .row{display:flex;flex-wrap:wrap;gap:10px;align-items:center;margin:10px 0}
 .vb button{font:inherit;font-size:14px;font-weight:600;padding:9px 18px;border-radius:8px;border:1px solid var(--ink);background:var(--ink);color:var(--paper);cursor:pointer}
 .vb button.alt{background:transparent;color:var(--ink)}
@@ -252,14 +255,23 @@
   <textarea id="vb-text" spellcheck="false" placeholder="Paste an Evidence Bundle (JSON) here"></textarea>
   <div class="row">
     <input type="file" id="vb-file" accept=".json,application/json" aria-label="Choose a bundle file">
+  </div>
+  <label for="vb-key" class="vb-label">Producer&rsquo;s public key (optional)</label>
+  <p class="vb-note">Paste it or choose its file, the one ending in <code>.pub.pem</code>. Get it from the producer, not from whoever sent you the bundle. It stays in this page.</p>
+  <textarea id="vb-key" class="key" spellcheck="false" autocomplete="off" placeholder="-----BEGIN PUBLIC KEY-----"></textarea>
+  <p class="vb-key-note" id="vb-key-note" role="alert" hidden></p>
+  <div class="row">
+    <input type="file" id="vb-key-file" accept=".pem" aria-label="Choose a public key file">
+  </div>
+  <div class="row">
     <button type="button" id="vb-run">Verify bundle</button>
     <button type="button" id="vb-clear" class="alt">Clear</button>
   </div>
   <div class="vb-out" id="vb-out" role="status" aria-live="polite" hidden></div>
 </div>
-<p><strong>What this checks.</strong> Each record&rsquo;s identity (its digest recomputed from its bytes), each record&rsquo;s producer signature against the key the record carries, the signed checkpoint, graph closure, interval coverage and per-record membership proofs, the disclosures overlay, and category coverage where the bundle carries what it needs (otherwise shown as not checked, not passed). A bundle that passes all of them is <em>verified</em>; one that fails any is <em>failed</em>; one where nothing failed but something could not be shown is <em>incomplete</em>. Witness receipts, the parent-log witness and category coverage can be left unchecked without making a bundle incomplete. Any other row that is not checked makes it incomplete. Rows that are not checked are named at the top of the result.</p>
-<p><strong>What it does not check.</strong> That the signing key belongs to anyone you trust: this page does not know your pinned key, so use <code>capsulectl verify</code> with a profile for that. Bound original artifacts, which are not in the bundle. Witness receipts against trusted witness keys: this page supplies no witness directory, so no witness is trusted. A witness entry whose receipt is missing, empty or not base64 still fails the bundle. Any other receipt, even one with a bad signature or one that is not a receipt at all, cannot be told from a good one here, which is why the result names witness receipts as not checked. And whether what the records say is true or the agent did the right thing.</p>
-<p><strong>When this browser cannot check signatures.</strong> Signature checking needs Ed25519 from the browser&rsquo;s own crypto, which is available only on secure pages (https) in a current browser. Where it is missing &mdash; a page opened from a file, or an in-app viewer on a phone &mdash; the result is <em>Can&rsquo;t check signatures in this browser</em>, never <em>failed</em>. The bundle may be fine; this page just cannot tell.</p>
+<p><strong>What this checks.</strong> Each record&rsquo;s identity (its digest recomputed from its bytes), each record&rsquo;s producer signature and the signed checkpoint, under the public key you give or a key the file brings with it, graph closure, interval coverage and per-record membership proofs, the disclosures overlay, and category coverage where the bundle carries what it needs (otherwise shown as not checked, not passed). A bundle that passes all of them is <em>verified</em>; one that fails any is <em>failed</em>; one where nothing failed but something could not be shown is <em>incomplete</em>. Witness receipts, the parent-log witness and category coverage can be left unchecked without making a bundle incomplete. Any other row that is not checked makes it incomplete. Rows that are not checked are named at the top of the result.</p>
+<p><strong>What it does not check.</strong> That the signing key belongs to anyone you trust: this page says whether a signature holds under a key, never whose key it is. Bound original artifacts, which are not in the bundle. Witness receipts against trusted witness keys: this page supplies no witness directory, so no witness is trusted. A witness entry whose receipt is missing, empty or not base64 still fails the bundle. Any other receipt, even one with a bad signature or one that is not a receipt at all, cannot be told from a good one here, which is why the result names witness receipts as not checked. And whether what the records say is true or the agent did the right thing.</p>
+<p><strong>When this browser cannot check signatures.</strong> Signature checking needs Ed25519 from the browser&rsquo;s own crypto, which is available only on secure pages (https) in a current browser. Where it is missing &mdash; a page opened from a file, or an in-app viewer on a phone &mdash; the result is <em>Can&rsquo;t check signatures in this browser</em>, never <em>failed</em>. The bundle may be fine; this page just cannot tell. ML-DSA signatures, which capsule-evidence makes by default, are checked with the browser&rsquo;s own ML-DSA where it has one, and otherwise with <code>@noble/post-quantum</code>, a JavaScript library inside this page&rsquo;s verifier that has not been independently audited.</p>
 
 <h2>Check a receipt or statement: the hosted verifier</h2>
 <p>The hosted verifier checks a single receipt or signed statement, not an Evidence Bundle. Paste a receipt or statement (and a key, if you want the signature checked) and read the verdict and reasons. It is stateless &mdash; nothing you submit is stored.</p>
@@ -414,6 +426,7 @@ r = verify_receipt(receipt, leaf_entry_hex=leaf,
 <script type="module" id="bundle-verify">
 const $ = (id) => document.getElementById(id);
 const text = $("vb-text"), run = $("vb-run"), out = $("vb-out"), file = $("vb-file");
+const keyText = $("vb-key"), keyFile = $("vb-key-file"), keyNote = $("vb-key-note");
 const LABEL = {
   records: "Record identity", signatures: "Producer signatures", graph_closure: "Graph closure",
   checkpoint: "Signed checkpoint", interval_coverage: "Interval coverage",
@@ -424,8 +437,11 @@ const COPY = {
     "Every check that ran passed, and each record’s producer signature holds under the key the record carries. That shows the records and the checkpoint are unchanged since they were signed. Whether those keys belong to who you expect is not checked here; use <code>capsulectl verify</code> with a pinned key. It does not cover any countersignatures or producer self-reports in the bundle, and it does not show that the agent did the right thing."],
   failed: ["Failed",
     "At least one check failed: something in the bundle does not match what it claims. The rows below name what failed. Do not rely on it."],
-  incomplete: ["Incomplete",
-    "Nothing failed, but some checks could not be shown to hold (for example an unsigned record, or no signed checkpoint). This is not a pass."],
+  incomplete: ["Incomplete: nothing failed, but part of it could not be checked",
+    "This is not a pass for the whole file."],
+  "other-key": ["Not signed under the public key you gave",
+    "Nothing in this file that this page could check is signed under the public key you gave. Do not take the file as coming from the holder of that key."],
+  "bad-key": ["Nothing was checked", "The text in the public key field is not a public key this page can read. Use the producer’s public key file (the one ending in <code>.pub.pem</code>), or clear the field."],
   "cannot-check": ["Can’t check signatures in this browser",
     "This browser, or the way this page was opened, cannot run the signature or digest checks this needs, so no verdict is possible here. This is not a failure of the bundle. Open this page over https in a current Chrome, Firefox or Safari, or run <code>capsulectl verify</code>."],
   "checking": ["Checking…", "Running the strict checks in this page."],
@@ -434,6 +450,10 @@ const COPY = {
   "not-an-evidence-bundle": ["Nothing to verify", "This is JSON, but not an Evidence Bundle (its <code>bundle_kind</code> and <code>bundle_version</code> are not those of <code>evidence-bundle/v2</code>). This is not a failed check."],
 };
 const LABEL2 = { witnesses: "Witness receipts", parent_witness: "Parent-log witness", category_coverage: "Category coverage" };
+const PRIVATE_KEY = "That is a private key. This page did not use it and removed it from the field. Never share it. Use the producer’s public key file, the one ending in .pub.pem.";
+const NOT_A_KEY = "That file is not a public key this page can read. Use the producer’s public key file, the one ending in .pub.pem.";
+const BY_GIVEN = "Pass, under the public key you gave. That shows who signed only if you know whose key it is.";
+const BY_CARRIED = "Pass, under a key this file brings with it. That shows nothing was changed since it was signed, not who signed it.";
 const esc = (v) => String(v).replace(/[&<>"']/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
 // One sentence per finding code (issue #117). "…" is the id after the colon; a code with no sentence stays bare.
 const UNCHECKABLE = "This check did not run here.";
@@ -446,6 +466,7 @@ const GLOSS = {
   checkpoint_signature_absent: "The log checkpoint carries no signature.",
   checkpoint_signature_invalid: "The checkpoint’s signature does not verify.",
   checkpoint_signature_malformed: "The checkpoint’s signature cannot be read.",
+  checkpoint_earlier_form: "This checkpoint is in the earlier form of draft -01. Its signature and its claims are valid, but it is not verified under the current checkpoint format.",
   checkpoint_claims_not_deterministic: "The signed checkpoint is not encoded the one required way.",
   checkpoint_authentication_invalid: "The checkpoint could not be authenticated: its signature is malformed or does not verify, or a stated copy of its fields differs from the signed one.",
   checkpoint_verifier_unavailable: "This check did not run here: the checkpoint’s signature could not be checked.",
@@ -494,8 +515,30 @@ function gloss(finding, emptyHistory) {
   if (words.includes("…") && !id) return "";
   return words.replace("…", () => id);
 }
+// The words beside the two rows that rest on a key: which key a signature held under, or which is missing.
+function keyWords(name, status, keys) {
+  if (!keys) return [];
+  const missing = (ids) => (keys.given
+    ? "Not checked: the public key you gave is not the producer’s public key named here (key id " + ids.join(", ") + ")."
+    : "Not checked: this page was not given the producer’s public key (key id " + ids.join(", ") + "). Add the producer’s public key file (the one ending in .pub.pem) to check it.");
+  if (name === "checkpoint") return keys.checkpointMissing ? [missing([keys.checkpointMissing])] : [];
+  if (name !== "signatures") return [];
+  const words = [];
+  const mixed = keys.byGiven && keys.byCarried;
+  if (status === "pass" && keys.byGiven) words.push((mixed ? keys.byGiven + " of " + (keys.byGiven + keys.byCarried) + " records: " : "") + BY_GIVEN);
+  if (status === "pass" && keys.byCarried) words.push((mixed ? keys.byCarried + " of " + (keys.byGiven + keys.byCarried) + " records: " : "") + BY_CARRIED);
+  if (status === "pass" && keys.given && !keys.byGiven) words.push("The public key you gave is not the one these records name.");
+  if (keys.missing.length) words.push(missing(keys.missing));
+  return words;
+}
 function show(state, result) {
   let [title, body] = COPY[state];
+  const keys = result && result.keys;
+  if (state === "bad-key" && result.detail === "private") body = PRIVATE_KEY;
+  if (state === "verified" && keys && keys.byGiven && !keys.byCarried) {
+    title = "Verified: intact, and signed under the public key you gave";
+    body = body.replace("the key the record carries", "the public key you gave").replace("Whether those keys belong to who you expect is not checked here; use <code>capsulectl verify</code> with a pinned key.", "That shows who signed only if you know whose key it is.");
+  }
   const cls = state === "not-an-evidence-bundle" || state === "byte-order-mark" ? "not-a-bundle" : state;
   // Name every withheld row in the banner itself, so a green or amber state never reads as every check ran.
   const rows = result && result.claims ? result.claims.concat(result.beside || []).filter((c) => c.status === "withheld") : [];
@@ -506,6 +549,8 @@ function show(state, result) {
     if (w) leads.push(w.findings.includes("witness_receipt_absent")
       ? "No outside witness has vouched for this log: the bundle carries no witness receipt."
       : "A witness receipt came with this log, but this page could not check it. A bad receipt would look the same here. To check it, use <code>capsulectl verify --bundle</code> with <code>--witness-directory</code>.");
+    const held = result.claims.filter((c) => c.status === "pass");
+    if (state !== "failed" && state !== "verified" && held.length) leads.push("Passed: " + held.map(label).join(", ") + ".");
     const rest = rows.filter((c) => c !== w);
     if (rest.length) leads.push("Not shown to hold: " + rest.map(label).join(", ") + ".");
     const lead = "<strong>" + leads.join(" ") + "</strong>";
@@ -519,11 +564,14 @@ function show(state, result) {
     // An empty history has no records and no root; with a root kept, the verifier says it is not there.
     const emptyHistory = result.records.length === 0 && !result.claims.some((c) => c.findings.includes("root_not_supplied_with_matching_identity"));
     for (const c of result.claims.concat(result.beside || [])) {
+      const words = keyWords(c.name, c.status, keys).map((w) => '<span class="vb-gloss">' + esc(w) + "</span>").join("");
+      // Said once, on the checkpoint's own row, for all the rows that rest on it.
+      const findings = c.name === "checkpoint" ? c.findings : c.findings.filter((f) => f !== "checkpoint_earlier_form");
       html += "<tr><td>" + esc(LABEL[c.name] || LABEL2[c.name] || c.name) + '</td><td class="' + esc(c.status) + '">' + (c.status === "withheld" ? "not checked" : esc(c.status)) + "</td><td>" +
-        (c.findings.length ? c.findings.map((f) => {
+        words + (findings.length ? findings.map((f) => {
           const words = gloss(f, emptyHistory);
           return "<code>" + esc(f) + "</code>" + (words ? '<span class="vb-gloss">' + esc(words) + "</span>" : "");
-        }).join(" ") : "&mdash;") + "</td></tr>";
+        }).join(" ") : words ? "" : "&mdash;") + "</td></tr>";
     }
     html += '</tbody></table><p class="vb-note">Row names are the Evidence Bundle draft’s names for its checks; <a class="ln" href="/how-it-works#ask">the evidence layer</a> explains the checks.</p>';
     const bad = result.records.filter((r) => !r.identityOk || r.signature !== "authored");
@@ -540,7 +588,7 @@ function reset() { current++; out.hidden = true; out.innerHTML = ""; }
 async function load() {
   if (!lib) {
     const [v, c] = await Promise.all([import("./vendor/aac-bundle-verifier.js"), import("./vendor/bundle-check.js")]);
-    lib = { check: (t) => c.checkBundleText(t, v) };
+    lib = { check: (t, k) => c.checkBundleText(t, v, k) };
   }
   return lib;
 }
@@ -550,7 +598,7 @@ run.addEventListener("click", async () => {
   show("checking");
   try {
     const { check } = await load();
-    const r = await check(text.value);
+    const r = await check(text.value, keyText.value);
     if (mine !== current) return;
     show(r.state === "not-a-bundle" && r.detail !== "not-json" ? r.detail : r.state, r);
   } catch (e) {
@@ -561,14 +609,47 @@ run.addEventListener("click", async () => {
     if (mine === current) run.disabled = false;
   }
 });
-text.addEventListener("input", () => { reset(); run.disabled = false; });
-file.addEventListener("change", async () => {
-  const f = file.files && file.files[0];
+// A private key is never kept or shown, whichever field it lands in. Of a file, only the start is
+// read first: 32 bytes hold "-----BEGIN ENCRYPTED PRIVATE KEY" and none of a key's secret part.
+const startsPrivate = (t) => /^[^{]*-----BEGIN [A-Z0-9 ]*PRIVATE KEY/.test(t);
+const startOf = async (f) => new TextDecoder().decode(await f.slice(0, 32).arrayBuffer());
+function tell(words) { keyNote.textContent = words; keyNote.hidden = !words; }
+function onText(field, picker) {
+  reset(); run.disabled = false; tell("");
+  if (startsPrivate(field.value)) { field.value = ""; picker.value = ""; tell(PRIVATE_KEY); }
+}
+text.addEventListener("input", () => onText(text, file));
+keyText.addEventListener("input", () => onText(keyText, keyFile));
+keyFile.addEventListener("change", async () => {
+  const f = keyFile.files && keyFile.files[0];
   if (!f) return;
-  reset();
+  reset(); tell("");
+  keyText.value = "";
   run.disabled = true;
   const mine = current;
   try {
+    // A public key file is at most a few kB; anything larger is another file.
+    const secret = startsPrivate(await startOf(f));
+    const t = secret || f.size > 20000 ? "" : await f.text();
+    if (mine !== current) return;
+    if (secret || startsPrivate(t)) { keyFile.value = ""; tell(PRIVATE_KEY); }
+    else if (!/^\s*-----BEGIN PUBLIC KEY-----/.test(t)) { keyFile.value = ""; tell(NOT_A_KEY); }
+    else keyText.value = t;
+  } finally {
+    if (mine === current) run.disabled = false;
+  }
+});
+file.addEventListener("change", async () => {
+  const f = file.files && file.files[0];
+  if (!f) return;
+  reset(); tell("");
+  run.disabled = true;
+  const mine = current;
+  try {
+    if (startsPrivate(await startOf(f))) {
+      if (mine === current) { file.value = ""; tell(PRIVATE_KEY); }
+      return;
+    }
     // Keep a byte-order mark, which f.text() drops: the verifier refuses a file that starts with one.
     const t = new TextDecoder("utf-8", { ignoreBOM: true }).decode(await f.arrayBuffer());
     if (mine === current) text.value = t;
@@ -576,7 +657,7 @@ file.addEventListener("change", async () => {
     if (mine === current) run.disabled = false;
   }
 });
-$("vb-clear").addEventListener("click", () => { text.value = ""; file.value = ""; reset(); run.disabled = false; });
+$("vb-clear").addEventListener("click", () => { text.value = ""; file.value = ""; keyText.value = ""; keyFile.value = ""; tell(""); reset(); run.disabled = false; });
 $("vb-form").hidden = false;
 </script>
 
