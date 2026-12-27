@@ -692,7 +692,7 @@ const COPY = {
     "This browser, or the way this page was opened, cannot run the signature or digest checks this needs, so no verdict is possible here. This is not a failure of the bundle. Open this page over https in a current Chrome, Firefox or Safari, or run <code>capsulectl verify</code>."],
   "checking": ["Checking…", "Running the strict checks in this page."],
   "not-a-bundle": ["Nothing to verify", "The input is not valid JSON."],
-  "byte-order-mark": ["Nothing to verify", "This file starts with a byte-order mark, an invisible character some editors add. Save it as UTF-8 without a BOM and try again."],
+  "byte-order-mark": ["Nothing to verify", "The input starts with a byte-order mark, an invisible character some editors add. Save the file as UTF-8 without a BOM and try again. This is not a failed check."],
   "not-an-evidence-bundle": ["Nothing to verify", "This is JSON, but not an Evidence Bundle (its <code>bundle_kind</code> and <code>bundle_version</code> are not those of <code>evidence-bundle/v2</code>). This is not a failed check."],
 };
 const LABEL2 = { witnesses: "Witness receipts", parent_witness: "Parent-log witness", category_coverage: "Category coverage" };
