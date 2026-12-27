@@ -1,6 +1,7 @@
 #!/usr/bin/env node
 // SPDX-License-Identifier: Apache-2.0
-// Every page that installs capsulectl names one version. The image build stamps the newest published
+// The home page installs one named capsulectl version (the verify page's commands look up the newest
+// tag when they run). The image build stamps the newest published
 // core release over it (Dockerfile), so nobody edits it by hand, and fails if it cannot.
 //
 //   node tools/stamp_capsulectl.mjs <file>...           rewrite the version in each file
@@ -14,8 +15,7 @@ export const REPO = "https://github.com/action-state-group/capsule-evidence";
 // A version is the whole token: v1.2.3-rc1 is not v1.2.3.
 const BLOCK = /(capsule-evidence V=)v\d+\.\d+\.\d+(?![\w.+-])/g;
 const LABEL = /(Install capsulectl )v\d+\.\d+\.\d+(?![\w.+-])/g;
-const GO_INSTALL = /(go install github\.com\/action-state-group\/capsule-evidence\/capsulectl\/cmd\/capsulectl@)v\d+\.\d+\.\d+(?![\w.+-])/g;
-const PATTERNS = [BLOCK, LABEL, GO_INSTALL];
+const PATTERNS = [BLOCK, LABEL];
 
 const get = (fetch, url, opts) => fetch(url, { signal: AbortSignal.timeout(30_000), ...opts });
 
@@ -39,15 +39,12 @@ export async function newestRelease(repo = REPO, fetch = globalThis.fetch) {
   throw new Error(`no published capsulectl release found in ${repo}`);
 }
 
-// A page is one of two shapes: the home page (install block and its label, once each) or the
-// verify page (the go install line, once). Anything else is refused.
+// The install block and its label, once each and naming the same version. Anything else is refused.
 export function namedVersion(page) {
-  const found = PATTERNS.map((re) => [...page.matchAll(re)].map((m) => m[0].match(/v[\d.]+$/)[0]));
-  const [block, label, install] = found;
-  const counts = found.map((f) => f.length).join();
-  if (!(counts === "1,1,0" && block[0] === label[0]) && counts !== "0,0,1")
-    throw new Error(`the page must name one capsulectl version, in the install block and its label or in one go install line; found: block ${block.join(", ") || "none"}, label ${label.join(", ") || "none"}, go install ${install.join(", ") || "none"}`);
-  return found.flat()[0];
+  const [block, label] = PATTERNS.map((re) => [...page.matchAll(re)].map((m) => m[0].match(/v[\d.]+$/)[0]));
+  if (!(block.length === 1 && label.length === 1 && block[0] === label[0]))
+    throw new Error(`the page must name one capsulectl version, in the install block and its label; found: block ${block.join(", ") || "none"}, label ${label.join(", ") || "none"}`);
+  return block[0];
 }
 
 export function stamp(page, version) {

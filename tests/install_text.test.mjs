@@ -91,26 +91,69 @@ test("stamp rewrites both places, and fails on a page without them", () => {
   const out = stamp(t, "v9.8.7");
   assert.equal(namedVersion(out), "v9.8.7");
   assert.equal(out.split("v9.8.7").length, 3);
-  assert.equal(namedVersion(stamp(read("docs/verify-a-capsule.html"), "v9.8.7")), "v9.8.7");
   const bad = {
     "neither": "<p>no block</p>",
     "a pre-release in the block": "Install capsulectl v0.1.23 capsule-evidence V=v0.1.23-rc1",
     "two labels, no block": "Install capsulectl v0.1.23 Install capsulectl v0.1.23",
     "block and label differ": "Install capsulectl v0.1.23 capsule-evidence V=v0.1.22",
-    "go install at latest": "go install github.com/action-state-group/capsule-evidence/capsulectl/cmd/capsulectl@latest",
-    "go install from another module": "go install github.com/typo/capsule-evidence/capsulectl/cmd/capsulectl@v0.1.23",
-    "two go install lines": "go install github.com/action-state-group/capsule-evidence/capsulectl/cmd/capsulectl@v0.1.23 ".repeat(2),
   };
   for (const [name, page] of Object.entries(bad)) assert.throws(() => stamp(page, "v9.8.7"), /must name one capsulectl version/, name);
 });
 
-test("verify page installs capsulectl at the home page's version and shows the full verify --store output", () => {
+test("verify page's capsulectl block looks up the newest tag, fills its own keys and ends in a bundle", () => {
   const t = read("docs/verify-a-capsule.html");
-  assert.equal(namedVersion(t), namedVersion(read("index.html")));
-  assert.doesNotMatch(t, /capsulectl@latest/);
+  const block = t.slice(t.indexOf("<h2>With the Go CLI"), t.indexOf("<h2>As a library"));
+  assert.match(block, /RELEASES=\$\(curl [^\n]*capsule-evidence\/releases/);
+  assert.doesNotMatch(block, /v\d+\.\d+\.\d+|PUBLIC_KEY_HEX|@latest/);
+  assert.match(block, /--trusted-key "\$SIGNING_PUBLIC_KEY"/);
+  assert.match(block, /capsulectl verify --bundle bundle\.json/);
   assert.match(t, /by provenance mode:/);
   assert.match(t, /ledger: INCOMPLETE: no signed checkpoint/);
 });
+
+// Run the verify page's block as a reader pastes it, with curl, the checksum tools and capsulectl stubbed.
+function runDemo(shell, { checksum, runs = 1 }) {
+  const html = read("docs/verify-a-capsule.html");
+  const code = [...html.matchAll(/<pre class="code"><code>([\s\S]*?)<\/code><\/pre>/g)].map((m) => m[1]).find((c) => c.includes("RELEASES="));
+  assert.ok(code, "capsulectl block not found");
+  const block = code.replace(/&lt;/g, "<").replace(/&gt;/g, ">").replace(/&amp;/g, "&");
+  const dir = mkdtempSync(join(tmpdir(), "demo-"));
+  try {
+    const bin = join(dir, "bin");
+    mkdirSync(bin);
+    const stub = (name, body) => { writeFileSync(join(bin, name), `#!/bin/sh\n${body}\n`); chmodSync(join(bin, name), 0o755); };
+    stub("shasum", `exit ${checksum}`);
+    stub("sha256sum", `exit ${checksum}`);
+    stub("curl", `for a; do :; done
+case "$a" in
+  *api.github.com*) echo '  "tag_name": "capsulectl/v9.8.7",' ;;
+  */SHA256SUMS) for p in darwin-arm64 linux-amd64 linux-arm64 darwin-amd64; do echo "0  capsulectl-v9.8.7-$p"; done > SHA256SUMS ;;
+  *) printf '#!/bin/sh\\necho "$XDG_CONFIG_HOME $*" >> "${dir}/calls"\\n' > "$(basename "$a")" ;;
+esac`);
+    mkdirSync(join(dir, ".local/bin"), { recursive: true });
+    writeFileSync(join(dir, ".local/bin/capsulectl"), "the reader's own");
+    let r;
+    for (let i = 0; i < runs; i++) r = spawnSync(shell, ["-c", block + "\n"], { cwd: dir, encoding: "utf8", env: { PATH: `${bin}:/usr/bin:/bin`, HOME: dir } });
+    const own = readFileSync(join(dir, ".local/bin/capsulectl"), "utf8");
+    const calls = existsSync(join(dir, "calls")) ? readFileSync(join(dir, "calls"), "utf8") : "";
+    return { ...r, calls, own };
+  } finally {
+    rmSync(dir, { recursive: true, force: true });
+  }
+}
+
+for (const sh of shells) {
+  test(`${sh}: the verify page's block ends in verify --bundle with its own config, and runs nothing on a checksum mismatch`, () => {
+    const ok = runDemo(sh, { checksum: 0, runs: 2 });
+    assert.equal(ok.status, 0, ok.stderr);
+    assert.match(ok.calls, /capsule-demo\.\w+\/config bundle --profile demo .*--out bundle\.json\n.*verify --bundle bundle\.json\n$/);
+    assert.match(ok.stdout, /^bundle: .*capsule-demo\.\w+\/bundle\.json$/m);
+    assert.equal(ok.own, "the reader's own");
+    const bad = runDemo(sh, { checksum: 1 });
+    assert.notEqual(bad.status, 0);
+    assert.equal(bad.calls, "");
+  });
+}
 
 test("quickstart shows the full verify --store output", () => {
   const t = read("docs-site/content/quickstart.mdx");
