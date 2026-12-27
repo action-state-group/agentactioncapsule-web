@@ -892,11 +892,11 @@ ledger: INCOMPLETE: no signed checkpoint; deletion and reordering were not check
 <p><code>capsule-evidence verify</code> recomputes every capsule's digest and chain link with the reference verifier from <code>agent-action-capsule</code> (which ships as a dependency, and whose own <code>agent-action-capsule verify</code> runs that structural check alone) <em>and</em> checks each producer signature it finds. A tampered record prints <code>INVALID</code> and the command exits 1. Neither check needs the network.</p>
 
 <h2>With the Go CLI: <code>capsulectl</code></h2>
-<p>If you would rather not run Python, <code>capsulectl</code> is a standalone Go binary (released from the capsule-evidence repository) that seals and verifies its own artifact records &mdash; it does not read the Python ledger store above, so use it end to end. The <a class="ln" href="https://github.com/action-state-group/capsule-evidence/releases">capsulectl releases</a> (tags that start with <code>capsulectl/v</code>) have binaries for Linux (amd64, arm64) and macOS on Apple silicon (arm64), with a <code>SHA256SUMS</code> file and a Sigstore bundle. The commands below work in a new <code>capsule-demo</code> directory and leave your own <code>capsulectl</code> and its profiles alone: they download the newest release there, check it against <code>SHA256SUMS</code>, then make two keys and a profile that keeps its own log, record one action, and write and verify a bundle:</p>
+<p>If you would rather not run Python, <code>capsulectl</code> is a standalone Go binary (released from the capsule-evidence repository) that seals and verifies its own artifact records &mdash; it does not read the Python ledger store above, so use it end to end. The <a class="ln" href="https://github.com/action-state-group/capsule-evidence/releases">capsulectl releases</a> (tags that start with <code>capsulectl/v</code>) have binaries for Linux (amd64, arm64) and macOS on Apple silicon (arm64), with a <code>SHA256SUMS</code> file and a Sigstore bundle. The commands below work in a new <code>capsule-demo.*</code> directory and leave your own <code>capsulectl</code> and its profiles alone: they download the newest release there, check it against <code>SHA256SUMS</code>, then make two keys and a profile that keeps its own log, record one action, and write and verify a bundle:</p>
 <pre class="code"><code>(
 set -e
-mkdir capsule-demo
-cd capsule-demo
+DEMO=$(mktemp -d "$PWD/capsule-demo.XXXXXX")
+cd "$DEMO"
 export XDG_CONFIG_HOME="$PWD/config"
 
 RELEASES=$(curl -fsSL "https://api.github.com/repos/action-state-group/capsule-evidence/releases?per_page=100")
@@ -930,10 +930,12 @@ CAPSULE_ID=$(capsulectl publish --profile demo --request seal.json | sed -n 's/.
 capsulectl cll checkpoint create --profile demo
 capsulectl bundle --profile demo --root "$CAPSULE_ID" --out bundle.json
 capsulectl verify --bundle bundle.json
+echo "bundle: $PWD/bundle.json"
 )</code></pre>
-<p>The last line is the check's result (shortened here):</p>
-<pre class="code"><code>{"bundle_digest":"352c5be4&hellip;", &hellip;, "checkpoint":{"status":"pass", &hellip;}, &hellip;, "verdict":"<span class="ok">VALID</span>", &hellip;}</code></pre>
-<p><code>capsulectl verify --bundle</code> checks that the bundle is intact and that its records are in the log its checkpoint signs. It does not check whose keys signed them. Paste <code>capsule-demo/bundle.json</code> into the check above to run it in your browser; a changed byte fails it. Keep the two <code>.seed</code> files private.</p>
+<p>The check's result (shortened here), then the bundle's path:</p>
+<pre class="code"><code>{"bundle_digest":"352c5be4&hellip;", &hellip;, "checkpoint":{"status":"pass", &hellip;}, &hellip;, "verdict":"<span class="ok">VALID</span>", &hellip;}
+bundle: /home/you/capsule-demo.k3Jq9a/bundle.json</code></pre>
+<p><code>capsulectl verify --bundle</code> checks that the bundle is intact and that its records are in the log its checkpoint signs. It does not check whose keys signed them. Paste that <code>bundle.json</code> into the check above to run it in your browser; a changed byte fails it. Keep the two <code>.seed</code> files private.</p>
 
 <h2>As a library</h2>
 <p>With <a class="ln" href="https://github.com/action-state-group/scitt-cose">scitt-cose</a>: <code>receipt</code> is the receipt bytes, <code>leaf</code> the hex entry it covers, and <code>log_key</code> the log's public key (PEM). The scitt-cose README builds all three end to end.</p>

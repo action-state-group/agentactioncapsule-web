@@ -112,7 +112,7 @@ test("verify page's capsulectl block looks up the newest tag, fills its own keys
 });
 
 // Run the verify page's block as a reader pastes it, with curl, the checksum tools and capsulectl stubbed.
-function runDemo(shell, { checksum }) {
+function runDemo(shell, { checksum, runs = 1 }) {
   const html = read("docs/verify-a-capsule.html");
   const code = [...html.matchAll(/<pre class="code"><code>([\s\S]*?)<\/code><\/pre>/g)].map((m) => m[1]).find((c) => c.includes("RELEASES="));
   assert.ok(code, "capsulectl block not found");
@@ -130,9 +130,13 @@ case "$a" in
   */SHA256SUMS) for p in darwin-arm64 linux-amd64 linux-arm64 darwin-amd64; do echo "0  capsulectl-v9.8.7-$p"; done > SHA256SUMS ;;
   *) printf '#!/bin/sh\\necho "$XDG_CONFIG_HOME $*" >> "${dir}/calls"\\n' > "$(basename "$a")" ;;
 esac`);
-    const r = spawnSync(shell, ["-c", block + "\n"], { cwd: dir, encoding: "utf8", env: { PATH: `${bin}:/usr/bin:/bin`, HOME: dir } });
+    mkdirSync(join(dir, ".local/bin"), { recursive: true });
+    writeFileSync(join(dir, ".local/bin/capsulectl"), "the reader's own");
+    let r;
+    for (let i = 0; i < runs; i++) r = spawnSync(shell, ["-c", block + "\n"], { cwd: dir, encoding: "utf8", env: { PATH: `${bin}:/usr/bin:/bin`, HOME: dir } });
+    const own = readFileSync(join(dir, ".local/bin/capsulectl"), "utf8");
     const calls = existsSync(join(dir, "calls")) ? readFileSync(join(dir, "calls"), "utf8") : "";
-    return { ...r, calls, demo: join(dir, "capsule-demo") };
+    return { ...r, calls, own };
   } finally {
     rmSync(dir, { recursive: true, force: true });
   }
@@ -140,9 +144,11 @@ esac`);
 
 for (const sh of shells) {
   test(`${sh}: the verify page's block ends in verify --bundle with its own config, and runs nothing on a checksum mismatch`, () => {
-    const ok = runDemo(sh, { checksum: 0 });
+    const ok = runDemo(sh, { checksum: 0, runs: 2 });
     assert.equal(ok.status, 0, ok.stderr);
-    assert.match(ok.calls, /capsule-demo\/config bundle --profile demo .*--out bundle\.json\n.*verify --bundle bundle\.json\n$/);
+    assert.match(ok.calls, /capsule-demo\.\w+\/config bundle --profile demo .*--out bundle\.json\n.*verify --bundle bundle\.json\n$/);
+    assert.match(ok.stdout, /^bundle: .*capsule-demo\.\w+\/bundle\.json$/m);
+    assert.equal(ok.own, "the reader's own");
     const bad = runDemo(sh, { checksum: 1 });
     assert.notEqual(bad.status, 0);
     assert.equal(bad.calls, "");
