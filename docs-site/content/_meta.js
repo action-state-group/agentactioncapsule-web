@@ -2,6 +2,8 @@
 // Nothing is pulled into the sidebar: the drafts link to the Datatracker, specifications and notes to GitHub.
 export default {
   index: "Overview",
+  // content/guide/, with its own _meta.js; open in the sidebar so its pages show without a click
+  guide: { title: "Adopter guide", theme: { collapsed: false } },
   "-- walkthroughs": { type: "separator", title: "Walkthroughs" },
   "how-it-works": "A record, then a check",
   "how-it-composes": "How it composes",

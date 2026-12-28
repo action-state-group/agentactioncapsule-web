@@ -1,0 +1,140 @@
+---
+title: "Adopter guide: ask and answer"
+description: "ASK for developers: the evidence request, how it is carried over HTTP, A2A and MCP, its three outcomes, the same artifact whoever asks, offline verification, what the responder controls, and what each side builds."
+---
+
+import { FigAsk } from "../../components/guide-figures";
+
+# ASK: request another party's records, or answer
+
+<p className="lede">One party asks another for the records it needs. Every ask ends in the evidence, a signed refusal, or an absence that the asker records.</p>
+
+Asking another party for its records has had no standard shape. Silence, an error and a stale cache look the same, and the asker has nothing to show for having asked.
+
+The evidence request draft standardizes the exchange, not the evidence. The requester asks. The responder holds records and answers. The draft defines the request, the reply and an HTTP API, and no new wire protocol. [How it works](/how-it-works#ask) has the short version. The draft is [draft-mih-agent-evidence-request](https://datatracker.ietf.org/doc/draft-mih-agent-evidence-request/) on the IETF Datatracker, and it has the exact form of every member. [Specifications](/docs/specifications) lists its current revision.
+
+## The request
+
+A request is a small JSON map. These are the bytes one ask in [Your first request](/docs/guide/first-request) sent, one line wrapped here.
+
+<div className="wrapcode">
+
+```json
+{"coverage":{"min_freshness":1},"nonce":"3228e7a7f598a62202f226276ac1eb84",
+"profile":"evidence-interop/0",
+"subject":{"record":"5617d3d63111c7f9b22077277ea87938907778c05c97012a4586505f491fb7da"}}
+```
+
+</div>
+
+<div className="tw"><table className="t wrap" id="guide-request">
+<thead><tr><th>Field</th><th>Meaning</th></tr></thead>
+<tbody>
+<tr><th><code>subject</code></th><td>Required. One of seven forms: one <code>record</code> by digest, a <code>range</code> of positions, the records that carry one <code>correlation</code> identifier, the records that cite the requester's own half of an <code>exchange</code>, the <code>full_history</code>, the <code>checkpoints</code>, or a <code>checkpoint_range</code>.</td></tr>
+<tr><th><code>coverage</code></th><td>Required. What the answer must verify against. Exactly one of two: <code>expected_pin</code>, the digest of a checkpoint the requester already holds, or <code>min_freshness</code>, a log size or a time the responder's checkpoint must reach.</td></tr>
+<tr><th><code>nonce</code></th><td>Recommended, and required when the requester is authenticated. A value the requester makes up, so that a reply is tied to this instance of asking.</td></tr>
+<tr><th><code>derivation</code>, <code>deadline</code>, <code>route</code>, <code>categories</code></th><td>Optional: a named computation to run over the subject in place of raw records, the latest useful answer time, a hint of where the responder is, and evidence categories the responder is asked to declare.</td></tr>
+</tbody>
+</table></div>
+
+`profile` is not a request member that the posted draft defines. `capsulectl` adds it to name its own profile, and a responder ignores fields it does not know. Only the `record` form was run for this guide. The `exchange` form is from the posted draft and was not run.
+
+Subjects are digests, positions and opaque identifiers, never display names. A subject that does not resolve exactly is refused. A reply names the request by the SHA-256 of the request bytes as received, so the requester keeps the exact bytes it sent.
+
+## How it is carried
+
+**HTTP.** A responder serves a manifest, a JSON document, at the fixed path `/.well-known/evidence-manifest`. It holds the address for requests (`request_url`) and lists the draft revisions, subject forms and carriages the responder answers. It is unsigned and the same for every caller. The requester sends one POST with the request bytes, labeled `application/json`, which every responder must accept. A `200` response with the request's content type carries the reply. Anything else is not a reply: another status, a proxy's challenge, a closed connection. A responder may defer with `202` and a `Location` to poll.
+
+**A2A and MCP.** The same bytes ride inside the two agent protocols (A2A 1.0.1 and MCP revision 2026-07-28). The draft calls each carriage a binding. Over A2A the responder lists one extension in its Agent Card, with the manifest as its parameters, and each message travels as one raw part. Over MCP it lists two tools, `evidence_manifest` and `evidence_request`, and the bytes travel in base64url. No binding adds a message, an outcome or a signed member. A failed task or an error flag is never a refusal.
+
+The manifest and the A2A and MCP bindings are from the posted draft. They were not run for this guide: the run in [Your first request](/docs/guide/first-request) posts to an address it was given.
+
+<FigAsk />
+
+## Three outcomes
+
+1. **The evidence.** A signed envelope. It holds the evidence (the artifact) and its digest, the digest of the checkpoint it verifies against, the proofs needed to check that offline, the digest of the request, and the time of issue.
+2. **A signed refusal.** An answer, not an error. It names the request by digest and gives exactly one reason from a fixed list.
+3. **A recorded absence.** No reply arrives in the requester's waiting window. Nobody sends an absence. The requester records it: the digest of its request, the route it tried, and the window.
+
+Until the window closes the request is pending, a state and not an outcome. The ten refusal reasons are `not_authorized`, `no_such_subject`, `coverage_unsatisfiable`, `derivation_unsupported`, `policy_declined`, `deadline_unmet`, `request_malformed`, `retention_expired`, `capacity_exceeded` and `request_unauthenticated`. [Your first request](/docs/guide/first-request#5-get-a-signed-refusal) shows a refusal from a run.
+
+No outcome may be turned into another. Nobody, an intermediary included, may make a refusal out of a timeout or an HTTP error, and a signed refusal is not written down as silence. A reply that fails verification is recorded as a reply that failed, not as a fourth outcome. A refusal is the responder's signed act. An absence is only the requester's attempt: a network fault and an ignored request leave the same absence, so it says nothing about intent.
+
+## The same artifact whoever asks
+
+The draft calls this caller invariance, and its normative core. For one responder, the same subject under the same checkpoint must yield a byte-identical artifact whenever one is granted, whoever asks and over whichever binding.
+
+A responder may refuse one requester and answer another: access control is its policy. It must not give two requesters different evidence for the same question. Two requesters can check this by comparing artifact digests.
+
+The draft states the limit. A responder that keeps two histories and steers each asker to one is caught only when two of its checkpoints are compared, by askers who share them or by an outside witness.
+
+## How the asker verifies offline
+
+The envelope is one map. These are its members in the posted draft (revision -04, Section 5.5). The signature covers each of them except the four marked "not signed".
+
+<div className="tw"><table className="t wrap" id="guide-envelope">
+<thead><tr><th>Member</th><th>Presence and value</th></tr></thead>
+<tbody>
+<tr><th><code>request_digest</code></th><td>Required, signed. The digest of the request bytes.</td></tr>
+<tr><th><code>subject</code></th><td>Required, signed. The request's subject, by value.</td></tr>
+<tr><th><code>anchor</code></th><td>Required, signed. A map. Its <code>digest</code> is the digest of the checkpoint the answer verifies against, which the draft calls the anchor. Under <code>min_freshness</code> it also has <code>freshness</code>, the log size or time that checkpoint reaches.</td></tr>
+<tr><th><code>artifact_digest</code></th><td>Required, signed. The digest of the artifact bytes.</td></tr>
+<tr><th><code>responder</code></th><td>Required, signed. The key identifier of the signing key.</td></tr>
+<tr><th><code>issued_at</code></th><td>Required, signed. The time the envelope was issued.</td></tr>
+<tr><th><code>sig</code></th><td>Required, not signed. The signature by <code>responder</code> over the signed members.</td></tr>
+<tr><th><code>artifact</code></th><td>Required, not signed. The artifact, as bytes.</td></tr>
+<tr><th><code>derivation</code></th><td>Present when the request has one, signed. The request's derivation.</td></tr>
+<tr><th><code>verification</code></th><td>Present when proofs are sent, signed. An array with one map per proof: <code>kind</code>, which names its format, and <code>digest</code>, the digest of its bytes.</td></tr>
+<tr><th><code>verification_content</code></th><td>Present when <code>verification</code> is, not signed. An array of bytes: each proof, in the order of <code>verification</code>.</td></tr>
+<tr><th><code>profile</code></th><td>Optional, signed. The identifier of a profile the request named, when the responder answers under it.</td></tr>
+<tr><th><code>retention</code></th><td>Optional, not signed. A retention commitment, signed by its own issuer.</td></tr>
+</tbody>
+</table></div>
+
+The artifact and the proofs are outside the signature and still bound by it: the signed members hold the digest of each. A reply that carries `artifact_digest` is an envelope, and one that carries `reason` is a refusal.
+
+The signing input is one JSON object made of the signed members that are present, serialized with JCS (RFC 8785), as UTF-8 bytes. `sig` is an Ed25519 signature over those bytes, written as 128 hexadecimal characters. A digest is SHA-256 as 64 hexadecimal characters. In JSON, a bytes member is base64url without padding (Sections 5.1 and 5.3).
+
+The requester checks an envelope in this order, with no further round trip.
+
+1. Every required member is present.
+2. `request_digest` is the digest of the bytes it sent.
+3. The signature verifies under a responder key it accepts.
+4. `artifact_digest` is the digest of the artifact, and each proof matches its digest.
+5. The subject is the one it asked for, and the checkpoint is the pinned one or is fresh enough.
+6. The proofs tie the artifact to the checkpoint.
+
+A refusal is a smaller map (Section 5.6). Its signature covers three required members: `request_digest`, `reason` and `issued_at`. Two more are required and outside the signature: `key_id`, the identifier of the signing key, where an envelope has `responder`, and `sig`. `detail` is optional text for a person, also outside it. The requester makes the envelope's first three checks, with `key_id` in place of `responder`, and one more: `reason` is exactly one token from the list. The signing input is built the same way.
+
+Two keys are in play: the reply verifies under the responder's key, and the checkpoint under the key of the log it comes from. The requester must hold both independently of the reply: from an earlier exchange it recorded, handed over through a channel the parties already trust, or, for a checkpoint key only, from a witness. A key read from the manifest or from a reply is self-asserted. It does not show whose key it is.
+
+## What the responder controls
+
+The responder decides what to disclose. The draft constrains only the form of the answer.
+
+- **Whether to answer.** It may require a signed HTTP request (an HTTP Message Signature, RFC 9421) and refuse anyone else.
+- **How much to show.** The draft names three tiers: digests only, derivation-scoped, and full records. A derivation declares which fields it reads. The responder reveals those and no more, or refuses.
+- **What a refusal reveals.** The difference between `no_such_subject` and `not_authorized` tells an asker whether a subject exists. A responder may answer `policy_declined` to every requester alike where a specific reason would leak.
+- **How long it stays answerable.** It may sign a retention commitment: a statement that a subject stays answerable until a stated time. An absence inside that time can then count against the signer.
+
+Derivations and retention commitments are from the posted draft and were not run for this guide.
+
+## What each side builds
+
+**The requester** builds a JSON request, keeps the exact bytes it sent, and verifies the reply in the order above. It holds the public keys of each party it asks, and a rule for what a refusal or an absence means to it. The draft defines no consequence.
+
+**The responder** serves the manifest, accepts a POST and passes its body and headers to the answering code. That code checks the requester's signature, resolves the subject exactly, applies the disclosure rule, and signs an envelope or a refusal with an Ed25519 key. The bytes go back with status `200`, for a refusal too. In `capsulectl` the answering code is one command:
+
+```bash
+capsulectl --profile NAME respond --request BODY_FILE --request-head HEAD_FILE \
+  --target-uri PUBLIC_URL --output REPLY_FILE
+```
+
+`PUBLIC_URL` is the address requesters were given, which their signature covers. The command accepts a signature made in the last five minutes, and gives the same request bytes the same reply for 24 hours. The example's server around this command is a sample, and [Your first request](/docs/guide/first-request#what-the-sample-leaves-out) names its two gaps.
+
+## What the ask does not do
+
+It never makes evidence available. It makes loss visible and, under a retention commitment, attributable. A verified answer shows that the artifact matches a checkpoint, not that the responder's log is complete.
+
+<div className="callout">Next: <a className="ln" href="/docs/guide/use-cases">Three use cases</a> shows who asks whom, and <a className="ln" href="/docs/guide/first-request">Your first request</a> runs an ask on one machine.</div>

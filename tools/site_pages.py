@@ -554,7 +554,7 @@ HOME_CSS = """
   #start .three .pkgs code{overflow-wrap:anywhere}
   section.part .three .pkgnote,section.part .three .from{font-size:13.5px;color:#C3CCD8;margin:0;max-width:none}
   .three .from code{background:#0B0E14;border-color:#3B475A;color:#E8ECF4;white-space:nowrap}
-  .three .from a.ln{color:var(--capsule)}
+  .three .from a.ln,#start .lede a.ln{color:var(--capsule)}
   .three pre.term{margin:0;background:var(--ink);border:1px solid #3B475A;border-radius:10px;padding:12px 14px;font-size:12px;line-height:1.6}
   .three .cp button{top:-38px}
   .three .s3 pre.term{white-space:pre-wrap;overflow-wrap:anywhere}

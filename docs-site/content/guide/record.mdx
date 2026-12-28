@@ -1,0 +1,157 @@
+---
+title: "Adopter guide: record"
+description: "RECORD for developers: what a capsule holds, three ways to write one, the grades of did, refusals as records, what stays out, where the log and key live, and what a checkpoint and a witness add."
+---
+
+# RECORD: seal what your agent did
+
+<p className="lede">One call at each action that matters writes a signed record to a log on your disk. Nothing leaves your machine until you name a witness.</p>
+
+<div className="callout"><strong>To run it first:</strong> the <a className="ln" href="/docs/quickstart">quickstart</a> installs the library, seals one action and verifies it. This page explains what that record holds and what you decide before you write one.</div>
+
+## The record
+
+A capsule is one JSON object. This is the record the [guide's first page](/docs/guide) shows trimmed, here whole, with the signature cut short.
+
+```json
+{
+  "action_id": "issue_refund/35f34841-b2fe-47b8-8761-a026e54e0feb",
+  "action_type": "decide",
+  "assurance": {"attestation_mode": "self_attested",
+      "effect_mode": "dispatched_unconfirmed", "ledger_mode": "standalone"},
+  "canonicalization_id": "jcs",
+  "capsule_id": "79ff30e158cc6e6b222e07371aa946b8a1e6cf0ebd5fadd2c10e9313144628f3",
+  "developer": "refund-agent@v1",
+  "disposition": {"approver": "policy", "decision": "accept",
+      "human_disposed": false, "verdict_class": "executed"},
+  "effect": {"effect_attestation": "runtime_claimed", "status": "dispatched",
+      "type": "issue_refund"},
+  "format_version": "4",
+  "key_id": "fe27aac3d903eac40c4bbf7028fa40a74ee6ce833cdc25ee59a3a1f210bbdb85",
+  "model_attestation": {"compute_attestation": {"agent_input_digest":
+      "18b4f0ec90a7953917c316f67bf27cfb395f72e0c4b1155d98652e3ccafa9ae8"}},
+  "operator": "quillmere-support",
+  "signature": "d284584da303782361...",
+  "spec_version": "draft-mih-scitt-agent-action-capsule-05",
+  "timestamp": "2026-12-25T09:40:55.322829Z"
+}
+```
+
+What each part says:
+
+<div className="tw"><table className="t wrap" id="guide-parts">
+<thead><tr><th>Part</th><th>What it says</th></tr></thead>
+<tbody>
+<tr><th>Identity</th><td>Which action, for which accountable party (<code>operator</code>), by which agent and version (<code>developer</code>), at the time the recorder states. <code>action_type</code> is <code>decide</code> when a disposition was required and <code>fyi</code> for an informational record (capsule draft -07, Section 5.1).</td></tr>
+<tr><th><code>disposition</code></th><td>How the decision ended (<code>verdict_class</code>) and who decided: a person, a policy or the counterparty. The glossary lists <a className="ln" href="/docs/glossary#disposition">every value</a>.</td></tr>
+<tr><th><code>effect</code></th><td>What side effect was planned, sent, confirmed, failed or undone.</td></tr>
+<tr><th><code>assurance</code></th><td>What the record claims about itself. This one claims the least: self-attested, sent and not confirmed, standing alone.</td></tr>
+<tr><th>Digests</th><td>A digest is a SHA-256 fingerprint of content. The refund amount and the order number are not in the record. Only the digest of the input is, as <code>agent_input_digest</code> inside <code>model_attestation</code>.</td></tr>
+</tbody>
+</table></div>
+
+The `capsule_id` is the SHA-256 of the record's canonical JSON, computed without three members: `capsule_id` itself, `signature` and `key_id`. The canonical form is JCS, the JSON Canonicalization Scheme of RFC 8785. Change one character and the identifier no longer matches.
+
+The `signature` value is hexadecimal text. Decoded, it is a Producer Envelope: a [COSE_Sign1](/docs/glossary#cose-sign1) object, a standard signed container (RFC 9052), whose payload is the raw bytes of the `capsule_id`. So the signature is over the identifier, not over the JSON (capsule draft -07, Section 3.1).
+
+The record's `spec_version` names revision -05 of the capsule draft. Revision -07 tells a producer to write that string: it selects no algorithm. [Specifications](/docs/specifications) lists the current revision.
+
+To click through a record field by field, use [Explore a capsule](/docs/explore).
+
+## Three ways to write a record
+
+- **A call in your code.** One `seal()` call at each action that matters.
+- **A wrapper.** `capsulectl record action --profile NAME --name ACTION -- COMMAND` runs a command and records it.
+- **An adapter.** The library ships adapters for agent frameworks, among them MCP tool servers, LangChain, CrewAI, Google ADK and the OpenAI Agents SDK. An adapter seals each tool call the framework reports. That is never "every action was recorded": whoever controls the machine can turn an adapter off.
+
+The wrapper and the adapters were read from their documentation and not run for this guide.
+
+## May versus did
+
+Authorization says what an agent may do. A capsule says what it did, and it keeps the grades of "did" apart.
+
+<div className="tw"><table className="t wrap" id="guide-status">
+<thead><tr><th><code>effect.status</code></th><th>Meaning</th></tr></thead>
+<tbody>
+<tr><th><code>planned</code></th><td>Intended, not sent.</td></tr>
+<tr><th><code>dispatched</code></th><td>Sent. The result was not observed.</td></tr>
+<tr><th><code>confirmed</code></th><td>The result was observed, and its digest is in the record.</td></tr>
+<tr><th><code>failed</code></th><td>Attempted. The system reported failure.</td></tr>
+<tr><th><code>reverted</code></th><td>An effect that had landed was undone.</td></tr>
+</tbody>
+</table></div>
+
+A verifier fails a record that says `confirmed` without the digest of the observed response. A later outcome is a new record that points back at the first. Nothing is edited.
+
+## Refusals are records
+
+A log of successes cannot show that its gates ever fired, so a capsule is written on every verdict, among them `executed`, `denied` (an operator or a policy refused) and `blocked` (a rule stopped it before anything was sent). An automatic approval cannot be recorded as a person's: `human_disposed` may be true only when the approver is `human`.
+
+## The calls
+
+One refund, sent and then confirmed, and one refund that a rule stopped. This ran as shown, on `capsule-evidence` 0.25.0.
+
+```python
+from capsule_evidence import seal
+
+request = {"order": "ORD-20417", "refund": "42.50", "currency": "USD"}
+reply = {"refund_id": "RF-88102", "state": "succeeded"}
+who = dict(operator="quillmere-support", developer="refund-agent@v1")
+
+sent = seal(request, action="issue_refund", decision_id="refund-7f3a", **who,
+            verdict="executed", effect={"type": "issue_refund", "status": "dispatched"})
+seal(reply, action="issue_refund", decision_id="refund-7f3a", **who,
+     confirms=sent.capsule_id, agent_output=reply,
+     effect={"type": "issue_refund", "status": "confirmed"})
+seal(request, action="issue_refund", **who, verdict="blocked")
+```
+
+The first argument is the payload. The library seals it as `agent_input`: digested, not stored. In the confirming call the payload is the reply. `decision_id` is an id you make up to group the steps of one refund. A record sealed with one carries it in clear, as a top-level `decision_id` member, so never make it from a user, account or session identifier (capsule draft -07, Section 5.1). The record at the top of this page has none: its call passed none.
+
+`confirms=` names the earlier record that this one follows up. `agent_output=` is the reply the agent observed: its digest becomes the response digest that a `confirmed` effect must carry. Amounts are strings: the library refuses a float, so that every program computes the same hash.
+
+## What stays out
+
+A sealed capsule cannot be taken back, so you decide what may enter before any record exists. The capsule draft sorts every candidate field into three tiers.
+
+<div className="tw"><table className="t wrap" id="guide-tiers">
+<thead><tr><th>Tier</th><th>Example</th><th>How it enters</th></tr></thead>
+<tbody>
+<tr><th>Clear-safe</th><td>An opaque invocation id</td><td>In clear</td></tr>
+<tr><th>Digest-only</th><td>Payload content</td><td>As a digest; you keep the content</td></tr>
+<tr><th>Never-enters</th><td>A user id, an account handle, a token</td><td>Not at all, not even as a digest</td></tr>
+</tbody>
+</table></div>
+
+A short value can be recovered from its digest by trying candidates. Use an allow-list of fields.
+
+## Where the log and the key live
+
+With nothing configured, the first `seal()` creates the log, `capsule-ledger/`, which holds one SQLite file. Beside it the library writes a new private key, `capsule-ledger.signing_key.pem`, readable only by your user, and the public key, `capsule-ledger.signing_key.pub.pem`. Whoever holds the private key can sign records as you. `ledger=` or `CAPSULE_LEDGER` names another directory. The first `seal()` in a process also prints a notice on stderr that no witness is configured. That is expected: nothing has left your machine.
+
+Measured on one Apple M4 laptop with the Python library's defaults, over 200 calls: about 4 milliseconds per `seal()` and about 10 KB per record on disk. Most of that is the signature: the library's new keys are ML-DSA-65, a post-quantum scheme. One run, not a benchmark. The project's [post-quantum position](/docs/post-quantum) has the plan for signature schemes.
+
+Back up the log. A capsule holds digests only, so also keep the content they were made from for as long as you may have to show it.
+
+## The log, the checkpoint and the witness
+
+The log is append-only. The Python tool calls it a [ledger](/docs/glossary#ledger). From time to time the log signs a checkpoint: its size and one hash over everything in it so far. What goes to the witness is the log's size, hash commitments, a time, your key's id and a log identifier.
+
+A [receipt](/docs/glossary#receipt) shows that a checkpoint, and so the records under it in their order, existed by the receipt's time. Until then a record is self-attested, and a reader should weigh it as its author's word.
+
+A witness needs two settings: its address, in `CAPSULE_WITNESS_URL`, and a `witnesses.json` file that holds its public key, named in `CAPSULE_WITNESS_DIRECTORY`. The address alone is not enough: the library's [README](https://github.com/action-state-group/capsule-evidence/blob/3701084bcce719e0d4fed2eac449727e1c95d61e/README.md#L220) says a witness with no key in that file receives nothing. The recording repository ships a [`witnesses.json`](https://github.com/action-state-group/capsule-evidence/blob/3701084bcce719e0d4fed2eac449727e1c95d61e/witnesses.json) that lists a public witness. The [quickstart](/docs/quickstart) shows where the address goes, and the [witness directory](/docs/witnesses) lists witnesses you can name.
+
+The library cuts a checkpoint about once per 100 records, and only after a witness is named. On a shorter log, `push()`, imported from `capsule_evidence`, forces one now.
+
+No outside witness was contacted for this guide, so the step against the public witness was not run. What was run is the same step against the open-source witness, `capsule-anchor` 0.4.0, on the same machine, with a hand-written `witnesses.json`. The witness logged the request, and the verifier's last line became:
+
+```console
+$ capsule-evidence verify --store ./capsule-ledger
+ledger: the first 1 entries match the signed checkpoint; 0 record(s) after the
+newest checkpoint are not covered. This does not show that nothing is missing:
+whoever can delete records can delete a checkpoint too.
+```
+
+That line reports the checkpoint, not the receipt. `capsule-evidence status` counts verified receipts, but it refused the local witness because its address was not `https`. A witness on your own machine is not independent of you.
+
+<div className="callout">Next: <a className="ln" href="/docs/guide/ask">Ask and answer</a>, how another party asks for these records, and what your endpoint does when it is asked.</div>

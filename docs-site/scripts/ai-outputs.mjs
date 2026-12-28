@@ -40,7 +40,8 @@ td.addRule("permalink", { filter: (n) => n.nodeName === "A" && /subheading-ancho
 td.addRule("svg", {
   filter: (n) => n.nodeName.toLowerCase() === "svg",
   replacement: (_, n) => {
-    const label = n.getAttribute("aria-label");
+    // a figure drawn twice, wide and narrow (components/guide-figures.tsx), is described once
+    const label = n.getAttribute("data-variant") === "narrow" ? "" : n.getAttribute("aria-label");
     return label ? `\n\n[Figure: ${label}]\n\n` : "";
   },
 });
@@ -141,6 +142,14 @@ for (const [key, val] of Object.entries(META)) {
   if (mountRoutes.has(key)) continue;
   const p = byRoute.get(key);
   if (p) current.items.push(line(p));
+  // a folder of pages (content/<key>/, with its own _meta.js): its pages follow it, in that order
+  const sub = join(ROOT, "content", key, "_meta.js");
+  if (existsSync(sub)) {
+    for (const k of Object.keys((await import(sub)).default)) {
+      const sp = byRoute.get(`${key}/${k}`);
+      if (sp) current.items.push(line(sp));
+    }
+  }
 }
 if (current.items.length) sections.push(current);
 for (const s of MANIFEST.sources) {
