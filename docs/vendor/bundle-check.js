@@ -60,10 +60,14 @@ async function keyIds(key, lib) {
   return prints.filter(Boolean).map(hex);
 }
 
+// An unpaired UTF-16 surrogate in any string, which capsulectl refuses.
+const loneSurrogate = (v) => typeof v === "string" ? /\p{Surrogate}/u.test(v)
+  : v !== null && typeof v === "object" && Object.entries(v).some(([k, x]) => loneSurrogate(k) || loneSurrogate(x));
+
 // A witness directory in the witnesses.json format ({"witnesses": [rows]} or a bare array of rows, as
 // capsulectl reads it); null for empty text; "unreadable" otherwise.
 export function readDirectory(text) {
-  if (!text.trim()) return null;
+  if (text === "") return null;
   let value;
   try {
     value = JSON.parse(text);
@@ -76,8 +80,8 @@ export function readDirectory(text) {
     ["name", "endpoint", "binding"].every((k) => r[k] === undefined || r[k] === null || typeof r[k] === "string") &&
     strings(r.key_ids) && strings(r.public_keys);
   if (!Array.isArray(rows) || !rows.every(isRow)) return "unreadable";
-  // The verifier takes an absent key list, not a null one. A null binding stays: it is not an absent one.
-  return { directory_version: "1", witnesses: rows.map((r) => Object.fromEntries(Object.entries(r).filter(([k, v]) => v !== null || !["key_ids", "public_keys"].includes(k)))) };
+  // Rows are passed on as written: the command reads a null list as unusable, not as absent.
+  return loneSurrogate(value) ? "unreadable" : { directory_version: "1", witnesses: rows };
 }
 
 const claim = (result, name) => result.strict.claims.find((c) => c.name === name);
@@ -134,7 +138,9 @@ export async function checkBundleText(text, lib, keyText = "", directoryText = "
   const beside = [];
   if (strict.witnesses) {
     // Each receipt's witness, in the file's order, as the command lists them.
-    const receipts = (strict.witnesses.receipts ?? []).map((r) => ({ witness: r.tsUrl, status: r.status }));
+    const receipts = (strict.witnesses.receipts ?? []).map((r) => ({
+      witness: r.tsUrl, status: r.status, unlisted: r.reason === "not checked: no directory row for this witness",
+    }));
     beside.push({ name: "witnesses", status: strict.witnesses.status, findings: [...strict.witnesses.findings], receipts });
   }
   if (strict.parentWitness) {

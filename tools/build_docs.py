@@ -818,7 +818,7 @@ function show(state, result) {
       ? "No outside witness has vouched for this log: the bundle carries no witness receipt."
       : !result.directoryGiven
         ? "A witness receipt came with this log and was not checked, because no witness directory was given. A bad receipt would look the same here. Add a witness directory to check it."
-        : w.findings.some((f) => f.startsWith("witness_unverified:"))
+        : (w.receipts || []).some((r) => r.unlisted)
           ? "A witness receipt came with this log and was not checked: the directory you gave has no key for that witness. A bad receipt would look the same here."
           : "A witness receipt came with this log and was not checked. A bad receipt would look the same here.");
     const held = result.claims.filter((c) => c.status === "pass" && !labelled.includes(c));
@@ -932,9 +932,16 @@ keyFile.addEventListener("change", () => onFile(keyText, keyFile, async (f) => {
 // Keep a byte-order mark, which f.text() drops: the verifier refuses a file that starts with one.
 file.addEventListener("change", () => onFile(text, file, async (f) =>
   [new TextDecoder("utf-8", { ignoreBOM: true }).decode(await f.arrayBuffer()), ""]));
-// Likewise far smaller than any bundle; the whole file is checked before it is used.
+// The whole file is checked before it is used.
 dirFile.addEventListener("change", () => onFile(dirText, dirFile, async (f) => {
-  const t = f.size > 1000000 ? "[" : await f.text();
+  // The command's limit and its reading: at most 12 MiB, valid UTF-8, a byte-order mark kept (and refused).
+  if (f.size > 12 * 1024 * 1024) return ["", NOT_A_DIRECTORY];
+  let t;
+  try {
+    t = new TextDecoder("utf-8", { fatal: true, ignoreBOM: true }).decode(await f.arrayBuffer());
+  } catch {
+    return ["", NOT_A_DIRECTORY];
+  }
   const { readDirectory } = await load();
   const directory = readDirectory(t);
   return directory && directory !== "unreadable" ? [t, ""] : ["", NOT_A_DIRECTORY];

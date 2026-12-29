@@ -101,3 +101,36 @@ test("the directory is read for this visit only and the page still allows no net
   assert.doesNotMatch(script, /localStorage|sessionStorage|indexedDB|document\.cookie|\bcaches\b|fetch\(|XMLHttpRequest|sendBeacon|WebSocket/);
   assert.match(html, /connect-src 'none'/);
 });
+
+test("a null key list is unusable, not absent, as capsulectl reads it", async () => {
+  const rows = fx.witness_directory.witnesses.map((r) => ({ ...r, public_keys: null }));
+  const { out } = await run(bundle("pos-witness-cll"), JSON.stringify({ witnesses: rows }));
+  assert.deepEqual(row(out), ["withheld", "not checked"]);
+  assert.doesNotMatch(banner(out), /has no key for that witness/);
+});
+
+test("a receipt not checked for another reason is not blamed on the directory", async () => {
+  const b = JSON.parse(bundle("pos-witness-cll"));
+  b.checkpoint.witnesses[0].is_stub = true;
+  const { out } = await run(JSON.stringify(b), DIRECTORY);
+  assert.deepEqual(row(out), ["withheld", "not checked"]);
+  assert.doesNotMatch(banner(out), /has no key for that witness/);
+  assert.match(banner(out), /was not checked\. A bad receipt would look the same here\./);
+});
+
+for (const [name, bytes] of [
+  ["a byte-order mark", "\uFEFF" + DIRECTORY],
+  ["invalid UTF-8", new Uint8Array([0x5b, 0x22, 0xff, 0x22, 0x5d])],
+  ["an unpaired surrogate", '{"witnesses":[{"name":"\\ud800"}]}'],
+  ["more than 12 MiB", DIRECTORY + " ".repeat(12 * 1024 * 1024)],
+]) {
+  test(`a directory with ${name} is refused, as capsulectl refuses it`, async () => {
+    const { note } = await run(bundle("pos-witness-cll"), bytes);
+    assert.match(note, /^That file is not a witness directory/);
+  });
+}
+
+test("a directory under 12 MiB is read", async () => {
+  const { out } = await run(bundle("pos-witness-cll"), DIRECTORY + " ".repeat(2 * 1024 * 1024));
+  assert.deepEqual(row(out), ["pass", "pass"]);
+});
