@@ -120,7 +120,8 @@ test("a receipt not checked for another reason is not blamed on the directory", 
 
 for (const [name, bytes] of [
   ["a byte-order mark", "\uFEFF" + DIRECTORY],
-  ["invalid UTF-8", new Uint8Array([0x5b, 0x22, 0xff, 0x22, 0x5d])],
+  ["invalid UTF-8 in a row's name", Buffer.from(JSON.stringify({ witnesses: [{ ...fx.witness_directory.witnesses[0], name: "\u00ff" }] }), "latin1")],
+  ["an unpaired surrogate in an overwritten member", '{"witnesses":[{"name":"\\ud800","name":"a"}]}'],
   ["an unpaired surrogate", '{"witnesses":[{"name":"\\ud800"}]}'],
   ["more than 12 MiB", DIRECTORY + " ".repeat(12 * 1024 * 1024)],
 ]) {
@@ -132,5 +133,12 @@ for (const [name, bytes] of [
 
 test("a directory under 12 MiB is read", async () => {
   const { out } = await run(bundle("pos-witness-cll"), DIRECTORY + " ".repeat(2 * 1024 * 1024));
+  assert.deepEqual(row(out), ["pass", "pass"]);
+});
+
+test("a paired surrogate and an escaped backslash are read", async () => {
+  const named = DIRECTORY.replace('"CLL witness"', '"\\ud83d\\ude00 \\\\ud800"');
+  assert.notEqual(named, DIRECTORY);
+  const { out } = await run(bundle("pos-witness-cll"), named);
   assert.deepEqual(row(out), ["pass", "pass"]);
 });
