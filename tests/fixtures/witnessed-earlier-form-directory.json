@@ -1,0 +1,1 @@
+{"directory_version": "1", "witnesses": [{"name": "local-ts-double", "endpoint": "https://local.example", "binding": "cll", "key_ids": ["778325581600fc55d7db4f1f4955377a91f8def7461d9d7e7dad2c6d10cde68a"], "public_keys": ["MCowBQYDK2VwAyEAd4MlWBYA/FXX208fSVU3epH43vdGHZ1+fa0sbRDN5oo="], "since": "2026-01-01"}]}

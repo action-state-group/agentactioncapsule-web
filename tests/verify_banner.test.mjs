@@ -30,7 +30,7 @@ async function banner(input, src = script, key = "") {
 
 const NO_RECEIPT = "No outside witness has vouched for this log: the bundle carries no witness receipt.";
 const EARLIER = "The log’s checkpoint is in an earlier form. Its signature checks, but coverage and place in the log are not independently verified.";
-const HAS_RECEIPT = /^<strong>A witness receipt came with this log, but this page could not check it\. A bad receipt would look the same here\. To check it, use <code>capsulectl verify --bundle<\/code> with <code>--witness-directory<\/code>\.<\/strong> /;
+const HAS_RECEIPT = /^<strong>A witness receipt came with this log and was not checked, because no witness directory was given\. A bad receipt would look the same here\. Add a witness directory to check it\.<\/strong> /;
 
 test("a bundle with no witness receipt says no outside witness vouched, and the title lists what was not checked", async () => {
   const b = await banner(fx("strict-valid-current-form.json"));

@@ -13,6 +13,10 @@
 //   other-key     nothing failed, but the public key given signed nothing in the bundle
 //   bad-key       the text given as the public key is not one (`detail`: "private" or
 //                 "unreadable"): nothing was checked
+//   bad-directory the text given as the witness directory is not one: nothing was checked
+//
+// Witness receipts are checked only under the directory the reader gives, as with `capsulectl verify
+// --witness-directory`. The page carries no directory of its own.
 //
 // `lib` is the vendored module: { verifyBundle, Ed25519UnavailableError, decodeFragment,
 // categoryCoverageFails, CATEGORY_COVERAGE_PROPERTIES, coseKeyThumbprint }.
@@ -56,11 +60,38 @@ async function keyIds(key, lib) {
   return prints.filter(Boolean).map(hex);
 }
 
+// An unpaired UTF-16 surrogate escape anywhere in the text, which capsulectl refuses. Read from the
+// text, since parsing drops the earlier of two members with the same name.
+const LONE_SURROGATE = /\\u[dD][89abAB][0-9a-fA-F]{2}(?!\\u[dD][c-fC-F][0-9a-fA-F]{2})|(?<!\\u[dD][89abAB][0-9a-fA-F]{2})\\u[dD][c-fC-F][0-9a-fA-F]{2}/;
+const loneSurrogate = (text) => LONE_SURROGATE.test(text.replace(/\\\\/g, "  "));
+
+// A witness directory in the witnesses.json format ({"witnesses": [rows]} or a bare array of rows, as
+// capsulectl reads it); null for empty text; "unreadable" otherwise.
+export function readDirectory(text) {
+  if (text === "") return null;
+  let value;
+  try {
+    value = JSON.parse(text);
+  } catch {
+    return "unreadable";
+  }
+  const rows = Array.isArray(value) ? value : value?.witnesses;
+  const strings = (v) => v === undefined || v === null || (Array.isArray(v) && v.every((x) => typeof x === "string"));
+  const isRow = (r) => r !== null && typeof r === "object" && !Array.isArray(r) &&
+    ["name", "endpoint", "binding"].every((k) => r[k] === undefined || r[k] === null || typeof r[k] === "string") &&
+    strings(r.key_ids) && strings(r.public_keys);
+  if (!Array.isArray(rows) || !rows.every(isRow)) return "unreadable";
+  // Rows are passed on as written: the command reads a null list as unusable, not as absent.
+  return loneSurrogate(text) ? "unreadable" : { directory_version: "1", witnesses: rows };
+}
+
 const claim = (result, name) => result.strict.claims.find((c) => c.name === name);
 
-export async function checkBundleText(text, lib, keyText = "") {
+export async function checkBundleText(text, lib, keyText = "", directoryText = "") {
   const key = readPublicKey(keyText);
   if (typeof key === "string") return { state: "bad-key", detail: key };
+  const directory = readDirectory(directoryText);
+  if (directory === "unreadable") return { state: "bad-directory" };
   let bundle;
   try {
     // The package's own reader (the one behind its bundle URL fragments): it keeps number spelling,
@@ -79,7 +110,11 @@ export async function checkBundleText(text, lib, keyText = "") {
   const stated = bundle?.checkpoint;
   try {
     if (key) ids = await keyIds(key, lib);
-    const options = { strict: true, ...(key?.kty === 7 ? { candidateKeys: [key] } : {}) };
+    const options = {
+      strict: true,
+      ...(key?.kty === 7 ? { candidateKeys: [key] } : {}),
+      ...(directory ? { witnessDirectory: directory } : {}),
+    };
     result = await lib.verifyBundle(bundle, options);
     // The checkpoint is checked under the given key only when it did not check without it: with any
     // key given, the verifier no longer checks an Ed25519 checkpoint under the key it carries.
@@ -103,7 +138,11 @@ export async function checkBundleText(text, lib, keyText = "") {
   // or a "failed" verdict would sit above an all-pass table.
   const beside = [];
   if (strict.witnesses) {
-    beside.push({ name: "witnesses", status: strict.witnesses.status, findings: [...strict.witnesses.findings] });
+    // Each receipt's witness, in the file's order, as the command lists them.
+    const receipts = (strict.witnesses.receipts ?? []).map((r) => ({
+      witness: r.tsUrl, status: r.status, unlisted: r.reason === "not checked: no directory row for this witness",
+    }));
+    beside.push({ name: "witnesses", status: strict.witnesses.status, findings: [...strict.witnesses.findings], receipts });
   }
   if (strict.parentWitness) {
     beside.push({ name: "parent_witness", status: strict.parentWitness.status, findings: [...(strict.parentWitness.findings ?? [])] });
@@ -143,6 +182,7 @@ export async function checkBundleText(text, lib, keyText = "") {
   return {
     state,
     keys,
+    directoryGiven: Boolean(directory),
     claims,
     beside,
     records: strict.records.map((r) => ({
