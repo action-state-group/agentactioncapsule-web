@@ -19,3 +19,5 @@ tools/vendor_verifier.sh --check
 python3 tools/check_pages.py
 (cd docs-site && npm ci --no-audit --no-fund && npm run build && node scripts/check-site.mjs)
 python3 tools/check_redirects.py
+# google-tag.yml (needs docker: the check reads the pages the image serves)
+scripts/check-google-tag.sh

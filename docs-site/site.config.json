@@ -48,6 +48,10 @@
         "href": "/ip"
       },
       {
+        "title": "Privacy",
+        "href": "/docs/privacy"
+      },
+      {
         "title": "llms.txt",
         "href": "/llms.txt"
       },
